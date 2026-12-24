@@ -2158,31 +2158,34 @@ add_executable(AetherSDR
     ${DFNR_RESOURCES}
 )
 
-# Interface translations (i18n/*.ts), compiled to .qm and built in under
-# :/i18n. Without Qt's Linguist tools the program still builds, in English only.
-# After changing UI text: lupdate -locations none src/gui -ts i18n/aethersdr_ru.ts
+# Interface translations (i18n/*.ts), built in under :/i18n. i18n/ also holds the
+# compiled catalogues, because the Qt that CI installs has neither the Linguist
+# tools nor Qt's own translations: with the tools the .ts is compiled here,
+# without them the committed .qm is used, so no build silently loses a language.
+# After changing UI text or the .ts:
+#   lupdate -locations none src/gui -ts i18n/aethersdr_ru.ts
+#   lrelease i18n/aethersdr_ru.ts -qm i18n/aethersdr_ru.qm
+set(_aether_qtbase_qm "${CMAKE_CURRENT_SOURCE_DIR}/i18n/qtbase_ru.qm")
 find_package(Qt6 QUIET COMPONENTS LinguistTools)
 if(Qt6LinguistTools_FOUND)
-    set(_aether_ts "${CMAKE_CURRENT_SOURCE_DIR}/i18n/aethersdr_ru.ts")
-    qt_add_lrelease(TS_FILES ${_aether_ts} QM_FILES_OUTPUT_VARIABLE _aether_qm
+    qt_add_lrelease(TS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/i18n/aethersdr_ru.ts"
+        QM_FILES_OUTPUT_VARIABLE _aether_app_qm
         LRELEASE_TARGET AetherSDR_lrelease)
     add_dependencies(AetherSDR AetherSDR_lrelease)
-    # Qt's own button and dialog texts, when this Qt ships them.
-    set(_aether_qt_tr "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_TRANSLATIONS}/qtbase_ru.qm")
-    if(EXISTS "${_aether_qt_tr}")
-        set(_aether_qtbase_qm "${CMAKE_CURRENT_BINARY_DIR}/qtbase_ru.qm")
-        configure_file("${_aether_qt_tr}" "${_aether_qtbase_qm}" COPYONLY)
-        list(APPEND _aether_qm "${_aether_qtbase_qm}")
-    endif()
-    foreach(_qm IN LISTS _aether_qm)
-        get_filename_component(_qm_name "${_qm}" NAME)
-        set_source_files_properties("${_qm}" PROPERTIES QT_RESOURCE_ALIAS "${_qm_name}")
-    endforeach()
-    qt_add_resources(AetherSDR "aether_i18n" PREFIX "/i18n" FILES ${_aether_qm})
-    message(STATUS "Interface translations: ru")
+    message(STATUS "Interface translations: ru (compiled from i18n/aethersdr_ru.ts)")
 else()
-    message(STATUS "Qt Linguist tools not found: interface in English only")
+    set(_aether_app_qm "${CMAKE_CURRENT_SOURCE_DIR}/i18n/aethersdr_ru.qm")
+    message(STATUS "Interface translations: ru (committed i18n/aethersdr_ru.qm)")
 endif()
+set(_aether_qm "${_aether_app_qm}" "${_aether_qtbase_qm}")
+foreach(_qm IN LISTS _aether_qm)
+    if(NOT Qt6LinguistTools_FOUND AND NOT EXISTS "${_qm}")
+        message(FATAL_ERROR "Interface translation missing: ${_qm}")
+    endif()
+    get_filename_component(_qm_name "${_qm}" NAME)
+    set_source_files_properties("${_qm}" PROPERTIES QT_RESOURCE_ALIAS "${_qm_name}")
+endforeach()
+qt_add_resources(AetherSDR "aether_i18n" PREFIX "/i18n" FILES ${_aether_qm})
 target_link_libraries(AetherSDR PRIVATE
     aetherdesktop_support
     aether_qrcodegen   # QrCodeImage: the Remote Access sign-in QR code

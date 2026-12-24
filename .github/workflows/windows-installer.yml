@@ -363,6 +363,15 @@ jobs:
           }
           Write-Host "PortAudio patch stamp: $(Get-Content -Raw third_party\portaudio\.patched-5713)"
 
+      # Early (before the long compile) and late (on the exe itself): a package
+      # without the Russian catalogue would build cleanly in English only.
+      - name: Assert interface translations are configured
+        run: |
+          if (-not (Select-String -Path configure.log -Pattern 'Interface translations: ru' -Quiet)) {
+            Write-Host "ERROR: the Russian interface translation was not configured."
+            exit 1
+          }
+
       - name: Build Opus (RADE dependency)
         # ExternalProject dependency ordering via BUILD_BYPRODUCTS is correct,
         # but a separate step gives clearer CI failure attribution and avoids
@@ -496,6 +505,20 @@ jobs:
 
       - name: Verify DPI awareness manifest
         run: powershell -NoProfile -ExecutionPolicy Bypass -File packaging\windows\check-dpi-awareness.ps1 -ExePath deploy\AetherSDR.exe
+
+      - name: Assert the exe carries the Russian translation
+        run: |
+          # Qt resource file names are stored as UTF-16BE.
+          $latin1 = [Text.Encoding]::GetEncoding(28591)
+          $exe = $latin1.GetString([IO.File]::ReadAllBytes("$PWD\deploy\AetherSDR.exe"))
+          foreach ($name in 'aethersdr_ru.qm', 'qtbase_ru.qm') {
+            $needle = $latin1.GetString([Text.Encoding]::BigEndianUnicode.GetBytes($name))
+            if ($exe.IndexOf($needle, [StringComparison]::Ordinal) -lt 0) {
+              Write-Host "ERROR: $name is not built into AetherSDR.exe"
+              exit 1
+            }
+            Write-Host "Found $name in AetherSDR.exe"
+          }
 
       - name: Stage MSVC runtime for installer
         run: |
