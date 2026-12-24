@@ -112,12 +112,12 @@ void MainWindow::tuneToNet(const NetEntry& entry)
 {
     SliceModel* slice = preferredMemorySlice({});
     if (!slice) {
-        statusBar()->showMessage(QStringLiteral("Open a slice before tuning to a net."), 3000);
+        statusBar()->showMessage(tr("Open a slice before tuning to a net."), 3000);
         return;
     }
     if (slice->isLocked()) {
         slice->notifyTuneBlockedByLock();
-        statusBar()->showMessage(QStringLiteral("Unlock the slice to tune to a net."), 3000);
+        statusBar()->showMessage(tr("Unlock the slice to tune to a net."), 3000);
         return;
     }
 
@@ -158,7 +158,7 @@ void MainWindow::tuneToNet(const NetEntry& entry)
                     << " reason=" << reason
                     << " available_xvtrs=" << xvtrListSummary(xvtrs);
                 statusBar()->showMessage(
-                    QString("Can't tune %1 — %2").arg(entry.name, reason), 5000);
+                    tr("Can't tune %1 — %2").arg(entry.name, reason), 5000);
                 return;
             }
         }
@@ -204,7 +204,7 @@ void MainWindow::tuneToNet(const NetEntry& entry)
     if (!fixup.empty()) { m_radioModel.requestSlicePreset(slice, fixup); }
     if (!current()) { return; }
 
-    statusBar()->showMessage(QString("Tuned to %1").arg(entry.name), 3000);
+    statusBar()->showMessage(tr("Tuned to %1").arg(entry.name), 3000);
 }
 
 void MainWindow::onNetReminderDue(const NetEntry& entry, const QDateTime& occurrenceUtc)
@@ -251,7 +251,7 @@ void MainWindow::onNetReminderDue(const NetEntry& entry, const QDateTime& occurr
     // QSystemTrayIcon::showMessage() cannot carry one.
     if (!m_trayIcon && QSystemTrayIcon::isSystemTrayAvailable()) {
         m_trayIcon = new QSystemTrayIcon(windowIcon(), this);
-        m_trayIcon->setToolTip(QStringLiteral("AetherSDR"));
+        m_trayIcon->setToolTip(tr("AetherSDR"));
         m_trayIcon->show();
         connect(m_trayIcon, &QSystemTrayIcon::messageClicked, this, [this] {
             // Raise without un-maximizing the window (#3918).

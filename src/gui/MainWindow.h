@@ -1095,6 +1095,8 @@ private:
     void cycleBandAction(int direction);
     void cycleModeAction(int direction);
     void applyUiScale(int pct);
+    void applyUiLanguage(const QString& code);
+    void relaunchApplication();
     void stepUiScale(int direction);  // +1 = zoom in, -1 = zoom out
     void reapplyStartupGeometryAfterShow();
     void toggleMinimalModeFromAction();

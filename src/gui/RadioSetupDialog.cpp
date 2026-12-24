@@ -638,7 +638,7 @@ protected:
 private:
     void resetToolTip()
     {
-        setToolTip(QStringLiteral("Copy %1").arg(m_fieldName));
+        setToolTip(QObject::tr("Copy %1").arg(m_fieldName));
     }
 
     QString m_fieldName;
@@ -669,7 +669,7 @@ static void showCopiedPopup(QWidget* anchor)
         return;
     }
 
-    auto* popup = new QLabel(QStringLiteral("Copied"), nullptr,
+    auto* popup = new QLabel(QObject::tr("Copied"), nullptr,
                              Qt::ToolTip | Qt::FramelessWindowHint);
     popup->setAttribute(Qt::WA_DeleteOnClose);
     popup->setAttribute(Qt::WA_ShowWithoutActivating);
@@ -1200,7 +1200,7 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
                                    RfkitConnection* rfkit,
                                    MicrohamTrioModel* trio,
                                    Lp500Connection* lp500)
-    : CanonWindow(QStringLiteral("Radio Setup"), parent, Kind::Workspace),
+    : CanonWindow(tr("Radio Setup"), parent, Kind::Workspace),
       m_model(model), m_audio(audio),
       m_tgxl(tgxl), m_pgxl(pgxl), m_ag(ag),
       m_kiwiSdrManager(kiwiSdrManager), m_acom(acom), m_spe(spe), m_vkamp(vkamp), m_lpMeter(lpMeter),
@@ -1225,11 +1225,11 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
     auto* layout = new QVBoxLayout(bodyWidget());
     layout->setContentsMargins(22, 18, 22, 20);
     layout->setSpacing(10);
-    layout->addWidget(makeCanonHeader(QStringLiteral("Radio Setup")));
+    layout->addWidget(makeCanonHeader(tr("Radio Setup")));
 
     auto* search = new QLineEdit;
     search->setObjectName(QStringLiteral("radioSetupSearch"));
-    search->setPlaceholderText(QStringLiteral("Search settings (%1)")
+    search->setPlaceholderText(tr("Search settings (%1)")
         .arg(QKeySequence(QKeySequence::Find).toString(QKeySequence::NativeText)));
     search->setClearButtonEnabled(true);
     search->setAccessibleName(QStringLiteral("Search Radio Setup settings"));
@@ -1280,19 +1280,21 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
         return item;
     };
 
-    auto* radioCategory = addCategory(QStringLiteral("RADIO"));
-    auto* signalCategory = addCategory(QStringLiteral("RECEIVE & TRANSMIT"));
-    auto* hardwareCategory = addCategory(QStringLiteral("CONTROLLERS & HARDWARE"));
-    auto* onlineCategory = addCategory(QStringLiteral("ONLINE & APPEARANCE"));
+    auto* radioCategory = addCategory(tr("RADIO"));
+    auto* signalCategory = addCategory(tr("RECEIVE & TRANSMIT"));
+    auto* hardwareCategory = addCategory(tr("CONTROLLERS & HARDWARE"));
+    auto* onlineCategory = addCategory(tr("ONLINE & APPEARANCE"));
 
     auto addPage = [this](QTreeWidgetItem* category, const QString& name,
                          const QString& keywords, std::function<QWidget*()> builder,
                          bool eager = false) {
         QWidget* placeholder = eager ? wrapTabInScrollArea(builder()) : new QWidget;
         const int index = m_pages->addWidget(placeholder);
-        auto* item = new QTreeWidgetItem(category, {name});
+        // `name` is the page's fixed key (selectTab, m_pageIndexes); only the
+        // row shows the translation. The key stays searchable in every language.
+        auto* item = new QTreeWidgetItem(category, {tr(name.toUtf8().constData())});
         item->setData(0, Qt::UserRole, index);
-        item->setData(0, Qt::UserRole + 1, keywords);
+        item->setData(0, Qt::UserRole + 1, QString(name + QLatin1Char(' ') + keywords));
         item->setToolTip(0, keywords);
         m_pageIndexes.insert(name, index);
         m_pageItems.insert(index, item);
@@ -1306,37 +1308,37 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
     // selected.  This avoids hardware-probing calls (QSerialPortInfo,
     // QMediaDevices) during construction, which crash on some Wayland/Qt 6.11
     // configurations (#1776).
-    QTreeWidgetItem* firstItem = addPage(radioCategory, QStringLiteral("Radio"),
+    QTreeWidgetItem* firstItem = addPage(radioCategory, QStringLiteral(QT_TR_NOOP("Radio")),
         QStringLiteral("identity nickname callsign firmware license model region remote power"),
         [this] { return buildRadioTab(); }, true);
-    addPage(radioCategory, QStringLiteral("Network"),
+    addPage(radioCategory, QStringLiteral(QT_TR_NOOP("Network")),
         QStringLiteral("ip address dhcp static ethernet connection network"),
         [this] { return buildNetworkTab(); });
-    addPage(radioCategory, QStringLiteral("GPS"),
+    addPage(radioCategory, QStringLiteral(QT_TR_NOOP("GPS")),
         QStringLiteral("gpsdo satellite location oscillator time"), [this] { return buildGpsTab(); });
     m_gpsPageIndex = m_pageIndexes.value(QStringLiteral("GPS"));
     // Shown on every radio; dimmed with the reason where the radio keeps no NTP
     // sources of its own (#6953).
-    addPage(radioCategory, QStringLiteral("Time"),
+    addPage(radioCategory, QStringLiteral(QT_TR_NOOP("Time")),
         QStringLiteral("ntp time server clock pool chrony sync"),
         [this] { return new NtpSourcesPage(*m_model); });
-    addPage(signalCategory, QStringLiteral("Audio"),
+    addPage(signalCategory, QStringLiteral(QT_TR_NOOP("Audio")),
         QStringLiteral("speaker microphone device sample rate latency sound dax"), [this] { return buildAudioTab(); });
-    addPage(signalCategory, QStringLiteral("Transmit"),
+    addPage(signalCategory, QStringLiteral(QT_TR_NOOP("Transmit")),
         QStringLiteral("tx transmit rf power tune ptt mic override band settings time-out timeout tot"),
         [this] { return buildTxTab(); });
-    addPage(signalCategory, QStringLiteral("Phone & CW"),
+    addPage(signalCategory, QStringLiteral(QT_TR_NOOP("Phone & CW")),
         QStringLiteral("phone cw keyer break-in sidetone microphone voice"), [this] { return buildPhoneCwTab(); });
-    addPage(signalCategory, QStringLiteral("Receive"),
+    addPage(signalCategory, QStringLiteral(QT_TR_NOOP("Receive")),
         QStringLiteral("rx receive calibration rf gain preamp"), [this] { return buildRxTab(); });
-    addPage(signalCategory, QStringLiteral("Filters"),
+    addPage(signalCategory, QStringLiteral(QT_TR_NOOP("Filters")),
         QStringLiteral("filter bandwidth low high cut mode"), [this] { return buildFiltersTab(); });
     m_filtersPageIndex = m_pageIndexes.value(QStringLiteral("Filters"));
     // Calibration page (HL2 and any future family that cannot calibrate itself).
     // Gated on the CAPABILITY, not on the family name: "does this radio correct
     // its own oscillator" is the question, and a Flex answers it on the Receive
     // page with its own hardware calibration.
-    QTreeWidgetItem* calItem = addPage(radioCategory, QStringLiteral("Calibration"),
+    QTreeWidgetItem* calItem = addPage(radioCategory, QStringLiteral(QT_TR_NOOP("Calibration")),
         QStringLiteral("frequency calibration ppb ppm oscillator crystal clock error wwv gpsdo zero beat "
                        "level s-meter dbm signal generator"),
         [this] { return buildCalibrationTab(); });
@@ -1350,7 +1352,7 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
         if (m_calibrationReseed)
             m_calibrationReseed();
     });
-    addPage(radioCategory, QStringLiteral("RTL Receiver"),
+    addPage(radioCategory, QStringLiteral(QT_TR_NOOP("RTL Receiver")),
         QStringLiteral("rtl receiver ppm oscillator frequency correction calibration iq dc suppression serial"),
         [this] { return new RtlReceiverSettingsWidget(*m_model); });
     m_rtlReceiverPageIndex = m_pageIndexes.value(QStringLiteral("RTL Receiver"));
@@ -1360,7 +1362,7 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
     // backend declaring the hw.get/hw.set extension
     // (capabilities().extensionNamespaces), not a family string (#5554), like
     // the Calibration page.
-    QTreeWidgetItem* hwItem = addPage(radioCategory, QStringLiteral("HL2 Hardware"),
+    QTreeWidgetItem* hwItem = addPage(radioCategory, QStringLiteral(QT_TR_NOOP("HL2 Hardware")),
         QStringLiteral("hermes lite hl2 squaresdr square sdr codec ak4951 dither band volts "
                        "speaker random filter board n2adr hpf cl1 reference clock gpsdo atu tuner "
                        "io board ioboard exttr fault firmware"),
@@ -1378,7 +1380,7 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
     // Droop Correction page — mirrors the Calibration page immediately above:
     // gated on the CAPABILITY (RadioCapabilities::hostDroopCalibration, the
     // ANAN-G2 today), with the ANAN namespace enforced at the request boundary.
-    QTreeWidgetItem* droopItem = addPage(radioCategory, QStringLiteral("Droop Correction"),
+    QTreeWidgetItem* droopItem = addPage(radioCategory, QStringLiteral(QT_TR_NOOP("Droop Correction")),
         QStringLiteral("droop calibration ddc panadapter spectrum sweep decimation edge cic"),
         [this] { return buildDroopCalibrationTab(); });
     m_droopCalibrationPageIndex = m_pageIndexes.value(QStringLiteral("Droop Correction"));
@@ -1392,7 +1394,7 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
     // ANAN Front End page -- gated on RadioCapabilities::adcFrontEnd, but shown
     // with nothing connected, which the two pages above are not. See
     // ananFrontEndAvailable().
-    QTreeWidgetItem* ananItem = addPage(radioCategory, QStringLiteral("ANAN Front End"),
+    QTreeWidgetItem* ananItem = addPage(radioCategory, QStringLiteral(QT_TR_NOOP("ANAN Front End")),
         QStringLiteral("anan g2 saturn openhpsdr protocol 2 ddc sample rate adc select dither "
                        "random filter bank bypass speaker audio"),
         [this] { return buildAnanFrontEndTab(); });
@@ -1407,13 +1409,13 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
         if (m_ananFrontEndReseed)
             m_ananFrontEndReseed();
     });
-    addPage(hardwareCategory, QStringLiteral("Antennas"),
+    addPage(hardwareCategory, QStringLiteral(QT_TR_NOOP("Antennas")),
         QStringLiteral("antenna names ant1 ant2 rx in transverter"), [this] { return buildAntennaNamesTab(); });
-    addPage(hardwareCategory, QStringLiteral("Transverters"),
+    addPage(hardwareCategory, QStringLiteral(QT_TR_NOOP("Transverters")),
         QStringLiteral("xvtr transverter if frequency offset power"), [this] { return buildXvtrTab(); });
     // External APD tab (#2186) — only present on radios that report
     // `apd configurable=1` (FLEX-8x00 series with SmartSDR 4.2.18+).
-    QTreeWidgetItem* apdItem = addPage(hardwareCategory, QStringLiteral("APD"),
+    QTreeWidgetItem* apdItem = addPage(hardwareCategory, QStringLiteral(QT_TR_NOOP("APD")),
         QStringLiteral("adaptive predistortion amplifier sampler linearization"), [this] { return buildApdTab(); });
     m_apdPageIndex = m_pageIndexes.value(QStringLiteral("APD"));
     setNavigationItemHidden(apdItem, !m_model->transmitModel().apdConfigurable());
@@ -1422,19 +1424,19 @@ RadioSetupDialog::RadioSetupDialog(RadioModel* model, AudioEngine* audio,
         settleNavigationLayout(m_navigation, setNavigationItemHidden(
             apdItem, !m_model->transmitModel().apdConfigurable()));
     });
-    addPage(hardwareCategory, QStringLiteral("USB Cables"),
+    addPage(hardwareCategory, QStringLiteral(QT_TR_NOOP("USB Cables")),
         QStringLiteral("usb cable gpio bit bcd amplifier tuner accessory"), [this] { return buildUsbCablesTab(); });
-    addPage(hardwareCategory, QStringLiteral("Peripherals"),
+    addPage(hardwareCategory, QStringLiteral(QT_TR_NOOP("Peripherals")),
         QStringLiteral("controllers amplifier tuner antenna genius pgxl tgxl manual ip"), [this] { return buildPeripheralsTab(); });
-    addPage(onlineCategory, QStringLiteral("Appearance & Behavior"),
+    addPage(onlineCategory, QStringLiteral(QT_TR_NOOP("Appearance & Behavior")),
         QStringLiteral("themes colors display font vision contrast click wheel ui enhancements"), [this] { return buildUiEnhancementsTab(); });
-    addPage(onlineCategory, QStringLiteral("SmartLink"),
+    addPage(onlineCategory, QStringLiteral(QT_TR_NOOP("SmartLink")),
         QStringLiteral("remote internet certificate security pin wan"), [this] { return buildSmartLinkTab(); });
     m_smartLinkPageIndex = m_pageIndexes.value(QStringLiteral("SmartLink"));
-    addPage(onlineCategory, QStringLiteral("QRZ & Callsigns"),
+    addPage(onlineCategory, QStringLiteral(QT_TR_NOOP("QRZ & Callsigns")),
         QStringLiteral("qrz callsign lookup spots contact online account"), [this] { return buildQrzTab(); });
 #ifdef HAVE_SERIALPORT
-    addPage(hardwareCategory, QStringLiteral("Serial & Controllers"),
+    addPage(hardwareCategory, QStringLiteral(QT_TR_NOOP("Serial & Controllers")),
         QStringLiteral("serial flexcontrol midi controller knob com port baud ptt cw"), [this] { return buildSerialTab(); });
 #endif
 
@@ -1820,7 +1822,7 @@ QWidget* RadioSetupDialog::buildRadioTab()
     // Toggle button style: green when on, red when off
 
     auto makeToggle = [](bool checked) {
-        auto* btn = new QPushButton(checked ? "Enabled" : "Disabled");
+        auto* btn = new QPushButton(checked ? tr("Enabled") : tr("Disabled"));
         btn->setCheckable(true);
         btn->setChecked(checked);
         return btn;
@@ -1828,15 +1830,15 @@ QWidget* RadioSetupDialog::buildRadioTab()
 
     // Radio Information group
     {
-        auto* group = new QGroupBox("Radio Information");
+        auto* group = new QGroupBox(tr("Radio Information"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
         grid->setColumnStretch(0, 1);
         grid->setColumnStretch(1, 1);
 
         m_serialLabel = makeValueLabel(radioSerialNumber(m_model));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Radio Serial Number"),
-                                              QStringLiteral("Serial:"),
+        grid->addWidget(makeCopyableInfoField(tr("Radio Serial Number"),
+                                              tr("Serial:"),
                                               m_serialLabel),
                         0, 0);
 
@@ -1847,30 +1849,30 @@ QWidget* RadioSetupDialog::buildRadioTab()
         // A copyable status field like Serial:/HW Version: (selectable, with a
         // CopyValueButton), not a toggle-styled box, which read as pressable
         // (#5507).
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Region"),
-                                              QStringLiteral("Region:"),
+        grid->addWidget(makeCopyableInfoField(tr("Region"),
+                                              tr("Region:"),
                                               m_regionLabel, kInfoRightLabelWidth),
                         0, 1);
 
         m_hwVersionLabel = makeValueLabel(prefixedVersion(m_model->version()));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("HW Version"),
-                                              QStringLiteral("HW Version:"),
+        grid->addWidget(makeCopyableInfoField(tr("HW Version"),
+                                              tr("HW Version:"),
                                               m_hwVersionLabel),
                         1, 0);
 
         m_remoteOnBtn = makeToggle(m_model->remoteOnRequested());
         m_remoteOnBtn->setObjectName(QStringLiteral("remoteOnEnabledButton"));
         connect(m_remoteOnBtn, &QPushButton::toggled, this, [this](bool on) {
-            m_remoteOnBtn->setText(on ? "Enabled" : "Disabled");
+            m_remoteOnBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             m_model->setRemoteOnEnabled(on);
         });
-        m_remoteOnInfoField = makeInfoField(QStringLiteral("Remote On:"), m_remoteOnBtn,
+        m_remoteOnInfoField = makeInfoField(tr("Remote On:"), m_remoteOnBtn,
                                             kInfoRightLabelWidth);
         grid->addWidget(m_remoteOnInfoField, 1, 1);
 
         m_optionsLabel = makeValueLabel(radioOptionsText(m_model));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Options"),
-                                              QStringLiteral("Options:"),
+        grid->addWidget(makeCopyableInfoField(tr("Options"),
+                                              tr("Options:"),
                                               m_optionsLabel),
                         2, 0);
 
@@ -1879,29 +1881,29 @@ QWidget* RadioSetupDialog::buildRadioTab()
         // isConnected() live like rebootBtn above.
         auto* fcLbl = new QLabel;
         auto updateFcLbl = [fcLbl](bool connected) {
-            fcLbl->setText(connected ? "Enabled" : "Disabled");
+            fcLbl->setText(connected ? tr("Enabled") : tr("Disabled"));
             setChip(fcLbl, connected ? Chip::On : Chip::Off);
         };
         updateFcLbl(m_model->isConnected());
         fcLbl->setAlignment(Qt::AlignCenter);
         connect(m_model, &RadioModel::connectionStateChanged, this, updateFcLbl);
-        m_flexControlInfoField = makeInfoField(QStringLiteral("FlexControl:"), fcLbl,
+        m_flexControlInfoField = makeInfoField(tr("FlexControl:"), fcLbl,
                                                kInfoRightLabelWidth);
         grid->addWidget(m_flexControlInfoField, 2, 1);
 
         auto* mfBtn = makeToggle(m_model->multiFlexRequested());
         mfBtn->setObjectName(QStringLiteral("radioSetupMultiFlexButton"));
         connect(mfBtn, &QPushButton::toggled, this, [this, mfBtn](bool on) {
-            mfBtn->setText(on ? "Enabled" : "Disabled");
+            mfBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             m_model->setMultiFlexEnabled(on);
         });
         const auto syncAdministration = [this, mfBtn] {
             const QSignalBlocker remoteBlock(m_remoteOnBtn);
             const QSignalBlocker multiBlock(mfBtn);
             m_remoteOnBtn->setChecked(m_model->remoteOnRequested());
-            m_remoteOnBtn->setText(m_model->remoteOnRequested() ? "Enabled" : "Disabled");
+            m_remoteOnBtn->setText(m_model->remoteOnRequested() ? tr("Enabled") : tr("Disabled"));
             mfBtn->setChecked(m_model->multiFlexRequested());
-            mfBtn->setText(m_model->multiFlexRequested() ? "Enabled" : "Disabled");
+            mfBtn->setText(m_model->multiFlexRequested() ? tr("Enabled") : tr("Disabled"));
             const QString reason = tr("Requires a connected radio with confirmed setting status.");
             for (const auto& entry : {std::pair{m_remoteOnBtn, RadioSetupField::RemoteOnEnabled},
                                       std::pair{mfBtn, RadioSetupField::MultiFlexEnabled}}) {
@@ -1915,11 +1917,11 @@ QWidget* RadioSetupDialog::buildRadioTab()
         connect(m_model, &RadioModel::connectionStateChanged, this, syncAdministration);
         connect(m_model, &RadioModel::capabilitiesChanged, this, syncAdministration);
         syncAdministration();
-        m_multiFlexInfoField = makeInfoField(QStringLiteral("multiFLEX:"), mfBtn,
+        m_multiFlexInfoField = makeInfoField(tr("multiFLEX:"), mfBtn,
                                              kInfoRightLabelWidth);
         grid->addWidget(m_multiFlexInfoField, 3, 1);
 
-        auto* rebootBtn = new QPushButton(QStringLiteral("Reboot Radio"));
+        auto* rebootBtn = new QPushButton(tr("Reboot Radio"));
         // Only enable when actually connected; subscribe so disconnect/reconnect
         // disables/re-enables the button without the user having to reopen the
         // dialog. rebootRadio() also early-returns on disconnected, but the
@@ -1936,19 +1938,19 @@ QWidget* RadioSetupDialog::buildRadioTab()
             const RadioControlSession rebootSession = m_model->controlSession();
             const bool wan = m_model->isWan();
             const QString body = wan
-                ? QStringLiteral("Reboot the connected radio now?\n\n"
+                ? tr("Reboot the connected radio now?\n\n"
                                  "AetherSDR will disconnect. SmartLink/WAN sessions "
                                  "do not auto-reconnect today — you will need to "
                                  "reconnect manually once the radio finishes booting.")
-                : QStringLiteral("Reboot the connected radio now?\n\n"
+                : tr("Reboot the connected radio now?\n\n"
                                  "AetherSDR will disconnect and automatically reconnect "
                                  "once the radio finishes booting.");
             const QPointer<RadioSetupDialog> self(this);
             const QPointer<RadioModel> model(m_model);
-            ScopedChildWidget<CanonMessageBox> boxOwner(QStringLiteral("Reboot Radio"), body, this);
+            ScopedChildWidget<CanonMessageBox> boxOwner(tr("Reboot Radio"), body, this);
             boxOwner.get()->setObjectName(QStringLiteral("rebootRadioConfirmation"));
             QPushButton* cancel =
-                boxOwner.get()->addButton(QStringLiteral("Cancel"), CanonMessageBox::Role::Reject);
+                boxOwner.get()->addButton(tr("Cancel"), CanonMessageBox::Role::Reject);
             QPushButton* go =
                 boxOwner.get()->addButton(QStringLiteral("OK"), CanonMessageBox::Role::Destructive);
             boxOwner.get()->setDefaultButton(cancel);
@@ -1959,15 +1961,15 @@ QWidget* RadioSetupDialog::buildRadioTab()
             }
             if (model->rebootRadio(rebootSession)) { self->close(); }
         });
-        m_rebootInfoField = makeInfoField(QStringLiteral("Reboot:"), rebootBtn,
+        m_rebootInfoField = makeInfoField(tr("Reboot:"), rebootBtn,
                                           kInfoLeftLabelWidth);
         grid->addWidget(m_rebootInfoField, 3, 0);
 
         // The radio's firmware, as it reports it. Updating it lives in the
         // Updates window (File → Update...).
         auto* fwVersion = makeValueLabel(displayOrDash(m_model->softwareVersion()));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("FW Version"),
-                                              QStringLiteral("FW Version:"), fwVersion),
+        grid->addWidget(makeCopyableInfoField(tr("FW Version"),
+                                              tr("FW Version:"), fwVersion),
                         4, 0);
         connect(m_model, &RadioModel::infoChanged, fwVersion, [this, fwVersion] {
             fwVersion->setText(displayOrDash(m_model->softwareVersion()));
@@ -2003,15 +2005,15 @@ QWidget* RadioSetupDialog::buildRadioTab()
 
     // Radio Identification group
     {
-        auto* group = new QGroupBox("Radio Identification");
+        auto* group = new QGroupBox(tr("Radio Identification"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
         grid->setColumnStretch(0, 1);
         grid->setColumnStretch(1, 1);
 
         m_modelLabel = makeValueLabel(displayOrDash(m_model->model()));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Model"),
-                                              QStringLiteral("Model:"),
+        grid->addWidget(makeCopyableInfoField(tr("Model"),
+                                              tr("Model:"),
                                               m_modelLabel),
                         0, 0);
 
@@ -2025,7 +2027,7 @@ QWidget* RadioSetupDialog::buildRadioTab()
                     info.model.isEmpty() ? m_model->name() : info.model);
         }
         m_nicknameEdit = new QLineEdit(initialNickname);
-        grid->addWidget(makeInfoField(QStringLiteral("Nickname:"), m_nicknameEdit,
+        grid->addWidget(makeInfoField(tr("Nickname:"), m_nicknameEdit,
                                       kInfoRightLabelWidth),
                         0, 1);
 
@@ -2043,7 +2045,7 @@ QWidget* RadioSetupDialog::buildRadioTab()
         // Read from the start, not scrolled to the cursor at the end.
         m_nicknameEdit->setCursorPosition(0);
         m_callsignEdit->setCursorPosition(0);
-        grid->addWidget(makeInfoField(QStringLiteral("Callsign:"), m_callsignEdit),
+        grid->addWidget(makeInfoField(tr("Callsign:"), m_callsignEdit),
                         1, 0);
 
         connect(m_nicknameEdit, &QLineEdit::editingFinished, this, [this] {
@@ -2122,9 +2124,9 @@ QWidget* RadioSetupDialog::buildRadioTab()
         auto* stationEdit = new QLineEdit(
             stationVal.isEmpty() ? QSysInfo::machineHostName() : stationVal);
         stationEdit->setCursorPosition(0);
-        stationEdit->setToolTip("Identifies this client to other Multi-Flex stations.\n"
-                                "Defaults to OS hostname if empty.");
-        grid->addWidget(makeInfoField(QStringLiteral("Station Name:"), stationEdit,
+        stationEdit->setToolTip(tr("Identifies this client to other Multi-Flex stations.\n"
+                                "Defaults to OS hostname if empty."));
+        grid->addWidget(makeInfoField(tr("Station Name:"), stationEdit,
                                       kInfoRightLabelWidth),
                         1, 1);
         connect(stationEdit, &QLineEdit::editingFinished, this, [this, stationEdit] {
@@ -2141,7 +2143,7 @@ QWidget* RadioSetupDialog::buildRadioTab()
 
     // License Info group (matches SmartSDR Radio Setup → License Info section)
     {
-        auto* group = new QGroupBox("License Info");
+        auto* group = new QGroupBox(tr("License Info"));
         m_licenseInfoGroup = group;
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
@@ -2152,16 +2154,16 @@ QWidget* RadioSetupDialog::buildRadioTab()
         m_licSubscriptionLabel = makeValueLabel(
             m_model->licenseSubscription().isEmpty() ? "—" : m_model->licenseSubscription());
         m_licSubscriptionLabel->setObjectName(QStringLiteral("licenseSubscriptionValue"));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Subscription"),
-                                              QStringLiteral("Subscription:"),
+        grid->addWidget(makeCopyableInfoField(tr("Subscription"),
+                                              tr("Subscription:"),
                                               m_licSubscriptionLabel),
                         0, 0);
 
         m_licExpirationLabel = makeValueLabel(
             m_model->licenseExpirationDate().isEmpty() ? "—" : m_model->licenseExpirationDate());
         m_licExpirationLabel->setObjectName(QStringLiteral("licenseExpirationValue"));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Expiration"),
-                                              QStringLiteral("Expiration:"),
+        grid->addWidget(makeCopyableInfoField(tr("Expiration"),
+                                              tr("Expiration:"),
                                               m_licExpirationLabel,
                                               kInfoRightLabelWidth),
                         0, 1);
@@ -2170,16 +2172,16 @@ QWidget* RadioSetupDialog::buildRadioTab()
         m_licRadioIdLabel = makeValueLabel(
             m_model->licenseRadioId().isEmpty() ? "—" : m_model->licenseRadioId());
         m_licRadioIdLabel->setObjectName(QStringLiteral("licenseRadioIdValue"));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Radio ID"),
-                                              QStringLiteral("Radio ID:"),
+        grid->addWidget(makeCopyableInfoField(tr("Radio ID"),
+                                              tr("Radio ID:"),
                                               m_licRadioIdLabel),
                         1, 0);
 
         m_licMaxVersionLabel = makeValueLabel(
             m_model->licenseMaxVersion().isEmpty() ? "—" : m_model->licenseMaxVersion());
         m_licMaxVersionLabel->setObjectName(QStringLiteral("licenseMaximumVersionValue"));
-        grid->addWidget(makeCopyableInfoField(QStringLiteral("Licensed version"),
-                                              QStringLiteral("Licensed version:"),
+        grid->addWidget(makeCopyableInfoField(tr("Licensed version"),
+                                              tr("Licensed version:"),
                                               m_licMaxVersionLabel,
                                               kInfoRightLabelWidth),
                         1, 1);
@@ -2231,33 +2233,33 @@ QWidget* RadioSetupDialog::buildNetworkTab()
 
     // Network group
     {
-        auto* group = new QGroupBox("Network");
+        auto* group = new QGroupBox(tr("Network"));
         m_networkIdentityGroup = group;
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
         grid->setColumnStretch(1, 1);
         grid->setColumnStretch(3, 1);
 
-        grid->addWidget(new QLabel("IP Address:"), 0, 0);
+        grid->addWidget(new QLabel(tr("IP Address:")), 0, 0);
         auto* ipLbl = makeValueLabel(displayOrDash(m_model->ip()));
-        grid->addWidget(makeCopyableValueLabel(QStringLiteral("IP Address"), ipLbl), 0, 1);
+        grid->addWidget(makeCopyableValueLabel(tr("IP Address"), ipLbl), 0, 1);
 
-        grid->addWidget(new QLabel("Subnet Mask:"), 0, 2);
+        grid->addWidget(new QLabel(tr("Subnet Mask:")), 0, 2);
         auto* maskLbl = makeValueLabel(displayOrDash(m_model->netmask()));
-        grid->addWidget(makeCopyableValueLabel(QStringLiteral("Subnet Mask"), maskLbl), 0, 3);
+        grid->addWidget(makeCopyableValueLabel(tr("Subnet Mask"), maskLbl), 0, 3);
 
-        grid->addWidget(new QLabel("MAC Address:"), 1, 0);
+        grid->addWidget(new QLabel(tr("MAC Address:")), 1, 0);
         auto* macLbl = makeValueLabel(displayOrDash(m_model->mac()));
-        grid->addWidget(makeCopyableValueLabel(QStringLiteral("MAC Address"), macLbl), 1, 1);
+        grid->addWidget(makeCopyableValueLabel(tr("MAC Address"), macLbl), 1, 1);
 
-        grid->addWidget(new QLabel("Default Gateway:"), 1, 2);
+        grid->addWidget(new QLabel(tr("Default Gateway:")), 1, 2);
         auto* gatewayLbl = makeValueLabel(displayOrDash(m_model->gateway()));
-        grid->addWidget(makeCopyableValueLabel(QStringLiteral("Default Gateway"), gatewayLbl), 1, 3);
+        grid->addWidget(makeCopyableValueLabel(tr("Default Gateway"), gatewayLbl), 1, 3);
 
-        grid->addWidget(new QLabel("Network Name:"), 2, 0);
+        grid->addWidget(new QLabel(tr("Network Name:")), 2, 0);
         auto* networkNameLbl = makeValueLabel(displayOrDash(m_model->networkName()));
         // In the left pair's column, so its copy button lines up with theirs.
-        grid->addWidget(makeCopyableValueLabel(QStringLiteral("Network Name"), networkNameLbl),
+        grid->addWidget(makeCopyableValueLabel(tr("Network Name"), networkNameLbl),
                         2, 1);
 
         connect(m_model, &RadioModel::infoChanged, this,
@@ -2277,17 +2279,17 @@ QWidget* RadioSetupDialog::buildNetworkTab()
 
     // Advanced group
     {
-        auto* group = new QGroupBox("Advanced");
+        auto* group = new QGroupBox(tr("Advanced"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
-        m_privateIpPolicyLabel = new QLabel("Enforce Private IP Connections:");
+        m_privateIpPolicyLabel = new QLabel(tr("Enforce Private IP Connections:"));
         grid->addWidget(m_privateIpPolicyLabel, 0, 0);
-        auto* enforceBtn = new QPushButton(m_model->enforcePrivateIp() ? "Enabled" : "Disabled");
+        auto* enforceBtn = new QPushButton(m_model->enforcePrivateIp() ? tr("Enabled") : tr("Disabled"));
         enforceBtn->setCheckable(true);
         enforceBtn->setChecked(m_model->enforcePrivateIp());
         connect(enforceBtn, &QPushButton::toggled, this, [this, enforceBtn](bool on) {
-            enforceBtn->setText(on ? "Enabled" : "Disabled");
+            enforceBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             m_model->requestRadioSetup({SetupField::PrivateIpPolicy, on});
         });
         m_privateIpPolicyControl = enforceBtn;
@@ -2312,20 +2314,20 @@ QWidget* RadioSetupDialog::buildNetworkTab()
         // an existing token.
         auto* tokenEdit = new QLineEdit;
         tokenEdit->setReadOnly(true);
-        tokenEdit->setPlaceholderText("(loading…)");
+        tokenEdit->setPlaceholderText(tr("(loading…)"));
         tokenEdit->setToolTip(
-            "Export this as AETHER_MCP_TOKEN only in the shell session that\n"
+            tr("Export this as AETHER_MCP_TOKEN only in the shell session that\n"
             "launches your AI assistant, without recording it in shell history.\n"
             "Never put it in an MCP config file or a shell profile.\n"
             "Only a client holding this token can drive the radio.\n"
-            "Stored in your OS secret store. See\n"
+            "Stored in your OS secret store. See\n")
             + DocsLinks::automationBridge());
         auto tokenLoaded = std::make_shared<bool>(false);
         AutomationBridgeSettings::loadToken(this,
             [tokenEdit, tokenLoaded](const QString& tok) {
                 tokenEdit->setText(tok);
                 tokenEdit->setPlaceholderText(
-                    "(none — enable the bridge or click Rotate)");
+                    tr("(none — enable the bridge or click Rotate)"));
                 *tokenLoaded = true;
             });
 
@@ -2335,18 +2337,18 @@ QWidget* RadioSetupDialog::buildNetworkTab()
         // AETHER_AUTOMATION launch env var still force-enables it regardless
         // of this toggle (headless/CI path), so we reflect either source.
         {
-            grid->addWidget(new QLabel("Agent Automation (MCP):"), 1, 0);
+            grid->addWidget(new QLabel(tr("Agent Automation (MCP):")), 1, 0);
             const bool bridgeOn = AutomationBridgeSettings::enabled()
                 || AutomationBridgeSettings::envForced();
-            auto* mcpBtn = new QPushButton(bridgeOn ? "Enabled" : "Disabled");
+            auto* mcpBtn = new QPushButton(bridgeOn ? tr("Enabled") : tr("Disabled"));
             mcpBtn->setCheckable(true);
             mcpBtn->setChecked(bridgeOn);
             mcpBtn->setToolTip(
-                "Enable the in-app automation bridge so an AI coding assistant "
+                tr("Enable the in-app automation bridge so an AI coding assistant "
                 "(via the MCP server, tools/aether_mcp.py) can introspect and\n"
                 "drive this app to validate changes. Off by default. Transmit-"
                 "keying controls stay blocked unless the app is launched with\n"
-                "AETHER_AUTOMATION_ALLOW_TX. See\n"
+                "AETHER_AUTOMATION_ALLOW_TX. See\n")
                 + DocsLinks::automationBridge());
             // Env-var force-enable wins and can't be turned off from the UI —
             // make that visible rather than letting a toggle silently no-op.
@@ -2358,7 +2360,7 @@ QWidget* RadioSetupDialog::buildNetworkTab()
             m_automationBridgeBtn = mcpBtn;
             connect(mcpBtn, &QPushButton::toggled, this,
                     [this, mcpBtn, tokenEdit, genToken, tokenLoaded](bool on) {
-                mcpBtn->setText(on ? "Enabled" : "Disabled");
+                mcpBtn->setText(on ? tr("Enabled") : tr("Disabled"));
                 // Persist the click as the operator's INTENT right away, so a
                 // quit or a reopened dialog during the async token read still
                 // sees it. Enabling is not the same as listening, though: the
@@ -2388,18 +2390,18 @@ QWidget* RadioSetupDialog::buildNetworkTab()
         // Rotate makes a new token and applies it immediately, locking out any
         // client still using the old one.
         {
-            grid->addWidget(new QLabel("Access Token:"), 2, 0);
+            grid->addWidget(new QLabel(tr("Access Token:")), 2, 0);
             auto* tokenRow = new QWidget;
             auto* tokLay = new QHBoxLayout(tokenRow);
             tokLay->setContentsMargins(0, 0, 0, 0);
             tokLay->setSpacing(6);
 
-            auto* copyBtn = new QPushButton("Copy");
-            auto* rotateBtn = new QPushButton("Rotate");
-            copyBtn->setToolTip("Copy the token to the clipboard.");
+            auto* copyBtn = new QPushButton(tr("Copy"));
+            auto* rotateBtn = new QPushButton(tr("Rotate"));
+            copyBtn->setToolTip(tr("Copy the token to the clipboard."));
             rotateBtn->setToolTip(
-                "Generate a new token and apply it immediately. Any client still\n"
-                "using the old token is locked out until you update its config.");
+                tr("Generate a new token and apply it immediately. Any client still\n"
+                "using the old token is locked out until you update its config."));
 
             connect(copyBtn, &QPushButton::clicked, this, [tokenEdit]() {
                 if (!tokenEdit->text().isEmpty())
@@ -2426,16 +2428,16 @@ QWidget* RadioSetupDialog::buildNetworkTab()
         // first time raises a confirmation with the operator-responsibility
         // warning; once confirmed the choice persists and is not re-prompted.
         {
-            grid->addWidget(new QLabel("Allow TX via MCP:"), 3, 0);
-            auto* txCheck = new QCheckBox("Enable transmit control");
+            grid->addWidget(new QLabel(tr("Allow TX via MCP:")), 3, 0);
+            auto* txCheck = new QCheckBox(tr("Enable transmit control"));
             const bool envForcesTx = qEnvironmentVariableIsSet("AETHER_AUTOMATION_ALLOW_TX");
             const bool envBlocksTx = qEnvironmentVariableIsSet("AETHER_AUTOMATION_NO_TX");
             txCheck->setChecked(AutomationBridgeSettings::launchTxAllowed());
             txCheck->setToolTip(
-                "Let an MCP client key the transmitter (MOX/PTT/TUNE/ATU/CWX).\n"
+                tr("Let an MCP client key the transmitter (MOX/PTT/TUNE/ATU/CWX).\n"
                 "OFF by default — the bridge blocks all transmit-keying otherwise.\n"
                 "Bridge-originated TX is limited by a force-unkey watchdog. You are\n"
-                "responsible for anything transmitted. See\n"
+                "responsible for anything transmitted. See\n")
                 + DocsLinks::automationBridge());
             if (envBlocksTx) {
                 txCheck->setEnabled(false);
@@ -2454,8 +2456,8 @@ QWidget* RadioSetupDialog::buildNetworkTab()
                     ScopedChildWidget<QMessageBox> boxOwner(this);
                     QMessageBox& box = *boxOwner.get();
                     box.setIcon(QMessageBox::Warning);
-                    box.setWindowTitle("Allow TX via MCP?");
-                    box.setText("Allow an AI assistant / MCP client to key the transmitter?");
+                    box.setWindowTitle(tr("Allow TX via MCP?"));
+                    box.setText(tr("Allow an AI assistant / MCP client to key the transmitter?"));
                     box.setInformativeText(
                         "This lets any MCP client holding the access token drive "
                         "transmit-keying controls — MOX/PTT, TUNE, the ATU, and CWX "
@@ -2468,8 +2470,8 @@ QWidget* RadioSetupDialog::buildNetworkTab()
                         "compliance with your license and local regulations.\n\n"
                         "Only enable this if you understand and accept that "
                         "responsibility. You can turn it off again at any time.");
-                    auto* confirm = box.addButton("Confirm — allow TX", QMessageBox::AcceptRole);
-                    box.addButton("Cancel", QMessageBox::RejectRole);
+                    auto* confirm = box.addButton(tr("Confirm — allow TX"), QMessageBox::AcceptRole);
+                    box.addButton(tr("Cancel"), QMessageBox::RejectRole);
                     box.setDefaultButton(qobject_cast<QPushButton*>(box.buttons().value(1)));
                     box.exec();
                     if (!self || !txCheckGuard || !boxOwner) {
@@ -2499,18 +2501,18 @@ QWidget* RadioSetupDialog::buildNetworkTab()
         // session. An env override (AETHER_AUTOMATION_READONLY) pins it for
         // headless/CI runs.
         {
-            grid->addWidget(new QLabel("Observe only:"), 4, 0);
-            auto* roCheck = new QCheckBox("Read-only (block all driving)");
+            grid->addWidget(new QLabel(tr("Observe only:")), 4, 0);
+            auto* roCheck = new QCheckBox(tr("Read-only (block all driving)"));
             roCheck->setObjectName(QStringLiteral("automationReadOnlyCheck"));
             const bool envForcesRo = qEnvironmentVariableIsSet("AETHER_AUTOMATION_READONLY");
             roCheck->setChecked(AutomationBridgeSettings::readOnly() || envForcesRo);
             roCheck->setToolTip(
-                "Make the bridge observe-only: MCP clients can read state\n"
+                tr("Make the bridge observe-only: MCP clients can read state\n"
                 "(ping/whoami/get/dumpTree/grab, read-only log and streams\n"
                 "actions, floors, and hitTest)\n"
                 "but every mutating verb is refused. Enforced in the app, so a\n"
                 "client cannot bypass it. Toggle takes effect immediately on the\n"
-                "running bridge. See\n"
+                "running bridge. See\n")
                 + DocsLinks::automationBridge());
             if (envForcesRo) {
                 roCheck->setEnabled(false);
@@ -2524,13 +2526,13 @@ QWidget* RadioSetupDialog::buildNetworkTab()
             grid->addWidget(roCheck, 4, 1);
         }
 
-        m_networkMtuLabel = new QLabel("Network MTU:");
+        m_networkMtuLabel = new QLabel(tr("Network MTU:"));
         grid->addWidget(m_networkMtuLabel, 5, 0);
         auto* mtuSpin = new QSpinBox;
         mtuSpin->setRange(kMinNetworkMtu, kMaxNetworkMtu);
         mtuSpin->setValue(m_model->networkMtuSetting());
-        mtuSpin->setSuffix(" bytes");
-        mtuSpin->setToolTip(QString("Maximum Transmission Unit for VITA-49 UDP packets.\n"
+        mtuSpin->setSuffix(tr(" bytes"));
+        mtuSpin->setToolTip(tr("Maximum Transmission Unit for VITA-49 UDP packets.\n"
                                     "Default: %1 (compatible with most VPN/SD-WAN tunnels).\n"
                                     "Over Tailscale the radio is sent at most %2.")
                                 .arg(kDefaultNetworkMtu)
@@ -2575,7 +2577,7 @@ QWidget* RadioSetupDialog::buildNetworkTab()
             return text;
         };
 
-        m_vitaReceiveBufferLabel = new QLabel("VITA-49 RX buffer:");
+        m_vitaReceiveBufferLabel = new QLabel(tr("VITA-49 RX buffer:"));
         grid->addWidget(m_vitaReceiveBufferLabel, 6, 0);
         auto* bufRow = new QWidget;
         auto* bufLay = new QHBoxLayout(bufRow);
@@ -2588,10 +2590,10 @@ QWidget* RadioSetupDialog::buildNetworkTab()
         bufSlider->setTickPosition(QSlider::TicksBelow);
         bufSlider->setTickInterval(1);
         bufSlider->setToolTip(
-            "Kernel receive buffer for the VITA-49 stream socket.\n"
+            tr("Kernel receive buffer for the VITA-49 stream socket.\n"
             "Larger absorbs panadapter/waterfall bursts so they aren't dropped\n"
             "(dropped packets look like network-stat dips). Default 4 MB.\n"
-            "The granted size accounts for any operating system limit.");
+            "The granted size accounts for any operating system limit."));
         const int savedRequest = NetworkSettings::vitaReceiveBufferBytes();
         // Initial position: smallest preset >= the persisted request.
         {
@@ -2657,7 +2659,7 @@ QWidget* RadioSetupDialog::buildNetworkTab()
 // (avoids GCC 13 internal compiler error on Ubuntu 24.04)
 QGroupBox* RadioSetupDialog::buildIpConfigGroup()
 {
-    auto* group = new QGroupBox("IP Configuration");
+    auto* group = new QGroupBox(tr("IP Configuration"));
     auto* gvbox = new QVBoxLayout(group);
     gvbox->setSpacing(6);
 
@@ -2679,7 +2681,7 @@ QGroupBox* RadioSetupDialog::buildIpConfigGroup()
     setButtonRole(dhcpBtn, ButtonRole::Select);
     btnRow->addWidget(dhcpBtn);
 
-    auto* staticBtn = new QPushButton("Static");
+    auto* staticBtn = new QPushButton(tr("Static"));
     m_ipStaticButton = staticBtn;
     staticBtn->setCheckable(true);
     staticBtn->setChecked(isStatic);
@@ -2696,22 +2698,22 @@ QGroupBox* RadioSetupDialog::buildIpConfigGroup()
     auto* fieldsGrid = new QGridLayout;
     fieldsGrid->setHorizontalSpacing(8);
     fieldsGrid->setVerticalSpacing(6);
-    fieldsGrid->addWidget(new QLabel("Mode:"), 0, 0);
+    fieldsGrid->addWidget(new QLabel(tr("Mode:")), 0, 0);
     fieldsGrid->addLayout(btnRow, 0, 1);
 
-    fieldsGrid->addWidget(new QLabel("IP Address:"), 1, 0);
+    fieldsGrid->addWidget(new QLabel(tr("IP Address:")), 1, 0);
     auto* staticIp = new QLineEdit(isStatic ? m_model->staticIp() : m_model->ip());
     m_staticIpEdit = staticIp;
     staticIp->setEnabled(canConfigure && isStatic);
     fieldsGrid->addWidget(staticIp, 1, 1);
 
-    fieldsGrid->addWidget(new QLabel("Mask:"), 2, 0);
+    fieldsGrid->addWidget(new QLabel(tr("Mask:")), 2, 0);
     auto* staticMask = new QLineEdit(isStatic ? m_model->staticNetmask() : m_model->netmask());
     m_staticMaskEdit = staticMask;
     staticMask->setEnabled(canConfigure && isStatic);
     fieldsGrid->addWidget(staticMask, 2, 1);
 
-    fieldsGrid->addWidget(new QLabel("Gateway:"), 3, 0);
+    fieldsGrid->addWidget(new QLabel(tr("Gateway:")), 3, 0);
     auto* staticGw = new QLineEdit(isStatic ? m_model->staticGateway() : m_model->gateway());
     m_staticGatewayEdit = staticGw;
     staticGw->setEnabled(canConfigure && isStatic);
@@ -2727,7 +2729,7 @@ QGroupBox* RadioSetupDialog::buildIpConfigGroup()
     for (auto* lbl : group->findChildren<QLabel*>())
         if (!hasTone(lbl)) applyLabelStyle(lbl);
 
-    auto* applyBtn = new QPushButton("Apply");
+    auto* applyBtn = new QPushButton(tr("Apply"));
     m_ipApplyButton = applyBtn;
     m_ipConfigPresentation.sessionKey = m_model->isConnected()
         ? QStringLiteral("%1:%2").arg(m_model->family(), m_model->serial())
@@ -2835,7 +2837,7 @@ QWidget* RadioSetupDialog::buildGpsTab()
     // GPS installed status
     {
         const bool installed = m_model->hasGpsSetupHardware();
-        auto* statusLbl = new QLabel(installed ? "GPS is installed" : "GPS is not installed");
+        auto* statusLbl = new QLabel(installed ? tr("GPS is installed") : tr("GPS is not installed"));
         setTone(statusLbl, installed ? Tone::Ok : Tone::Error);
         statusLbl->setAlignment(Qt::AlignCenter);
         vbox->addWidget(statusLbl);
@@ -2855,16 +2857,16 @@ QWidget* RadioSetupDialog::buildGpsTab()
             grid->addWidget(val, row, col * 2 + 1);
         };
 
-        addField(0, 0, "Latitude:",     m_model->gpsLat());
-        addField(0, 1, "Longitude:",    m_model->gpsLon());
-        addField(1, 0, "Grid Square:",  m_model->gpsGrid());
-        addField(1, 1, "Altitude:",     m_model->gpsAltitude());
-        addField(2, 0, "Sat Tracked:",  QString::number(m_model->gpsTracked()));
-        addField(2, 1, "Sat Visible:",  QString::number(m_model->gpsVisible()));
-        addField(3, 0, "Speed:",        m_model->gpsSpeed());
-        addField(3, 1, "Freq Error:",   m_model->gpsFreqError());
-        addField(4, 0, "Status:",       m_model->gpsStatus());
-        addField(4, 1, "UTC Time:",     m_model->gpsTime());
+        addField(0, 0, tr("Latitude:"),     m_model->gpsLat());
+        addField(0, 1, tr("Longitude:"),    m_model->gpsLon());
+        addField(1, 0, tr("Grid Square:"),  m_model->gpsGrid());
+        addField(1, 1, tr("Altitude:"),     m_model->gpsAltitude());
+        addField(2, 0, tr("Sat Tracked:"),  QString::number(m_model->gpsTracked()));
+        addField(2, 1, tr("Sat Visible:"),  QString::number(m_model->gpsVisible()));
+        addField(3, 0, tr("Speed:"),        m_model->gpsSpeed());
+        addField(3, 1, tr("Freq Error:"),   m_model->gpsFreqError());
+        addField(4, 0, tr("Status:"),       m_model->gpsStatus());
+        addField(4, 1, tr("UTC Time:"),     m_model->gpsTime());
 
         vbox->addLayout(grid);
     }
@@ -2896,7 +2898,7 @@ QWidget* RadioSetupDialog::buildTxTab()
 
     // Timings group
     {
-        auto* group = new QGroupBox("Timings (in ms)");
+        auto* group = new QGroupBox(tr("Timings (in ms)"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
@@ -2954,12 +2956,12 @@ QWidget* RadioSetupDialog::buildTxTab()
         };
 
         auto* accTxEdit   = addTimingField(0, 0, "ACC TX:",       tx.accTxDelay());
-        auto* txDelayEdit = addTimingField(0, 1, "TX Delay:",      tx.txDelay());
+        auto* txDelayEdit = addTimingField(0, 1, tr("TX Delay:"),      tx.txDelay());
         auto* tx1Edit     = addTimingField(1, 0, "RCA TX1:",       tx.tx1Delay());
         // Timeout stored on the radio in milliseconds (FlexLib Radio.cs:7463);
         // display in whole seconds for readability — minutes lose too much
         // resolution for short-cycle TOT settings.
-        auto* timeoutEdit = addTimingField(1, 1, "Timeout (sec):", tx.interlockTimeout() / 1000);
+        auto* timeoutEdit = addTimingField(1, 1, tr("Timeout (sec):"), tx.interlockTimeout() / 1000);
         auto* tx2Edit     = addTimingField(2, 0, "RCA TX2:",       tx.tx2Delay());
 
         connectTimingField(accTxEdit, SetupField::AccTxDelayMs);
@@ -3022,7 +3024,7 @@ QWidget* RadioSetupDialog::buildTxTab()
         }
 
         // TX Band Settings button
-        bandSetBtn = new QPushButton("TX Band Settings");
+        bandSetBtn = new QPushButton(tr("TX Band Settings"));
         connect(bandSetBtn, &QPushButton::clicked, this, [this] {
             emit txBandSettingsRequested();
         });
@@ -3130,7 +3132,7 @@ QWidget* RadioSetupDialog::buildTxTab()
 
     // Interlocks group
     {
-        auto* group = new QGroupBox("Interlocks - TX REQ");
+        auto* group = new QGroupBox(tr("Interlocks - TX REQ"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
@@ -3143,7 +3145,7 @@ QWidget* RadioSetupDialog::buildTxTab()
         AetherSDR::applyComboStyle(rcaCmb);
         grid->addWidget(rcaCmb, 0, 1);
 
-        auto* accLbl = new QLabel("Accessory:");
+        auto* accLbl = new QLabel(tr("Accessory:"));
         applyLabelStyle(accLbl);
         grid->addWidget(accLbl, 0, 2);
         auto* accCmb = new QComboBox;
@@ -3156,7 +3158,7 @@ QWidget* RadioSetupDialog::buildTxTab()
         // PTT transmits the selected TX source, DAX and remote audio included;
         // on, it forces the analog mic as firmware before 4.3 always did.
         // Radio-wide, and only a 4.3 radio reports it (#6442).
-        auto* pttOvrLbl = new QLabel("PTT Mic Override:");
+        auto* pttOvrLbl = new QLabel(tr("PTT Mic Override:"));
         applyLabelStyle(pttOvrLbl);
         grid->addWidget(pttOvrLbl, 1, 0);
         auto* pttOvrBtn = new QPushButton;
@@ -3169,7 +3171,7 @@ QWidget* RadioSetupDialog::buildTxTab()
             const bool reported = t.havePttMicOverride();
             QSignalBlocker block(pttOvrBtn);
             pttOvrBtn->setChecked(t.pttMicOverride());
-            pttOvrBtn->setText(t.pttMicOverride() ? "Enabled" : "Disabled");
+            pttOvrBtn->setText(t.pttMicOverride() ? tr("Enabled") : tr("Disabled"));
             pttOvrBtn->setEnabled(reported);
             const QString tip = reported
                 ? tr("Enabled: a hardware PTT (RCA PTT jack, ACC or mic-jack PTT) "
@@ -3206,7 +3208,7 @@ QWidget* RadioSetupDialog::buildTxTab()
         auto* grid = new QGridLayout;
         grid->setSpacing(6);
 
-        auto* mpLbl = new QLabel("Max Power:");
+        auto* mpLbl = new QLabel(tr("Max Power:"));
         applyLabelStyle(mpLbl);
         grid->addWidget(mpLbl, 0, 0);
         // A backend declaring txPowerBands reports maxPowerLevel() as the
@@ -3265,14 +3267,14 @@ QWidget* RadioSetupDialog::buildTxTab()
             mpEdit->setAccessibleDescription(why);
         }
 
-        auto* swLbl = new QLabel("Show TX in Waterfall:");
+        auto* swLbl = new QLabel(tr("Show TX in Waterfall:"));
         applyLabelStyle(swLbl);
         grid->addWidget(swLbl, 1, 0);
-        auto* swBtn = new QPushButton(tx.showTxInWaterfall() ? "Enabled" : "Disabled");
+        auto* swBtn = new QPushButton(tx.showTxInWaterfall() ? tr("Enabled") : tr("Disabled"));
         swBtn->setCheckable(true);
         swBtn->setChecked(tx.showTxInWaterfall());
         connect(swBtn, &QPushButton::toggled, this, [this, swBtn](bool on) {
-            swBtn->setText(on ? "Enabled" : "Disabled");
+            swBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             // The model preserves the declared local owner; otherwise it asks
             // the backend and waits for radio readback.
             m_model->requestRadioSetup({SetupField::ShowTxInWaterfall, on});
@@ -3280,22 +3282,22 @@ QWidget* RadioSetupDialog::buildTxTab()
         grid->addWidget(swBtn, 1, 1);
 
         // Slice–TX Follow Mode (#441, #1351) — mutually exclusive toggles
-        auto* followLbl = new QLabel("Slice/TX Follow:");
+        auto* followLbl = new QLabel(tr("Slice/TX Follow:"));
         applyLabelStyle(followLbl);
         grid->addWidget(followLbl, 2, 0);
 
 
         bool txFollows = AppSettings::instance().value("TxFollowsActiveSlice", "False").toString() == "True";
-        auto* tfBtn = new QPushButton("TX Follows Active Slice");
+        auto* tfBtn = new QPushButton(tr("TX Follows Active Slice"));
         tfBtn->setCheckable(true);
         tfBtn->setChecked(txFollows);
-        tfBtn->setToolTip("TX follows the active slice.\nDisabled during Split operation.");
+        tfBtn->setToolTip(tr("TX follows the active slice.\nDisabled during Split operation."));
 
         bool activeFollows = AppSettings::instance().value("ActiveFollowsTxSlice", "False").toString() == "True";
-        auto* afBtn = new QPushButton("Active Slice Follows TX");
+        auto* afBtn = new QPushButton(tr("Active Slice Follows TX"));
         afBtn->setCheckable(true);
         afBtn->setChecked(activeFollows);
-        afBtn->setToolTip("Switch active slice when TX moves externally\n(e.g. WSJT-X or CAT command).");
+        afBtn->setToolTip(tr("Switch active slice when TX moves externally\n(e.g. WSJT-X or CAT command)."));
 
         auto* followRow = new QHBoxLayout;
         followRow->setSpacing(6);
@@ -3324,7 +3326,7 @@ QWidget* RadioSetupDialog::buildTxTab()
             s.save();
         });
 
-        auto* profLbl = new QLabel("TX Profile:");
+        auto* profLbl = new QLabel(tr("TX Profile:"));
         applyLabelStyle(profLbl);
         grid->addWidget(profLbl, 3, 0);
         profCmb->setAccessibleName(QStringLiteral("TX profile"));
@@ -3332,7 +3334,7 @@ QWidget* RadioSetupDialog::buildTxTab()
         grid->addWidget(profCmb, 3, 1, Qt::AlignLeft);
         grid->addWidget(bandSetBtn, 4, 1, Qt::AlignLeft);
 
-        auto* optionsGroup = new QGroupBox("Options");
+        auto* optionsGroup = new QGroupBox(tr("Options"));
         optionsGroup->setLayout(grid);
         vbox->addWidget(optionsGroup);
     }
@@ -3368,7 +3370,7 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
 
     // Microphone group
     {
-        auto* group = new QGroupBox("Microphone");
+        auto* group = new QGroupBox(tr("Microphone"));
         auto* grid = new QGridLayout(group);
         grid->setHorizontalSpacing(8);
         grid->setVerticalSpacing(6);
@@ -3402,15 +3404,15 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
         });
         m_micBoostButton = boostBtn;
         applyMicBoostAvailability();
-        auto* metBtn = mkTogBtn(tx.metInRx() ? "Enabled" : "Disabled", tx.metInRx());
+        auto* metBtn = mkTogBtn(tx.metInRx() ? tr("Enabled") : tr("Disabled"), tx.metInRx());
         connect(metBtn, &QPushButton::toggled, this, [this, metBtn](bool on) {
-            metBtn->setText(on ? "Enabled" : "Disabled");
+            metBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             m_model->requestRadioSetup({SetupField::MeterDuringReceive, on});
         });
 
-        addMicRow(0, "Mic Bias Voltage:", biasBtn);
-        addMicRow(1, "Mic +20 dB Boost:", boostBtn);
-        addMicRow(2, "Level Meter During Receive:", metBtn);
+        addMicRow(0, tr("Mic Bias Voltage:"), biasBtn);
+        addMicRow(1, tr("Mic +20 dB Boost:"), boostBtn);
+        addMicRow(2, tr("Level Meter During Receive:"), metBtn);
 
         vbox->addWidget(group);
     }
@@ -3427,12 +3429,12 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
         // echoes `iambic`/`iambic_mode` (parsed only in
         // FlexBackend::decodeTransmitState) (#5256).
         // Iambic: Enabled | A | B
-        auto* iamLbl = new QLabel("Iambic:");
+        auto* iamLbl = new QLabel(tr("Iambic:"));
         applyLabelStyle(iamLbl);
         grid->addWidget(iamLbl, 0, 0);
-        auto* iamBtn = mkTogBtn(tx.cwIambic() ? "Enabled" : "Disabled", tx.cwIambic());
+        auto* iamBtn = mkTogBtn(tx.cwIambic() ? tr("Enabled") : tr("Disabled"), tx.cwIambic());
         connect(iamBtn, &QPushButton::toggled, this, [this, iamBtn](bool on) {
-            iamBtn->setText(on ? "Enabled" : "Disabled");
+            iamBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             m_model->transmitModel().setCwIambic(on);
         });
         // Each row's related buttons share one cell, so they sit together
@@ -3455,7 +3457,7 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
         iambicRow->addWidget(modeB);
 
         // Swap: Dot/Dash button
-        auto* swapLbl = new QLabel("Swap:");
+        auto* swapLbl = new QLabel(tr("Swap:"));
         applyLabelStyle(swapLbl);
         grid->addWidget(swapLbl, 0, 2);
         auto* swapBtn = mkTogBtn("Dot/Dash", tx.cwSwapPaddles());
@@ -3465,7 +3467,7 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
         grid->addWidget(swapBtn, 0, 3);
 
         // Sideband: CWU | CWL
-        auto* sbLbl = new QLabel("Sideband:");
+        auto* sbLbl = new QLabel(tr("Sideband:"));
         applyLabelStyle(sbLbl);
         grid->addWidget(sbLbl, 1, 0);
         auto* cwuBtn = mkTogBtn("CWU", !tx.cwlEnabled());
@@ -3500,7 +3502,7 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
         // as a self-training tool for paddle / bug timing.  MainWindow
         // re-evaluates run state and the AudioEngine TX-decode tap on
         // dialog close via refreshCwDecodeState().
-        auto* decodeLbl = new QLabel("Decode:");
+        auto* decodeLbl = new QLabel(tr("Decode:"));
         applyLabelStyle(decodeLbl);
         grid->addWidget(decodeLbl, 2, 2);
         auto* rxDecodeBtn = mkTogBtn("RX", CwDecodeSettings::rxEnabled());
@@ -3524,11 +3526,11 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
 
     // Digital group
     {
-        auto* group = new QGroupBox("Digital");
+        auto* group = new QGroupBox(tr("Digital"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
-        auto* markLbl = new QLabel("RTTY Mark Default:");
+        auto* markLbl = new QLabel(tr("RTTY Mark Default:"));
         applyLabelStyle(markLbl);
         grid->addWidget(markLbl, 0, 0);
         auto* markEdit = new QLineEdit(QString::number(m_model->rttyMarkDefault()));
@@ -3547,18 +3549,18 @@ QWidget* RadioSetupDialog::buildPhoneCwTab()
         // rtty_mark echo.  This is the re-enable, and it mirrors the CW
         // Decode RX/TX toggles above.  MainWindow re-evaluates panel and
         // run state on dialog close via refreshRttyDecodeState().
-        auto* rttyDecodeLbl = new QLabel("RTTY Decode:");
+        auto* rttyDecodeLbl = new QLabel(tr("RTTY Decode:"));
         setTone(rttyDecodeLbl, Tone::Caption);
         grid->addWidget(rttyDecodeLbl, 1, 0);
         auto* rttyDecodeBtn = mkTogBtn(
-            RttyDecodeSettings::enabled() ? "Enabled" : "Disabled",
+            RttyDecodeSettings::enabled() ? tr("Enabled") : tr("Disabled"),
             RttyDecodeSettings::enabled());
         rttyDecodeBtn->setObjectName("rttyDecodeEnabled");
         rttyDecodeBtn->setAccessibleName("RTTY Decode");
         rttyDecodeBtn->setAccessibleDescription("Enable or disable the RTTY decoder pane.");
         connect(rttyDecodeBtn, &QPushButton::toggled, this, [rttyDecodeBtn](bool on) {
             RttyDecodeSettings::setEnabled(on);
-            rttyDecodeBtn->setText(on ? "Enabled" : "Disabled");
+            rttyDecodeBtn->setText(on ? tr("Enabled") : tr("Disabled"));
         });
         grid->addWidget(rttyDecodeBtn, 1, 1);
 
@@ -3587,13 +3589,13 @@ QWidget* RadioSetupDialog::buildRxTab()
 
     // Frequency Offset group
     {
-        auto* group = new QGroupBox("Frequency Offset");
+        auto* group = new QGroupBox(tr("Frequency Offset"));
         auto* gvb = new QVBoxLayout(group);
         gvb->setSpacing(4);
 
         auto* lbl = new QLabel(m_model->gpsdoPresent()
-            ? "GPSDO installed. Manual frequency offset calibration available."
-            : "Manual frequency offset calibration available.");
+            ? tr("GPSDO installed. Manual frequency offset calibration available.")
+            : tr("Manual frequency offset calibration available."));
         setTone(lbl, m_model->gpsdoPresent() ? Tone::Ok : Tone::Warn);
         lbl->setWordWrap(true);
         gvb->addWidget(lbl);
@@ -3602,7 +3604,7 @@ QWidget* RadioSetupDialog::buildRxTab()
         offsetGrid->setSpacing(6);
 
         // Cal Frequency row
-        auto* calLbl = new QLabel("Cal Frequency (MHz):");
+        auto* calLbl = new QLabel(tr("Cal Frequency (MHz):"));
         applyLabelStyle(calLbl);
         offsetGrid->addWidget(calLbl, 0, 0);
         auto* calEdit = new QLineEdit(QString::number(m_model->calFreqMhz(), 'f', 6));
@@ -3614,7 +3616,7 @@ QWidget* RadioSetupDialog::buildRxTab()
         });
         offsetGrid->addWidget(calEdit, 0, 1);
 
-        auto* startBtn = new QPushButton("Start");
+        auto* startBtn = new QPushButton(tr("Start"));
         startBtn->setFixedWidth(60);
         auto* calStatus = new QLabel;
         setTone(calStatus, Tone::Hint);
@@ -3634,7 +3636,7 @@ QWidget* RadioSetupDialog::buildRxTab()
                     *calibrationActive = false;
                     ++(*calibrationRun);
                     startBtn->setEnabled(true);
-                    startBtn->setText("Start");
+                    startBtn->setText(tr("Start"));
                     setCalStatus("Disconnected", Tone::Error);
                 }
             });
@@ -3653,7 +3655,7 @@ QWidget* RadioSetupDialog::buildRxTab()
             *calibrationActive = true;
             *pllRunningSeen = false;
             startBtn->setEnabled(false);
-            startBtn->setText("Busy");
+            startBtn->setText(tr("Busy"));
             setCalStatus("Starting...", Tone::Hint);
 
             qCDebug(lcProtocol) << "RadioSetupDialog: frequency calibration requested"
@@ -3680,7 +3682,7 @@ QWidget* RadioSetupDialog::buildRxTab()
                     return;
                 }
                 if (code == 0) {
-                    statusGuard->setText("Calibrating...");
+                    statusGuard->setText(tr("Calibrating..."));
                     setTone(statusGuard, Tone::Accent);
                     qCDebug(lcProtocol)
                         << "RadioSetupDialog: radio pll_start accepted";
@@ -3690,8 +3692,8 @@ QWidget* RadioSetupDialog::buildRxTab()
                             || *calibrationRun != runId) { return; }
                         *calibrationActive = false;
                         startGuard->setEnabled(true);
-                        startGuard->setText("Start");
-                        statusGuard->setText("No response");
+                        startGuard->setText(tr("Start"));
+                        statusGuard->setText(tr("No response"));
                         setTone(statusGuard, Tone::Error);
                         qCWarning(lcProtocol)
                             << "RadioSetupDialog: frequency calibration timed out waiting for pll_done=1"
@@ -3702,7 +3704,7 @@ QWidget* RadioSetupDialog::buildRxTab()
 
                 *calibrationActive = false;
                 startGuard->setEnabled(true);
-                startGuard->setText("Start");
+                startGuard->setText(tr("Start"));
                 statusGuard->setText(reply.kind == RadioSetupReply::Kind::Cancelled
                     ? QStringLiteral("Disconnected")
                     : code < 0 ? reply.message
@@ -3718,7 +3720,7 @@ QWidget* RadioSetupDialog::buildRxTab()
         offsetGrid->addWidget(calStatus, 0, 3);
 
         // Freq Error PPB row
-        auto* ppbLbl = new QLabel("Freq Offset:");
+        auto* ppbLbl = new QLabel(tr("Freq Offset:"));
         applyLabelStyle(ppbLbl);
         offsetGrid->addWidget(ppbLbl, 1, 0);
         auto* ppbEdit = new QLineEdit(QString::number(m_model->freqErrorPpb()));
@@ -3734,7 +3736,7 @@ QWidget* RadioSetupDialog::buildRxTab()
         ppbRow->setProperty("rsPacked", true);
         ppbRow->setSpacing(6);
         ppbRow->addWidget(ppbEdit);
-        auto* ppbUnitLbl = new QLabel("ppb");
+        auto* ppbUnitLbl = new QLabel(tr("ppb"));
         applyLabelStyle(ppbUnitLbl);
         ppbRow->addWidget(ppbUnitLbl);
         offsetGrid->addLayout(ppbRow, 1, 1, Qt::AlignLeft);
@@ -3765,7 +3767,7 @@ QWidget* RadioSetupDialog::buildRxTab()
 
             if (pllDone == QStringLiteral("0")) {
                 *pllRunningSeen = true;
-                calStatus->setText("Calibrating...");
+                calStatus->setText(tr("Calibrating..."));
                 setTone(calStatus, Tone::Accent);
                 return;
             }
@@ -3781,7 +3783,7 @@ QWidget* RadioSetupDialog::buildRxTab()
             if (pllDone == QStringLiteral("1")) {
                 *calibrationActive = false;
                 startBtn->setEnabled(true);
-                startBtn->setText("Start");
+                startBtn->setText(tr("Start"));
                 calStatus->setText(freqError.isEmpty()
                     ? QStringLiteral("Complete")
                     : QStringLiteral("Complete (%1 ppb)").arg(freqError));
@@ -3798,11 +3800,11 @@ QWidget* RadioSetupDialog::buildRxTab()
 
     // 10 MHz Reference group
     {
-        auto* group = new QGroupBox("10 MHz Reference");
+        auto* group = new QGroupBox(tr("10 MHz Reference"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
-        auto* srcLbl = new QLabel("Source:");
+        auto* srcLbl = new QLabel(tr("Source:"));
         applyLabelStyle(srcLbl);
         grid->addWidget(srcLbl, 0, 0);
 
@@ -3849,22 +3851,22 @@ QWidget* RadioSetupDialog::buildRxTab()
             auto* lbl = new QLabel(label);
             applyLabelStyle(lbl);
             grid->addWidget(lbl, row, 0);
-            auto* btn = new QPushButton(checked ? "Enabled" : "Disabled");
+            auto* btn = new QPushButton(checked ? tr("Enabled") : tr("Disabled"));
             btn->setCheckable(true);
             btn->setChecked(checked);
             connect(btn, &QPushButton::toggled, this, [this, field, btn](bool on) {
-                btn->setText(on ? "Enabled" : "Disabled");
+                btn->setText(on ? tr("Enabled") : tr("Disabled"));
                 m_model->requestRadioSetup({field, on});
             });
             grid->addWidget(btn, row, 1);
         };
 
-        addToggle(0, "Mute local audio when remote:", m_model->muteLocalWhenRemote(),
+        addToggle(0, tr("Mute local audio when remote:"), m_model->muteLocalWhenRemote(),
                   SetupField::MuteLocalWhenRemote);
-        addToggle(1, "Binaural audio:", m_model->binauralRx(),
+        addToggle(1, tr("Binaural audio:"), m_model->binauralRx(),
                   SetupField::BinauralReceive);
 
-        auto* audioGroup = new QGroupBox("Audio");
+        auto* audioGroup = new QGroupBox(tr("Audio"));
         audioGroup->setLayout(grid);
         vbox->addWidget(audioGroup);
     }
@@ -3882,21 +3884,21 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
 
 
 
-    auto* group = new QGroupBox("Frequency Calibration");
+    auto* group = new QGroupBox(tr("Frequency Calibration"));
     auto* gvb = new QVBoxLayout(group);
     gvb->setSpacing(8);
 
     {
         auto* intro = new QLabel(
-            "This radio tunes from a free-running crystal and cannot measure its own error, "
+            tr("This radio tunes from a free-running crystal and cannot measure its own error, "
             "so the correction is applied here. Receive a signal of known frequency, tune "
-            "until it zero-beats, and press Calibrate — or enter an error you already know.");
+            "until it zero-beats, and press Calibrate — or enter an error you already know."));
         applyLabelStyle(intro);
         intro->setWordWrap(true);
         gvb->addWidget(intro);
 
         auto* warmup = new QLabel(
-            "Let the radio warm up for 15 minutes first. The oscillator drifts as it heats.");
+            tr("Let the radio warm up for 15 minutes first. The oscillator drifts as it heats."));
         setTone(warmup, Tone::Warn);
         warmup->setWordWrap(true);
         gvb->addWidget(warmup);
@@ -3911,8 +3913,8 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     // readout move, and finds nothing was saved. m_calibrationReseed below
     // disables the controls alongside this label.
     auto* noRadioLbl = new QLabel(
-        "Connect the radio first. The calibration belongs to one physical radio, "
-        "and there is no radio identity to store it against yet.");
+        tr("Connect the radio first. The calibration belongs to one physical radio, "
+        "and there is no radio identity to store it against yet."));
     setTone(noRadioLbl, Tone::Error);
     noRadioLbl->setWordWrap(true);
     noRadioLbl->setVisible(false);
@@ -3929,7 +3931,7 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     int row = 0;
 
     // ── Reference ────────────────────────────────────────────────────────────
-    auto* refLbl = new QLabel("Reference:");
+    auto* refLbl = new QLabel(tr("Reference:"));
     applyLabelStyle(refLbl);
     grid->addWidget(refLbl, row, 0);
 
@@ -3950,7 +3952,7 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     refCombo->addItem(QStringLiteral("CHU — 14.670 MHz"), 14'670'000.0);
     refCombo->addItem(QStringLiteral("GPSDO / signal generator (custom)"), 0.0);
     refCombo->setToolTip(
-        QStringLiteral("The true frequency of the signal you are zero-beating.\n"
+        tr("The true frequency of the signal you are zero-beating.\n"
                        "A local GPSDO is the most accurate choice — attenuate it "
                        "at least 30 dB or couple loosely, its output will overload "
                        "the receiver."));
@@ -3960,7 +3962,7 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     auto* customEdit = new QLineEdit(QStringLiteral("10.000000"));
     customEdit->setFixedWidth(110);
     customEdit->setValidator(new QDoubleValidator(0.1, 38.4, 6, customEdit));
-    customEdit->setToolTip(QStringLiteral("Reference frequency in MHz"));
+    customEdit->setToolTip(tr("Reference frequency in MHz"));
     customEdit->setVisible(false);
     grid->addWidget(customEdit, row, 2);
     ++row;
@@ -3984,7 +3986,7 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     });
 
     // ── Error, in ppb — the ONE stored number ────────────────────────────────
-    auto* ppbLbl = new QLabel("Error:");
+    auto* ppbLbl = new QLabel(tr("Error:"));
     applyLabelStyle(ppbLbl);
     grid->addWidget(ppbLbl, row, 0);
 
@@ -3992,18 +3994,18 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     ppbSpin->setObjectName(QStringLiteral("hl2FreqCalPpb"));
     ppbSpin->setRange(Hl2FreqCal::kMinPpb, Hl2FreqCal::kMaxPpb);
     ppbSpin->setSingleStep(10);
-    ppbSpin->setSuffix(QStringLiteral(" ppb"));
+    ppbSpin->setSuffix(tr(" ppb"));
     ppbSpin->setFixedWidth(120);
     ppbSpin->setAccessibleName(QStringLiteral("Frequency error in parts per billion"));
     ppbSpin->setToolTip(
-        QStringLiteral("Positive = the radio's clock runs fast, so signals appear low.\n"
+        tr("Positive = the radio's clock runs fast, so signals appear low.\n"
                        "100 ppb is 1 Hz at 10 MHz."));
     ppbSpin->setValue(Hl2FreqCal::loadPpb(m_model->settingsScope()));
     grid->addWidget(ppbSpin, row, 1);
 
-    auto* resetBtn = new QPushButton("Reset");
+    auto* resetBtn = new QPushButton(tr("Reset"));
     resetBtn->setFixedWidth(70);
-    resetBtn->setToolTip(QStringLiteral("Return this radio to uncalibrated (0 ppb)"));
+    resetBtn->setToolTip(tr("Return this radio to uncalibrated (0 ppb)"));
     grid->addWidget(resetBtn, row, 2);
     ++row;
 
@@ -4119,7 +4121,7 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     // nulling a beat note is actually hearing. The STORED value stays ppb: the
     // error is fractional, so a step that means 1 Hz on 10 MHz means 0.1 Hz on
     // 160 m, and storing Hz would be right on exactly one band.
-    auto* trimLbl = new QLabel("Trim:");
+    auto* trimLbl = new QLabel(tr("Trim:"));
     applyLabelStyle(trimLbl);
     grid->addWidget(trimLbl, row, 0);
 
@@ -4169,7 +4171,7 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
     // ── Calibrate from the current VFO ───────────────────────────────────────
     auto* calRow = new QHBoxLayout;
     calRow->setSpacing(8);
-    auto* calBtn = new QPushButton("Calibrate from Current VFO");
+    auto* calBtn = new QPushButton(tr("Calibrate from Current VFO"));
     calBtn->setObjectName(QStringLiteral("hl2FreqCalCapture"));
     auto* calStatus = new QLabel;
     calStatus->setWordWrap(true);
@@ -4368,25 +4370,25 @@ QWidget* RadioSetupDialog::buildCalibrationTab()
 
 std::function<void()> RadioSetupDialog::buildLevelCalibrationGroup(QVBoxLayout* vbox)
 {
-    auto* group = new QGroupBox("Receive Level Calibration");
+    auto* group = new QGroupBox(tr("Receive Level Calibration"));
     auto* gvb = new QVBoxLayout(group);
     gvb->setSpacing(8);
 
     auto* intro = new QLabel(
-        "Feed a signal of known level into the antenna input (a signal generator, or "
+        tr("Feed a signal of known level into the antenna input (a signal generator, or "
         "one through a known attenuator), tune the active slice so the signal is inside "
         "the receive filter (CW or AM, or offset the dial in SSB), let the S-meter "
         "settle with no overload showing, enter its level and press Calibrate to Signal. This sets the S-meter at "
         "every RF gain. The panadapter moves by the same correction, but it draws a "
         "steady carrier about 6 dB above its S-meter reading. It does not change what "
-        "you hear.");
+        "you hear."));
     applyLabelStyle(intro);
     intro->setWordWrap(true);
     gvb->addWidget(intro);
 
     auto* row = new QHBoxLayout;
     row->setSpacing(8);
-    auto* knownLbl = new QLabel("Known level:");
+    auto* knownLbl = new QLabel(tr("Known level:"));
     applyLabelStyle(knownLbl);
     row->addWidget(knownLbl);
 
@@ -4405,14 +4407,14 @@ std::function<void()> RadioSetupDialog::buildLevelCalibrationGroup(QVBoxLayout* 
     knownLbl->setBuddy(knownSpin);
     row->addWidget(knownSpin);
 
-    auto* calBtn = new QPushButton("Calibrate to Signal");
+    auto* calBtn = new QPushButton(tr("Calibrate to Signal"));
     calBtn->setObjectName(QStringLiteral("hl2LevelCalCapture"));
     calBtn->setAccessibleDescription(
         QStringLiteral("Reads the active slice's S-meter and stores the correction "
                        "for this radio."));
     row->addWidget(calBtn);
 
-    auto* resetBtn = new QPushButton("Reset to Default");
+    auto* resetBtn = new QPushButton(tr("Reset to Default"));
     resetBtn->setObjectName(QStringLiteral("hl2LevelCalReset"));
     resetBtn->setAccessibleDescription(
         QStringLiteral("Returns this radio to the uncalibrated, datasheet-derived level."));
@@ -4435,7 +4437,7 @@ std::function<void()> RadioSetupDialog::buildLevelCalibrationGroup(QVBoxLayout* 
     auto showReport = [readout](const QVariantMap& m) {
         const bool calibrated = m.value(QStringLiteral("calibrated")).toBool();
         readout->setText(
-            QStringLiteral("Full scale %1 dBm at 0 dB RF gain — %2")
+            tr("Full scale %1 dBm at 0 dB RF gain — %2")
                 .arg(m.value(QStringLiteral("fullScaleDbm")).toDouble(), 0, 'f', 1)
                 .arg(calibrated ? QStringLiteral("measured on this radio")
                                 : QStringLiteral("datasheet default, not measured")));
@@ -4627,28 +4629,28 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     };
 
     auto* noRadioLbl = new QLabel(
-        "Connect the radio first. These settings describe one physical radio and are "
-        "stored against its identity, which does not exist until it has been connected.");
+        tr("Connect the radio first. These settings describe one physical radio and are "
+        "stored against its identity, which does not exist until it has been connected."));
     setTone(noRadioLbl, Tone::Error);
     noRadioLbl->setWordWrap(true);
     noRadioLbl->setVisible(false);
     vbox->addWidget(noRadioLbl);
 
     // ── Local audio codec ────────────────────────────────────────────────────
-    auto* codecGroup = new QGroupBox("Local Audio");
+    auto* codecGroup = new QGroupBox(tr("Local Audio"));
     auto* cvb = new QVBoxLayout(codecGroup);
     cvb->setSpacing(6);
 
     auto* codecIntro = new QLabel(
-        "A plain Hermes-Lite 2 has no audio codec: the slot the HPSDR protocol reserves for "
+        tr("A plain Hermes-Lite 2 has no audio codec: the slot the HPSDR protocol reserves for "
         "headphone audio is used by the gateware as an extended-address register, so nothing "
-        "may be written there. Two variants do have a codec and do accept audio.");
+        "may be written there. Two variants do have a codec and do accept audio."));
     setTone(codecIntro, Tone::Hint);
     codecIntro->setWordWrap(true);
     cvb->addWidget(codecIntro);
 
     auto* codecRow = new QHBoxLayout;
-    auto* codecLbl = new QLabel("Codec:");
+    auto* codecLbl = new QLabel(tr("Codec:"));
     applyLabelStyle(codecLbl);
     auto* codecCombo = new QComboBox;
     codecCombo->setObjectName(QStringLiteral("hl2HwCodec"));
@@ -4657,8 +4659,7 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     codecCombo->addItem(QStringLiteral("AK4951 — HL2+ companion board"), 1);
     codecCombo->addItem(QStringLiteral("SquareSDR 2 — codec on the mainboard"), 2);
     codecCombo->setAccessibleName(QStringLiteral("Local audio codec"));
-    codecCombo->setToolTip(QStringLiteral(
-        "Which local audio codec this board has.\n\n"
+    codecCombo->setToolTip(tr("Which local audio codec this board has.\n\n"
         "None: a plain Hermes-Lite 2. Receive audio plays on the computer only,\n"
         "and the control below is the band-voltage output on the CL2 jack.\n\n"
         "AK4951: the HL2+ companion board. The control below becomes that\n"
@@ -4691,15 +4692,14 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     // this the radio's loudspeaker would sit at whatever the slice faders
     // happen to sum to. See Hl2HardwareOptions::speakerLevelPercent.
     auto* spkRow = new QHBoxLayout;
-    auto* spkLbl = new QLabel("Speaker level:");
+    auto* spkLbl = new QLabel(tr("Speaker level:"));
     applyLabelStyle(spkLbl);
     auto* spkSlider = new QSlider(Qt::Horizontal);
     spkSlider->setObjectName(QStringLiteral("hl2HwSpeakerLevel"));
     spkSlider->setRange(0, 100);
     spkSlider->setMinimumWidth(180);
     spkSlider->setAccessibleName(QStringLiteral("Radio speaker level"));
-    spkSlider->setToolTip(QStringLiteral(
-        "Level of the radio's own loudspeaker or headphone jack.\n\n"
+    spkSlider->setToolTip(tr("Level of the radio's own loudspeaker or headphone jack.\n\n"
         "Separate from the application's volume control on purpose: that one is\n"
         "applied to the computer's audio output and never reaches the radio.\n"
         "Per-slice audio faders, balance and mute DO reach it — this rides on\n"
@@ -4738,11 +4738,11 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     // The label and the hint below are rewritten from the selected codec, which
     // is the only way an operator can be expected to know what they are
     // switching.
-    auto* ditherGroup = new QGroupBox("Dither Bit");
+    auto* ditherGroup = new QGroupBox(tr("Dither Bit"));
     auto* dvb = new QVBoxLayout(ditherGroup);
     dvb->setSpacing(6);
 
-    auto* ditherChk = new QCheckBox("Dither bit");
+    auto* ditherChk = new QCheckBox(tr("Dither bit"));
     ditherChk->setObjectName(QStringLiteral("hl2HwDither"));
     dvb->addWidget(ditherChk);
     controls->append(ditherChk);
@@ -4752,10 +4752,9 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     ditherHint->setWordWrap(true);
     dvb->addWidget(ditherHint);
 
-    auto* randomChk = new QCheckBox("Random bit");
+    auto* randomChk = new QCheckBox(tr("Random bit"));
     randomChk->setObjectName(QStringLiteral("hl2HwRandom"));
-    randomChk->setToolTip(QStringLiteral(
-        "The companion of the dither bit on the original openHPSDR hardware.\n"
+    randomChk->setToolTip(tr("The companion of the dither bit on the original openHPSDR hardware.\n"
         "No Hermes-Lite 2 variant is known to use it for anything; offered for\n"
         "parity with other HPSDR clients."));
     dvb->addWidget(randomChk);
@@ -4773,52 +4772,49 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
         const int codec = codecCombo->currentData().toInt();
         switch (codec) {
         case 1:   // AK4951
-            ditherChk->setText(QStringLiteral("Internal loudspeaker"));
+            ditherChk->setText(tr("Internal loudspeaker"));
             ditherChk->setEnabled(true);
             ditherChk->setAccessibleDescription(QStringLiteral(
                 "Switches the AK4951 companion board's loudspeaker on or off."));
-            ditherHint->setText(QStringLiteral(
-                "On the HL2+ companion board this bit switches the AK4951's "
+            ditherHint->setText(tr("On the HL2+ companion board this bit switches the AK4951's "
                 "loudspeaker. The gateware turns it on at power-up, so declaring "
                 "the board starts it checked; clearing it is what silences the "
                 "radio's own speaker."));
             break;
         case 2:   // SquareSDR 2
-            ditherChk->setText(QStringLiteral("Internal loudspeaker"));
+            ditherChk->setText(tr("Internal loudspeaker"));
             ditherChk->setEnabled(true);
             ditherChk->setAccessibleDescription(QStringLiteral(
                 "Switches the SquareSDR 2's internal loudspeaker on or off."));
-            ditherHint->setText(QStringLiteral(
-                "On the SquareSDR 2 this bit switches the internal loudspeaker. "
+            ditherHint->setText(tr("On the SquareSDR 2 this bit switches the internal loudspeaker. "
                 "It is the same bit a Hermes-Lite 2 uses for its band-voltage output."));
             break;
         default:  // bare HL2
-            ditherChk->setText(QStringLiteral("Band voltage output"));
+            ditherChk->setText(tr("Band voltage output"));
             ditherChk->setEnabled(true);
             ditherChk->setAccessibleDescription(QStringLiteral(
                 "Enables the Hermes-Lite 2's band-voltage output on the CL2 jack."));
-            ditherHint->setText(QStringLiteral(
-                "The Hermes-Lite 2 gateware uses this bit, undocumented, to drive a "
+            ditherHint->setText(tr("The Hermes-Lite 2 gateware uses this bit, undocumented, to drive a "
                 "band-dependent DC level on the CL2 jack — the \"band volts\" output."));
             break;
         }
     };
 
     // ── Companion filter board ───────────────────────────────────────────────
-    auto* filterGroup = new QGroupBox("Companion Filter Board");
+    auto* filterGroup = new QGroupBox(tr("Companion Filter Board"));
     auto* fvb = new QVBoxLayout(filterGroup);
     fvb->setSpacing(6);
 
     auto* filterIntro = new QLabel(
-        "The Hermes-Lite 2 has no filters of its own — it drives seven open-collector "
+        tr("The Hermes-Lite 2 has no filters of its own — it drives seven open-collector "
         "outputs that a board on J16 decodes. Where that board sits in the signal path "
-        "decides whether receive is filtered too.");
+        "decides whether receive is filtered too."));
     setTone(filterIntro, Tone::Hint);
     filterIntro->setWordWrap(true);
     fvb->addWidget(filterIntro);
 
     auto* filterRow = new QHBoxLayout;
-    auto* filterLbl = new QLabel("Board:");
+    auto* filterLbl = new QLabel(tr("Board:"));
     applyLabelStyle(filterLbl);
     auto* filterCombo = new QComboBox;
     filterCombo->setObjectName(QStringLiteral("hl2HwFilterBoard"));
@@ -4827,8 +4823,7 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     filterCombo->addItem(QStringLiteral("N2ADR — receive and transmit"), 1);
     filterCombo->addItem(QStringLiteral("N2ADR — transmit only"), 2);
     filterCombo->setAccessibleName(QStringLiteral("Companion filter board"));
-    filterCombo->setToolTip(QStringLiteral(
-        "None: no board fitted. Every relay is released — the front end is bare\n"
+    filterCombo->setToolTip(tr("None: no board fitted. Every relay is released — the front end is bare\n"
         "on receive, and nothing filters the transmitter's harmonics on the way\n"
         "to the antenna. Choose it only when there really is nothing on J16.\n\n"
         "Receive and transmit: the usual boxed Hermes-Lite 2 — the band's low-pass\n"
@@ -4849,10 +4844,9 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     fvb->addLayout(filterRow);
     controls->append(filterCombo);
 
-    auto* hpfChk = new QCheckBox("Receive through the N2ADR 3 MHz high-pass");
+    auto* hpfChk = new QCheckBox(tr("Receive through the N2ADR 3 MHz high-pass"));
     hpfChk->setObjectName(QStringLiteral("hl2HwN2adrHpf"));
-    hpfChk->setToolTip(QStringLiteral(
-        "Engages the board's AM-broadcast high-pass on receive only, on 80 m through\n"
+    hpfChk->setToolTip(tr("Engages the board's AM-broadcast high-pass on receive only, on 80 m through\n"
         "10 m. It stays out on 160 m — the radio's own switching supply couples spurs\n"
         "into that filter — and below 1.6 MHz, where it would remove what you are\n"
         "listening to."));
@@ -4875,14 +4869,13 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     };
 
     // ── Reference clock and tuner ────────────────────────────────────────────
-    auto* miscGroup = new QGroupBox("Reference Clock and Tuner");
+    auto* miscGroup = new QGroupBox(tr("Reference Clock and Tuner"));
     auto* mvb = new QVBoxLayout(miscGroup);
     mvb->setSpacing(6);
 
-    auto* cl1Chk = new QCheckBox("External 10 MHz reference at CL1");
+    auto* cl1Chk = new QCheckBox(tr("External 10 MHz reference at CL1"));
     cl1Chk->setObjectName(QStringLiteral("hl2HwCl1"));
-    cl1Chk->setToolTip(QStringLiteral(
-        "Reprograms the on-board VersaClock to lock to a 10 MHz reference fed into\n"
+    cl1Chk->setToolTip(tr("Reprograms the on-board VersaClock to lock to a 10 MHz reference fed into\n"
         "the CL1 jack — a GPSDO, typically — instead of the radio's own crystal.\n\n"
         "The CL1 input runs through a divider scaled for a 3.3 V logic-level\n"
         "clock, so a hotter source wants padding: a typical GPSDO's 5 V output\n"
@@ -4977,19 +4970,18 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     // different hazard with a different figure (>=30 dB), already warned about
     // on the Calibration page's reference combo. Do not merge the two again.
     auto* cl1Warn = new QLabel(
-        "⚠ CL1's input divider is scaled for a 3.3 V logic-level clock. A "
+        tr("⚠ CL1's input divider is scaled for a 3.3 V logic-level clock. A "
         "hotter source — a typical GPSDO's 5 V output — wants at least 6 dB "
-        "of 50 Ω attenuation in line.");
+        "of 50 Ω attenuation in line."));
     cl1Warn->setObjectName(QStringLiteral("hl2HwCl1Warning"));
     cl1Warn->setWordWrap(true);
     cl1Warn->setAccessibleName(QStringLiteral("CL1 input level warning"));
     setTone(cl1Warn, Tone::Warn);
     mvb->addWidget(cl1Warn);
 
-    auto* atuChk = new QCheckBox("Antenna tuner driven by the HL2 gateware");
+    auto* atuChk = new QCheckBox(tr("Antenna tuner driven by the HL2 gateware"));
     atuChk->setObjectName(QStringLiteral("hl2HwAtu"));
-    atuChk->setToolTip(QStringLiteral(
-        "Raises the gateware's tune request while TUNE is running, for an ATU wired\n"
+    atuChk->setToolTip(tr("Raises the gateware's tune request while TUNE is running, for an ATU wired\n"
         "to the AH-4 protocol pins.\n\n"
         "Leave this off for a tuner driven over I2C from the N2ADR IO board — with\n"
         "both enabled, two tuners are asked to start at once. Expect a short delay\n"
@@ -5005,24 +4997,24 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     // identity, only a backend that answers cwlead.get / cwlead.set. Disabled
     // until that reply has filled it, so a default it never read is not shown
     // as the stored value.
-    auto* cwGroup = new QGroupBox("CW Timing");
+    auto* cwGroup = new QGroupBox(tr("CW Timing"));
     auto* cwvb = new QVBoxLayout(cwGroup);
     cwvb->setSpacing(6);
     auto* cwIntro = new QLabel(
-        "AetherSDR's keyer puts each CW edge on the air a fixed lead after the sidetone, so a "
+        tr("AetherSDR's keyer puts each CW edge on the air a fixed lead after the sidetone, so a "
         "busy computer does not change dit and dah lengths. A shorter lead brings the RF "
         "closer to the sidetone for break-in (QSK); a stall longer than the lead delays the "
-        "rest of that transmission and lengthens one space.");
+        "rest of that transmission and lengthens one space."));
     setTone(cwIntro, Tone::Hint);
     cwIntro->setWordWrap(true);
     cwvb->addWidget(cwIntro);
     auto* cwRow = new QHBoxLayout;
-    auto* cwLbl = new QLabel("Edge lead:");
+    auto* cwLbl = new QLabel(tr("Edge lead:"));
     applyLabelStyle(cwLbl);
     auto* cwLeadSpin = new QSpinBox;
     cwLeadSpin->setObjectName(QStringLiteral("hl2CwEdgeLead"));
     cwLeadSpin->setRange(0, 100);   // replaced by the backend's range on fill
-    cwLeadSpin->setSuffix(QStringLiteral(" ms"));
+    cwLeadSpin->setSuffix(tr(" ms"));
     cwLeadSpin->setFixedWidth(100);
     // One write per committed value, not one per keystroke.
     cwLeadSpin->setKeyboardTracking(false);
@@ -5033,8 +5025,7 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
         "Delay from the keyer's sidetone to the CW edge on the air, in milliseconds. "
         "Lower is closer to the sidetone; higher absorbs longer computer stalls. "
         "Default 40. A change made while transmitting applies from the next transmission."));
-    cwLeadSpin->setToolTip(QStringLiteral(
-        "How long after the sidetone each CW edge from AetherSDR's keyer goes on the air.\n\n"
+    cwLeadSpin->setToolTip(tr("How long after the sidetone each CW edge from AetherSDR's keyer goes on the air.\n\n"
         "Lower: the RF follows the sidetone more closely (break-in, QSK).\n"
         "Higher: a longer computer stall is absorbed without changing anything on the air.\n\n"
         "A stall longer than the lead delays the rest of that transmission, with the same\n"
@@ -5094,19 +5085,19 @@ QWidget* RadioSetupDialog::buildHl2HardwareTab()
     // ── IO board status (read-only) ──────────────────────────────────────────
     // `ioboard.status` on demand only: a read flashes the board's LED and uses
     // the radio's one control-reply slot, so opening the page sends nothing.
-    auto* ioGroup = new QGroupBox("IO Board");
+    auto* ioGroup = new QGroupBox(tr("IO Board"));
     auto* iovb = new QVBoxLayout(ioGroup);
     iovb->setSpacing(6);
     auto* ioIntro = new QLabel(
-        "Reads the N2ADR IO board's status over the HL2's second I2C bus. Reading "
-        "changes nothing on the board. Most HL2s have no IO board fitted.");
+        tr("Reads the N2ADR IO board's status over the HL2's second I2C bus. Reading "
+        "changes nothing on the board. Most HL2s have no IO board fitted."));
     setTone(ioIntro, Tone::Hint);
     ioIntro->setWordWrap(true);
     iovb->addWidget(ioIntro);
-    auto* ioReadBtn = new QPushButton("Read IO Board Status");
+    auto* ioReadBtn = new QPushButton(tr("Read IO Board Status"));
     ioReadBtn->setObjectName(QStringLiteral("hl2HwIoBoardRead"));
     ioReadBtn->setAccessibleName(QStringLiteral("Read IO board status"));
-    auto* ioStatusLbl = new QLabel("Not read.");
+    auto* ioStatusLbl = new QLabel(tr("Not read."));
     ioStatusLbl->setObjectName(QStringLiteral("hl2HwIoBoardStatus"));
     ioStatusLbl->setAccessibleName(QStringLiteral("IO board status: Not read."));
     ioStatusLbl->setWordWrap(true);
@@ -5450,34 +5441,34 @@ QWidget* RadioSetupDialog::buildDroopCalibrationTab()
 
 
 
-    auto* group = new QGroupBox("DDC Droop Correction");
+    auto* group = new QGroupBox(tr("DDC Droop Correction"));
     auto* gvb = new QVBoxLayout(group);
     gvb->setSpacing(8);
 
     {
         auto* intro = new QLabel(
-            "This radio's DDC has a real amplitude droop near the edges of the "
+            tr("This radio's DDC has a real amplitude droop near the edges of the "
             "displayed span. A correction derived from the radio's own gateware "
             "ships with AetherSDR and is applied automatically; sweeping here "
             "measures YOUR radio and replaces it. For the most "
             "accurate correction, disconnect the antenna or terminate it in a "
             "dummy load before starting — the sweep measures the receiver's own "
             "noise floor as a flat reference, and a live signal during the "
-            "sweep will bias the correction for whichever rate it lands in.");
+            "sweep will bias the correction for whichever rate it lands in."));
         applyLabelStyle(intro);
         intro->setWordWrap(true);
         gvb->addWidget(intro);
     }
 
     auto* noRadioLbl = new QLabel(
-        "Connect the radio first. The calibration belongs to one physical "
-        "radio, and there is no radio identity to store it against yet.");
+        tr("Connect the radio first. The calibration belongs to one physical "
+        "radio, and there is no radio identity to store it against yet."));
     setTone(noRadioLbl, Tone::Error);
     noRadioLbl->setWordWrap(true);
     noRadioLbl->setVisible(false);
     gvb->addWidget(noRadioLbl);
 
-    auto* startStopBtn = new QPushButton("Start Sweep");
+    auto* startStopBtn = new QPushButton(tr("Start Sweep"));
     startStopBtn->setFixedWidth(120);
     // Description, NOT accessibleName: this button's text toggles between
     // "Start Sweep" and "Stop", and a screen reader takes a button's name
@@ -5503,7 +5494,7 @@ QWidget* RadioSetupDialog::buildDroopCalibrationTab()
     rowLayout->addWidget(progressBar, 1);
     gvb->addLayout(rowLayout);
 
-    auto* statusLbl = new QLabel("Idle — no sweep has been run this session.");
+    auto* statusLbl = new QLabel(tr("Idle — no sweep has been run this session."));
     applyLabelStyle(statusLbl);
     statusLbl->setWordWrap(true);
     // Same reasoning as the Start button, for the same reason in reverse: a
@@ -5520,20 +5511,19 @@ QWidget* RadioSetupDialog::buildDroopCalibrationTab()
         "Measured correction per DDC rate"));
     gvb->addWidget(summaryLbl);
 
-    auto* applyBtn = new QPushButton("Apply");
+    auto* applyBtn = new QPushButton(tr("Apply"));
     applyBtn->setFixedWidth(90);
     applyBtn->setEnabled(false);
     // Static text, so a name is safe here -- and needed: "Apply" and
     // "Discard" alone say nothing about what is being applied or discarded.
     applyBtn->setAccessibleName(QStringLiteral("Apply the measured droop correction"));
-    applyBtn->setToolTip(QStringLiteral(
-        "Push the measured tables live and save them for this radio"));
+    applyBtn->setToolTip(tr("Push the measured tables live and save them for this radio"));
 
-    auto* cancelBtn = new QPushButton("Discard");
+    auto* cancelBtn = new QPushButton(tr("Discard"));
     cancelBtn->setFixedWidth(90);
     cancelBtn->setEnabled(false);
     cancelBtn->setAccessibleName(QStringLiteral("Discard the measured droop correction"));
-    cancelBtn->setToolTip(QStringLiteral("Drop the measured (not yet applied) result"));
+    cancelBtn->setToolTip(tr("Drop the measured (not yet applied) result"));
 
     auto* applyRow = new QHBoxLayout;
     applyRow->addWidget(applyBtn);
@@ -5549,7 +5539,7 @@ QWidget* RadioSetupDialog::buildDroopCalibrationTab()
         const bool running = available && state.value(QStringLiteral("running")).toBool();
         const bool hasResult = available && state.value(QStringLiteral("hasResult")).toBool();
         startStopBtn->setEnabled(available);
-        startStopBtn->setText(running ? QStringLiteral("Stop") : QStringLiteral("Start Sweep"));
+        startStopBtn->setText(running ? tr("Stop") : tr("Start Sweep"));
         startStopBtn->setProperty("droopRunning", running);
         applyBtn->setEnabled(hasResult && !running);
         cancelBtn->setEnabled(hasResult && !running);
@@ -5683,17 +5673,17 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
     };
 
     auto* intro = new QLabel(
-        "Receive front-end options for the ANAN-G2. The sample rate, ADC, dither, "
+        tr("Receive front-end options for the ANAN-G2. The sample rate, ADC, dither, "
         "randomization and the bypass checkboxes are read when a session starts, so a "
         "change to them takes effect on the NEXT CONNECT. The filter bank and the speaker "
         "amplifier mute also apply at once to a connected G2. The panadapter's zoom can "
-        "still change the sample rate during a session; this sets where a session begins.");
+        "still change the sample rate during a session; this sets where a session begins."));
     themed(intro, kHint);
     intro->setWordWrap(true);
     vbox->addWidget(intro);
 
     // ── Receiver ─────────────────────────────────────────────────────────────
-    auto* rxGroup = new QGroupBox("Receiver");
+    auto* rxGroup = new QGroupBox(tr("Receiver"));
     themed(rxGroup, kGroup);
     auto* rvb = new QVBoxLayout(rxGroup);
     rvb->setSpacing(6);
@@ -5720,8 +5710,7 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         "Sample rate in ksps every receiver starts a session at, and the width of its "
         "panadapter span. Higher rates use more of the radio's Ethernet link. Takes effect "
         "on the next connect."));
-    feRateCombo->setToolTip(QStringLiteral(
-        "Sample rate every receiver starts a session at — also the width of its\n"
+    feRateCombo->setToolTip(tr("Sample rate every receiver starts a session at — also the width of its\n"
         "panadapter span.\n"
         "Higher rates use more of the radio's Ethernet link.\n\n"
         "Takes effect on the next connect. A live zoom can still change the span\n"
@@ -5743,8 +5732,7 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         "Which receive chain feeds RX1: ADC0, behind the switched ANT1/2/3 relay bank, or "
         "ADC1, wired directly to its own RX2 jack. RX2 always listens to the RX2 jack. "
         "Takes effect on the next connect."));
-    feAdcCombo->setToolTip(QStringLiteral(
-        "Which receive chain feeds RX1. RX2 always listens to the RX2 jack.\n\n"
+    feAdcCombo->setToolTip(tr("Which receive chain feeds RX1. RX2 always listens to the RX2 jack.\n\n"
         "ADC0 sits behind the switched ANT1/2/3 relay bank. ADC1's chain is wired\n"
         "straight to its own RX2 jack with no relay in front of it — two physically\n"
         "different paths, not a label swap.\n\n"
@@ -5756,30 +5744,28 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         AnanSettings::setDdc0AdcIndex(feAdcCombo->itemData(index).toInt());
     });
 
-    auto* feDitherChk = new QCheckBox("Dither");
+    auto* feDitherChk = new QCheckBox(tr("Dither"));
     feDitherChk->setObjectName(QStringLiteral("ananDither"));
     themed(feDitherChk, kCheck);
     feDitherChk->setAccessibleDescription(QStringLiteral(
         "Enables the ADC's dither bit, a standard converter linearization. Leave it on "
         "unless you have a specific reason to test without it. Takes effect on the next "
         "connect."));
-    feDitherChk->setToolTip(QStringLiteral(
-        "The ADC's dither bit — standard converter linearization.\n"
+    feDitherChk->setToolTip(tr("The ADC's dither bit — standard converter linearization.\n"
         "Leave it on unless you have a specific reason to test without it.\n\n"
         "Takes effect on the next connect."));
     rvb->addWidget(feDitherChk);
     connect(feDitherChk, &QCheckBox::toggled, this,
             [](bool on) { AnanSettings::setDitherEnabled(on); });
 
-    auto* feRandomChk = new QCheckBox("Randomization");
+    auto* feRandomChk = new QCheckBox(tr("Randomization"));
     feRandomChk->setObjectName(QStringLiteral("ananRandom"));
     themed(feRandomChk, kCheck);
     feRandomChk->setAccessibleDescription(QStringLiteral(
         "Enables the ADC's random bit, a standard converter linearization. Leave it on "
         "unless you have a specific reason to test without it. Takes effect on the next "
         "connect."));
-    feRandomChk->setToolTip(QStringLiteral(
-        "The ADC's random bit — standard converter linearization.\n"
+    feRandomChk->setToolTip(tr("The ADC's random bit — standard converter linearization.\n"
         "Leave it on unless you have a specific reason to test without it.\n\n"
         "Takes effect on the next connect."));
     rvb->addWidget(feRandomChk);
@@ -5789,15 +5775,15 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
     vbox->addWidget(rxGroup);
 
     // ── Front-end filters ────────────────────────────────────────────────────
-    auto* feFilterGroup = new QGroupBox("Front-End Filter Bank");
+    auto* feFilterGroup = new QGroupBox(tr("Front-End Filter Bank"));
     themed(feFilterGroup, kGroup);
     auto* fvb = new QVBoxLayout(feFilterGroup);
     fvb->setSpacing(6);
 
     auto* feFilterIntro = new QLabel(
-        "Each ADC has a band-pass filter bank in series ahead of it. With no filter selected "
+        tr("Each ADC has a band-pass filter bank in series ahead of it. With no filter selected "
         "and the bank not bypassed, nothing reaches the ADC, so one of the two is always "
-        "set.");
+        "set."));
     themed(feFilterIntro, kHint);
     feFilterIntro->setWordWrap(true);
     fvb->addWidget(feFilterIntro);
@@ -5813,8 +5799,7 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         "frequency selects the band-pass filter covering the receiver's frequency on both "
         "ADCs and changes it as you tune. A filter that does not cover the tuned frequency "
         "leaves no signal, so check each band you use. Takes effect at once."));
-    feBankCombo->setToolTip(QStringLiteral(
-        "Bypassed: both band-pass banks are held out of circuit, and the\n"
+    feBankCombo->setToolTip(tr("Bypassed: both band-pass banks are held out of circuit, and the\n"
         "front end sees all of HF.\n\n"
         "Follow the tuned frequency: the band-pass filter covering the receiver's\n"
         "frequency is selected on both ADCs, and changes as you tune. Strong\n"
@@ -5823,17 +5808,17 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         "cover the tuned frequency leaves no signal at all, not a weaker one.\n"
         "Check each band you use, and go back to Bypassed if one goes quiet."));
     auto* bankRow = new QHBoxLayout;
-    auto* bankLabel = new QLabel(QStringLiteral("Filter bank:"));
+    auto* bankLabel = new QLabel(tr("Filter bank:"));
     themed(bankLabel, kLabel);
     bankRow->addWidget(bankLabel);
     bankRow->addWidget(feBankCombo);
     bankRow->addStretch(1);
     fvb->addLayout(bankRow);
 
-    auto* feBypass0Chk = new QCheckBox("Bypass ADC0's bank");
+    auto* feBypass0Chk = new QCheckBox(tr("Bypass ADC0's bank"));
     feBypass0Chk->setObjectName(QStringLiteral("ananBypassAdc0"));
     themed(feBypass0Chk, kCheck);
-    auto* feBypass1Chk = new QCheckBox("Bypass ADC1's bank (RX2)");
+    auto* feBypass1Chk = new QCheckBox(tr("Bypass ADC1's bank (RX2)"));
     feBypass1Chk->setObjectName(QStringLiteral("ananBypassAdc1"));
     themed(feBypass1Chk, kCheck);
     const QString bypassHint = QStringLiteral(
@@ -5881,12 +5866,12 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
     vbox->addWidget(feFilterGroup);
 
     // ── The radio's own audio ────────────────────────────────────────────────
-    auto* audioGroup = new QGroupBox("The Radio's Own Speaker");
+    auto* audioGroup = new QGroupBox(tr("The Radio's Own Speaker"));
     themed(audioGroup, kGroup);
     auto* avb = new QVBoxLayout(audioGroup);
     avb->setSpacing(6);
 
-    auto* speakerAudioChk = new QCheckBox("Send receive audio to the radio");
+    auto* speakerAudioChk = new QCheckBox(tr("Send receive audio to the radio"));
     speakerAudioChk->setObjectName(QStringLiteral("ananSpeakerAudio"));
     themed(speakerAudioChk, kCheck);
     speakerAudioChk->setAccessibleDescription(QStringLiteral(
@@ -5894,8 +5879,7 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         "headphone jack reproduce it, as well as this computer's sound card. Off by "
         "default, because it is the only option here that makes this computer originate "
         "a continuous outbound stream. Takes effect on the next connect."));
-    speakerAudioChk->setToolTip(QStringLiteral(
-        "Send the demodulated receive audio back to the radio so its own speaker and\n"
+    speakerAudioChk->setToolTip(tr("Send the demodulated receive audio back to the radio so its own speaker and\n"
         "headphone jack reproduce it, as well as this computer's sound card. The\n"
         "receiver's mute and volume apply to both.\n\n"
         "Off by default: it is the only option here that makes this computer\n"
@@ -5904,15 +5888,14 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
     connect(speakerAudioChk, &QCheckBox::toggled, this,
             [](bool on) { AnanSettings::setSpeakerAudioEnabled(on); });
 
-    auto* ampMuteChk = new QCheckBox("Mute the radio's speaker amplifier");
+    auto* ampMuteChk = new QCheckBox(tr("Mute the radio's speaker amplifier"));
     ampMuteChk->setObjectName(QStringLiteral("ananSpeakerAmpMute"));
     themed(ampMuteChk, kCheck);
     ampMuteChk->setAccessibleDescription(QStringLiteral(
         "Mutes the amplifier inside the radio. Sending the radio silence leaves its "
         "amplifier running and hissing; this stops it. A clean disconnect hands the radio "
         "back unmuted. Takes effect at once."));
-    ampMuteChk->setToolTip(QStringLiteral(
-        "Mute the amplifier inside the radio.\n\n"
+    ampMuteChk->setToolTip(tr("Mute the amplifier inside the radio.\n\n"
         "Sending the radio silence leaves its amplifier running and hissing;\n"
         "this stops it.\n\n"
         "Takes effect at once."));
@@ -5922,8 +5905,7 @@ QWidget* RadioSetupDialog::buildAnanFrontEndTab()
         pushLive({{QStringLiteral("speakerAmpMuted"), on}});
     });
 
-    auto* ampMuteHint = new QLabel(QStringLiteral(
-        "A clean disconnect hands the radio back unmuted."));
+    auto* ampMuteHint = new QLabel(tr("A clean disconnect hands the radio back unmuted."));
     themed(ampMuteHint, kHint);
     ampMuteHint->setWordWrap(true);
     avb->addWidget(ampMuteHint);
@@ -6022,12 +6004,12 @@ QWidget* RadioSetupDialog::buildAudioTab()
     auto* vbox = new QVBoxLayout(page);
 
     // ── Radio Audio Outputs ──────────────────────────────────────────────
-    auto* outGroup = new QGroupBox("Radio Audio Outputs");
+    auto* outGroup = new QGroupBox(tr("Radio Audio Outputs"));
     auto* outLayout = new QVBoxLayout(outGroup);
 
     // Line Out
     auto* lineoutRow = new QHBoxLayout;
-    auto* lineoutLabel = new QLabel("Line Out:");
+    auto* lineoutLabel = new QLabel(tr("Line Out:"));
     applyLabelStyle(lineoutLabel);
     lineoutLabel->setFixedWidth(90);
     auto* lineoutSlider = new GuardedSlider(Qt::Horizontal);
@@ -6035,7 +6017,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
     lineoutSlider->setValue(m_model->lineoutGain());
     auto* lineoutValue = makeValueLabel(QString::number(m_model->lineoutGain()));
     lineoutValue->setFixedWidth(30);
-    auto* lineoutMute = new QPushButton("Mute");
+    auto* lineoutMute = new QPushButton(tr("Mute"));
     lineoutMute->setCheckable(true);
     lineoutMute->setChecked(m_model->lineoutMute());
     lineoutMute->setFixedWidth(50);
@@ -6079,7 +6061,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
     // Headphone
     auto* hpRow = new QHBoxLayout;
-    auto* hpLabel = new QLabel("Headphone:");
+    auto* hpLabel = new QLabel(tr("Headphone:"));
     applyLabelStyle(hpLabel);
     hpLabel->setFixedWidth(90);
     auto* hpSlider = new GuardedSlider(Qt::Horizontal);
@@ -6087,7 +6069,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
     hpSlider->setValue(m_model->headphoneGain());
     auto* hpValue = makeValueLabel(QString::number(m_model->headphoneGain()));
     hpValue->setFixedWidth(30);
-    auto* hpMute = new QPushButton("Mute");
+    auto* hpMute = new QPushButton(tr("Mute"));
     hpMute->setCheckable(true);
     hpMute->setChecked(m_model->headphoneMute());
     hpMute->setFixedWidth(50);
@@ -6136,10 +6118,10 @@ QWidget* RadioSetupDialog::buildAudioTab()
     bool hasFrontSpeaker = m_model->model().endsWith("M", Qt::CaseInsensitive);
     if (hasFrontSpeaker) {
         auto* spkRow = new QHBoxLayout;
-        auto* spkLabel = new QLabel("Front Speaker:");
+        auto* spkLabel = new QLabel(tr("Front Speaker:"));
         applyLabelStyle(spkLabel);
         spkLabel->setFixedWidth(90);
-        auto* spkMute = new QPushButton("Mute");
+        auto* spkMute = new QPushButton(tr("Mute"));
         spkMute->setCheckable(true);
         spkMute->setChecked(m_model->frontSpeakerMute());
         spkMute->setFixedWidth(50);
@@ -6169,9 +6151,8 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
     // ── Audio Compression ────────────────────────────────────────────────
     {
-        auto* compGroup = new QGroupBox("Audio Compression (SmartLink / tailnet)");
-        compGroup->setToolTip(QStringLiteral(
-            "Auto uses Opus for SmartLink and for a radio reached over a tailnet, and "
+        auto* compGroup = new QGroupBox(tr("Audio Compression (SmartLink / tailnet)"));
+        compGroup->setToolTip(tr("Auto uses Opus for SmartLink and for a radio reached over a tailnet, and "
             "uncompressed audio on the local network. Until you choose, a radio reached "
             "over a tailnet gets Opus."));
         m_audioCompressionGroup = compGroup;
@@ -6187,13 +6168,13 @@ QWidget* RadioSetupDialog::buildAudioTab()
         }
 
 
-        auto* autoBtn = new QPushButton("Auto");
+        auto* autoBtn = new QPushButton(tr("Auto"));
         autoBtn->setCheckable(true); autoBtn->setChecked(current == "Auto");
         setButtonRole(autoBtn, ButtonRole::Select);
-        auto* noneBtn = new QPushButton("Uncompressed");
+        auto* noneBtn = new QPushButton(tr("Uncompressed"));
         noneBtn->setCheckable(true); noneBtn->setChecked(current == "None");
         setButtonRole(noneBtn, ButtonRole::Select);
-        auto* opusBtn = new QPushButton("Opus");
+        auto* opusBtn = new QPushButton(tr("Opus"));
         opusBtn->setCheckable(true); opusBtn->setChecked(current == "Opus");
         setButtonRole(opusBtn, ButtonRole::Select);
 
@@ -6216,7 +6197,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
         compLayout->addWidget(opusBtn);
         compLayout->addStretch();
 
-        auto* hint = new QLabel("Auto = Opus on SmartLink or a tailnet, uncompressed on LAN");
+        auto* hint = new QLabel(tr("Auto = Opus on SmartLink or a tailnet, uncompressed on LAN"));
         setTone(hint, Tone::Hint);
         compLayout->addWidget(hint);
 
@@ -6228,7 +6209,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
     // The two connection-wide switches share a group rather than sitting
     // loose between groups.
-    auto* connectionGroup = new QGroupBox("Connection");
+    auto* connectionGroup = new QGroupBox(tr("Connection"));
     auto* connectionBox = new QVBoxLayout(connectionGroup);
     connectionBox->setSpacing(6);
     vbox->addWidget(connectionGroup);
@@ -6239,14 +6220,14 @@ QWidget* RadioSetupDialog::buildAudioTab()
     // directly. Cuts the broadband click on lossy WAN/SmartLink. (#2731)
     {
         auto* plcCheck = new QCheckBox(
-            "Smooth packet loss (conceal dropped audio packets)");
+            tr("Smooth packet loss (conceal dropped audio packets)"));
         plcCheck->setToolTip(
-            "When the radio's audio stream loses a UDP packet, fade the gap\n"
+            tr("When the radio's audio stream loses a UDP packet, fade the gap\n"
             "to silence (uncompressed) or synthesize a perceptually smooth\n"
             "fill with libopus PLC (Opus) instead of splicing the next packet\n"
             "directly. Reduces the high-pitch click that the splice produces\n"
             "on lossy WAN/SmartLink links. Capped at ~80 ms before the audio\n"
-            "drops to clean silence.");
+            "drops to clean silence."));
         plcCheck->setChecked(
             AppSettings::instance()
                 .value("AudioPacketLossConcealment", "True").toString() == "True");
@@ -6274,10 +6255,10 @@ QWidget* RadioSetupDialog::buildAudioTab()
     // keepAppActive() stops App Nap / power throttling for the app's
     // lifetime but never blocks sleep.
     {
-        auto* sleepCheck = new QCheckBox("Prevent system sleep while connected");
-        sleepCheck->setToolTip("Hold a system power assertion to prevent idle sleep\n"
+        auto* sleepCheck = new QCheckBox(tr("Prevent system sleep while connected"));
+        sleepCheck->setToolTip(tr("Hold a system power assertion to prevent idle sleep\n"
                                "while connected to a radio. Keeps TCP/UDP/audio\n"
-                               "streams alive during long sessions.");
+                               "streams alive during long sessions."));
         sleepCheck->setChecked(RadioModel::sleepInhibitWhileConnected());
         connect(sleepCheck, &QCheckBox::toggled, this, [this](bool on) {
             m_model->setSleepInhibitWhileConnected(on);
@@ -6286,12 +6267,12 @@ QWidget* RadioSetupDialog::buildAudioTab()
     }
 
     // ── PC Audio Devices ────────────────────────────────────────────────
-    auto* pcGroup = new QGroupBox("PC Audio Devices");
+    auto* pcGroup = new QGroupBox(tr("PC Audio Devices"));
     auto* pcLayout = new QVBoxLayout(pcGroup);
 
     // Input device
     auto* inRow = new QHBoxLayout;
-    auto* inLabel = new QLabel("Input:");
+    auto* inLabel = new QLabel(tr("Input:"));
     applyLabelStyle(inLabel);
     inLabel->setFixedWidth(90);
     auto* inCombo = new QComboBox;
@@ -6303,7 +6284,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
     // Output device
     auto* outRow = new QHBoxLayout;
-    auto* outLabel = new QLabel("Output:");
+    auto* outLabel = new QLabel(tr("Output:"));
     applyLabelStyle(outLabel);
     outLabel->setFixedWidth(90);
     auto* outCombo = new QComboBox;
@@ -6320,16 +6301,16 @@ QWidget* RadioSetupDialog::buildAudioTab()
         levelRow->setObjectName(QStringLiteral("micInputLevelRow"));
         auto* levelLayout = new QHBoxLayout(levelRow);
         levelLayout->setContentsMargins(0, 0, 0, 0);
-        auto* levelLabel = new QLabel("Input Level:");
+        auto* levelLabel = new QLabel(tr("Input Level:"));
         applyLabelStyle(levelLabel);
         levelLabel->setFixedWidth(90);
         auto* levelValue = new QLabel;
         levelValue->setObjectName(QStringLiteral("micInputLevelValue"));
         setTone(levelValue, Tone::Value);
-        auto* soundBtn = new QPushButton("Open sound settings");
-        soundBtn->setToolTip("Open the system's sound settings for the microphone.");
+        auto* soundBtn = new QPushButton(tr("Open sound settings"));
+        soundBtn->setToolTip(tr("Open the system's sound settings for the microphone."));
         setButtonRole(soundBtn, ButtonRole::Select);
-        auto* raiseBtn = new QPushButton("Raise input level...");
+        auto* raiseBtn = new QPushButton(tr("Raise input level..."));
         raiseBtn->setObjectName(QStringLiteral("micInputLevelRaise"));
         setButtonRole(raiseBtn, ButtonRole::Select);
         levelLayout->addWidget(levelLabel);
@@ -6373,8 +6354,8 @@ QWidget* RadioSetupDialog::buildAudioTab()
         m_inputLevelRefresh();
     }
 
-    auto* promptCheck = new QCheckBox("Prompt on Audio Device Changes");
-    promptCheck->setToolTip("Show the Audio Device Detected dialog when a new PC audio device appears.");
+    auto* promptCheck = new QCheckBox(tr("Prompt on Audio Device Changes"));
+    promptCheck->setToolTip(tr("Show the Audio Device Detected dialog when a new PC audio device appears."));
     const bool suppressAudioDeviceNotifications =
         AppSettings::instance()
             .value(kSuppressAudioDeviceNotificationsKey, "False")
@@ -6495,17 +6476,17 @@ QWidget* RadioSetupDialog::buildAudioTab()
     // Audio Boost toggle
     {
         auto* boostRow = new QHBoxLayout;
-        auto* boostLabel = new QLabel("Audio Boost:");
+        auto* boostLabel = new QLabel(tr("Audio Boost:"));
         applyLabelStyle(boostLabel);
         boostLabel->setFixedWidth(90);
         bool boostOn = AppSettings::instance().value("AudioBoost", "False").toString() == "True";
-        auto* boostBtn = new QPushButton(boostOn ? "Enabled" : "Disabled");
+        auto* boostBtn = new QPushButton(boostOn ? tr("Enabled") : tr("Disabled"));
         boostBtn->setCheckable(true);
         boostBtn->setChecked(boostOn);
-        boostBtn->setToolTip("Apply 50% software gain boost to PC audio output.\n"
-                             "Compensates for lower levels with AGC-controlled audio.");
+        boostBtn->setToolTip(tr("Apply 50% software gain boost to PC audio output.\n"
+                             "Compensates for lower levels with AGC-controlled audio."));
         connect(boostBtn, &QPushButton::toggled, this, [this, boostBtn](bool on) {
-            boostBtn->setText(on ? "Enabled" : "Disabled");
+            boostBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             auto& s = AppSettings::instance();
             s.setValue("AudioBoost", on ? "True" : "False");
             s.save();
@@ -6524,15 +6505,15 @@ QWidget* RadioSetupDialog::buildAudioTab()
     // Audio Buffer (ms)
     {
         auto* bufRow = new QHBoxLayout;
-        auto* bufLabel = new QLabel("Audio Buffer:");
+        auto* bufLabel = new QLabel(tr("Audio Buffer:"));
         applyLabelStyle(bufLabel);
         bufLabel->setFixedWidth(90);
         int bufMs = AppSettings::instance().value("AudioBufferMs", "100").toInt();
         auto* bufEdit = new QLineEdit(QString::number(bufMs));
         bufEdit->setFixedWidth(50);
-        auto* bufUnit = new QLabel("ms");
+        auto* bufUnit = new QLabel(tr("ms"));
         applyLabelStyle(bufUnit);
-        auto* bufHint = new QLabel("(50–1000, increase for VPN/SmartLink jitter)");
+        auto* bufHint = new QLabel(tr("(50–1000, increase for VPN/SmartLink jitter)"));
         setTone(bufHint, Tone::Hint);
         connect(bufEdit, &QLineEdit::editingFinished, this, [this, bufEdit] {
             int val = qBound(50, bufEdit->text().toInt(), 1000);
@@ -6558,23 +6539,23 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
     // ── Recording ───────────────────────────────────────────────────────
     {
-        auto* recGroup = new QGroupBox("Recording");
+        auto* recGroup = new QGroupBox(tr("Recording"));
         auto* recLayout = new QVBoxLayout(recGroup);
 
         auto& settings = AppSettings::instance();
 
         // Mode: Radio Side vs Client Side
         auto* modeRow = new QHBoxLayout;
-        auto* modeLabel = new QLabel("Record Mode:");
+        auto* modeLabel = new QLabel(tr("Record Mode:"));
         applyLabelStyle(modeLabel);
         modeLabel->setFixedWidth(90);
         modeRow->addWidget(modeLabel);
 
 
-        auto* radioSideBtn = new QPushButton("Radio Side");
+        auto* radioSideBtn = new QPushButton(tr("Radio Side"));
         radioSideBtn->setCheckable(true);
         setButtonRole(radioSideBtn, ButtonRole::Select);
-        auto* clientSideBtn = new QPushButton("Client Side");
+        auto* clientSideBtn = new QPushButton(tr("Client Side"));
         clientSideBtn->setCheckable(true);
         setButtonRole(clientSideBtn, ButtonRole::Select);
 
@@ -6631,7 +6612,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
         // Recording directory (client-side only)
         auto* dirRow = new QHBoxLayout;
-        auto* dirLabel = new QLabel("Save to:");
+        auto* dirLabel = new QLabel(tr("Save to:"));
         applyLabelStyle(dirLabel);
         dirLabel->setFixedWidth(90);
         auto* dirEdit = new QLineEdit;
@@ -6665,7 +6646,7 @@ QWidget* RadioSetupDialog::buildAudioTab()
 
         // Auto-record on TX
         auto* autoRow = new QHBoxLayout;
-        auto* autoCheck = new QCheckBox("Auto-record on TX");
+        auto* autoCheck = new QCheckBox(tr("Auto-record on TX"));
         autoCheck->setChecked(settings.value("QsoRecordingAutoRecord", "False").toString() == "True");
         connect(autoCheck, &QCheckBox::toggled, this, [](bool on) {
             auto& s = AppSettings::instance();
@@ -6675,11 +6656,11 @@ QWidget* RadioSetupDialog::buildAudioTab()
         autoRow->addWidget(autoCheck);
 
         // Idle timeout
-        auto* timeoutLabel = new QLabel("Idle timeout:");
+        auto* timeoutLabel = new QLabel(tr("Idle timeout:"));
         setTone(timeoutLabel, Tone::Hint);
         auto* timeoutSpin = new QSpinBox;
         timeoutSpin->setRange(10, 3600);
-        timeoutSpin->setSuffix(" sec");
+        timeoutSpin->setSuffix(tr(" sec"));
         timeoutSpin->setValue(settings.value("QsoRecordingIdleTimeout", "120").toInt());
         connect(timeoutSpin, QOverload<int>::of(&QSpinBox::valueChanged), this, [](int v) {
             auto& s = AppSettings::instance();
@@ -6725,7 +6706,7 @@ QWidget* RadioSetupDialog::buildFiltersTab()
 
     // Filter Options group
     {
-        auto* group = new QGroupBox("Filter Options");
+        auto* group = new QGroupBox(tr("Filter Options"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(8);
         // The sliders take the width; the two headings sit at their ends.
@@ -6733,12 +6714,12 @@ QWidget* RadioSetupDialog::buildFiltersTab()
         grid->setColumnStretch(2, 1);
 
         // Column headers
-        auto* lowLbl = new QLabel("Low Latency");
+        auto* lowLbl = new QLabel(tr("Low Latency"));
         applyLabelStyle(lowLbl);
         // Over the slider's two ends, which they name.
         lowLbl->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         grid->addWidget(lowLbl, 0, 1);
-        auto* sharpLbl = new QLabel("Sharp Filters");
+        auto* sharpLbl = new QLabel(tr("Sharp Filters"));
         applyLabelStyle(sharpLbl);
         sharpLbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
         grid->addWidget(sharpLbl, 0, 2);
@@ -6774,7 +6755,7 @@ QWidget* RadioSetupDialog::buildFiltersTab()
             slider->setEnabled(!r.autoOn);
             grid->addWidget(slider, row, 1, 1, 2);
 
-            auto* autoBtn = new QPushButton("Auto");
+            auto* autoBtn = new QPushButton(tr("Auto"));
             autoBtn->setObjectName(controlPrefix + QStringLiteral("Auto"));
             autoBtn->setAccessibleName(QString(r.label).chopped(1) + QStringLiteral(" automatic filter sharpness"));
             autoBtn->setCheckable(true);
@@ -6804,7 +6785,7 @@ QWidget* RadioSetupDialog::buildFiltersTab()
 
         // Low Latency Digital checkbox: a filter option, in its group
         // rather than a box of its own with no title.
-        auto* chk = new QCheckBox("Use Low Latency Filters for Digital Modes");
+        auto* chk = new QCheckBox(tr("Use Low Latency Filters for Digital Modes"));
         chk->setChecked(m_model->lowLatencyDigital());
         connect(chk, &QCheckBox::toggled, this, [this](bool on) {
             m_model->requestRadioSetup({SetupField::LowLatencyDigital, on});
@@ -7013,36 +6994,36 @@ QWidget* RadioSetupDialog::buildXvtrTab()
             return edit;
         };
 
-        auto* nameEdit   = addField(0, 0, "Name:", x.name);
+        auto* nameEdit   = addField(0, 0, tr("Name:"), x.name);
         nameEdit->setMaxLength(4);
         nameEdit->setAccessibleDescription(QStringLiteral("Transverter name, up to four characters."));
-        auto* validLbl   = new QLabel(x.isValid ? "Valid" : "Invalid");
+        auto* validLbl   = new QLabel(x.isValid ? tr("Valid") : tr("Invalid"));
         setTone(validLbl, x.isValid ? Tone::Ok : Tone::Error);
         grid->addWidget(validLbl, 0, 3);
 
-        auto* rfEdit     = addField(1, 0, "RF Freq (MHz):", QString::number(x.rfFreq, 'f', 3));
-        auto* ifEdit     = addField(1, 1, "IF Freq (MHz):", QString::number(x.ifFreq, 'f', 3));
-        auto* loEdit     = addField(2, 0, "LO Freq (MHz):", QString::number(x.rfFreq - x.ifFreq, 'f', 3), false);
-        auto* errEdit    = addField(2, 1, "LO Error (MHz):", QString::number(x.loError, 'f', 6));
-        auto* rxGainEdit = addField(3, 0, "RX Gain (dB):", QString::number(x.rxGain, 'f', 1));
+        auto* rfEdit     = addField(1, 0, tr("RF Freq (MHz):"), QString::number(x.rfFreq, 'f', 3));
+        auto* ifEdit     = addField(1, 1, tr("IF Freq (MHz):"), QString::number(x.ifFreq, 'f', 3));
+        auto* loEdit     = addField(2, 0, tr("LO Freq (MHz):"), QString::number(x.rfFreq - x.ifFreq, 'f', 3), false);
+        auto* errEdit    = addField(2, 1, tr("LO Error (MHz):"), QString::number(x.loError, 'f', 6));
+        auto* rxGainEdit = addField(3, 0, tr("RX Gain (dB):"), QString::number(x.rxGain, 'f', 1));
 
         // RX Only toggle
-        auto* rxOnlyLbl = new QLabel("RX Only:");
+        auto* rxOnlyLbl = new QLabel(tr("RX Only:"));
         applyLabelStyle(rxOnlyLbl);
         grid->addWidget(rxOnlyLbl, 3, 2);
-        auto* rxOnlyBtn = new QPushButton(x.rxOnly ? "Enabled" : "Disabled");
+        auto* rxOnlyBtn = new QPushButton(x.rxOnly ? tr("Enabled") : tr("Disabled"));
         rxOnlyBtn->setCheckable(true);
         rxOnlyBtn->setChecked(x.rxOnly);
         connect(rxOnlyBtn, &QPushButton::toggled, this, [submit, idx, rxOnlyBtn](bool on) {
-            rxOnlyBtn->setText(on ? "Enabled" : "Disabled");
+            rxOnlyBtn->setText(on ? tr("Enabled") : tr("Disabled"));
             submit({idx, XvtrField::RxOnly, on});
         });
         grid->addWidget(rxOnlyBtn, 3, 3);
 
-        auto* maxPwrEdit = addField(4, 0, "Max Power (dBm):", QString::number(x.maxPower, 'f', 1));
+        auto* maxPwrEdit = addField(4, 0, tr("Max Power (dBm):"), QString::number(x.maxPower, 'f', 1));
 
         // Remove button
-        auto* removeBtn = new QPushButton("Remove");
+        auto* removeBtn = new QPushButton(tr("Remove"));
         setButtonRole(removeBtn, ButtonRole::Danger);
         connect(removeBtn, &QPushButton::clicked, pg, [submit, idx] {
             submit({idx, XvtrField::Remove, std::monostate{}});
@@ -7136,8 +7117,8 @@ QWidget* RadioSetupDialog::buildXvtrTab()
             refresh(maxPwrEdit, QString::number(value.maxPower, 'f', 1));
             const QSignalBlocker blocker(rxOnlyBtn);
             rxOnlyBtn->setChecked(value.rxOnly);
-            rxOnlyBtn->setText(value.rxOnly ? "Enabled" : "Disabled");
-            validLbl->setText(value.isValid ? "Valid" : "Invalid");
+            rxOnlyBtn->setText(value.rxOnly ? tr("Enabled") : tr("Disabled"));
+            validLbl->setText(value.isValid ? tr("Valid") : tr("Invalid"));
             setTone(validLbl, value.isValid ? Tone::Ok : Tone::Error);
         });
 
@@ -7154,7 +7135,7 @@ QWidget* RadioSetupDialog::buildXvtrTab()
     // "+" tab to add new
     auto* addPage = new QWidget;
     auto* addVb = new QVBoxLayout(addPage);
-    auto* addBtn = new QPushButton("Create New Transverter");
+    auto* addBtn = new QPushButton(tr("Create New Transverter"));
     // The radio's reply does not name the transverter it made, so the first
     // one that appears soon after our own Create is taken to be it.
     const auto selectCreated = std::make_shared<QDeadlineTimer>();
@@ -7219,7 +7200,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
         vbox->addLayout(hdr);
     }
 
-    auto* group = new QGroupBox("Antenna Names");
+    auto* group = new QGroupBox(tr("Antenna Names"));
     auto* groupLayout = new QVBoxLayout(group);
     groupLayout->setSpacing(6);
 
@@ -7267,7 +7248,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
 #endif
 
     if (m_kiwiSdrManager) {
-        auto* kiwiGroup = new QGroupBox("KiwiSDR RX Antennas");
+        auto* kiwiGroup = new QGroupBox(tr("KiwiSDR RX Antennas"));
         kiwiLayout = new QVBoxLayout(kiwiGroup);
         kiwiLayout->setSpacing(6);
 
@@ -7369,7 +7350,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
 
         const QStringList tokens = m_model->knownAntennaTokens();
         if (tokens.isEmpty()) {
-            auto* empty = new QLabel("Waiting for antenna ports from the radio.");
+            auto* empty = new QLabel(tr("Waiting for antenna ports from the radio."));
             setTone(empty, Tone::Hint);
             grid->addWidget(empty, 1, 0, 1, 4);
             return;
@@ -7391,7 +7372,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
             applyLabelStyle(preview);
             grid->addWidget(preview, row, 2);
 
-            auto* clearBtn = new QPushButton("Clear");
+            auto* clearBtn = new QPushButton(tr("Clear"));
             grid->addWidget(clearBtn, row, 3);
 
             connect(edit, &QLineEdit::textChanged, this,
@@ -7573,7 +7554,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
 
             addSectionHeader("Configured Receivers");
             if (profiles.isEmpty()) {
-                auto* empty = new QLabel("No KiwiSDR receivers configured.");
+                auto* empty = new QLabel(tr("No KiwiSDR receivers configured."));
                 empty->setAccessibleName("No configured KiwiSDR receivers");
                 setTone(empty, Tone::Hint);
                 kiwiRowsLayout->addWidget(empty);
@@ -7649,7 +7630,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
                 passwordEdit->setAccessibleDescription(
                     kiwiPasswordDescription);
                 if (!m_kiwiSdrManager->isProfilePasswordLoaded(profile.id)) {
-                    passwordEdit->setPlaceholderText("Loading secure password…");
+                    passwordEdit->setPlaceholderText(tr("Loading secure password…"));
                     passwordEdit->setEnabled(false);
                 }
                 styleKiwiEdit(passwordEdit);
@@ -7717,35 +7698,35 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
                     });
 
                 auto* autoCheck = new QCheckBox;
-                autoCheck->setText("Auto-connect");
+                autoCheck->setText(tr("Auto-connect"));
                 autoCheck->setChecked(profile.autoConnect);
                 autoCheck->setAccessibleName("Auto connect KiwiSDR antenna");
                 rowLayout->addWidget(autoCheck, 4, 0, 1, 2, Qt::AlignLeft);
 
                 auto* keepTxAudioCheck = new QCheckBox;
-                keepTxAudioCheck->setText("Keep audio during TX");
+                keepTxAudioCheck->setText(tr("Keep audio during TX"));
                 keepTxAudioCheck->setChecked(profile.keepAudioDuringTx);
                 keepTxAudioCheck->setAccessibleName(
                     "Keep KiwiSDR audio during transmit");
                 keepTxAudioCheck->setToolTip(
-                    "Keep playing this receiver's audio while transmitting.\n"
+                    tr("Keep playing this receiver's audio while transmitting.\n"
                     "Off: its audio is silenced during TX and resumes "
-                    "immediately at unkey.");
+                    "immediately at unkey."));
                 rowLayout->addWidget(keepTxAudioCheck, 5, 0, 1, 2,
                                      Qt::AlignLeft);
 
                 auto* resumeDelayCheck = new QCheckBox;
-                resumeDelayCheck->setText("Resume audio after TX delay");
+                resumeDelayCheck->setText(tr("Resume audio after TX delay"));
                 resumeDelayCheck->setChecked(profile.resumeAudioAfterTxDelay);
                 resumeDelayCheck->setEnabled(!profile.keepAudioDuringTx);
                 resumeDelayCheck->setAccessibleName(
                     "Resume KiwiSDR audio after transmit delay");
                 resumeDelayCheck->setToolTip(
-                    "After unkeying, wait out this receiver's stream delay "
+                    tr("After unkeying, wait out this receiver's stream delay "
                     "before unmuting, so you rejoin on audio received after "
                     "your transmission ended instead of hearing your own "
                     "delayed TX tail.\nNo effect while \"Keep audio during "
-                    "TX\" is on.");
+                    "TX\" is on."));
                 rowLayout->addWidget(resumeDelayCheck, 6, 0, 1, 2,
                                      Qt::AlignLeft);
 
@@ -7754,7 +7735,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
                     || kiwiState == KiwiSdrClient::State::Waiting
                     || KiwiSdrClient::stateHasReceiveAudio(kiwiState);
                 auto* connectButton =
-                    new QPushButton(activeSession ? "Disconnect" : "Connect");
+                    new QPushButton(activeSession ? tr("Disconnect") : tr("Connect"));
                 connectButton->setAccessibleName(
                     activeSession ? "Disconnect KiwiSDR antenna"
                                   : "Connect KiwiSDR antenna");
@@ -7763,7 +7744,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
 
                 auto* removeButton = new QPushButton;
                 removeButton->setIcon(style()->standardIcon(QStyle::SP_TrashIcon));
-                removeButton->setToolTip("Remove");
+                removeButton->setToolTip(tr("Remove"));
                 removeButton->setAccessibleName("Remove KiwiSDR antenna");
                 styleKiwiIconButton(removeButton);
                 rowLayout->addWidget(removeButton, 4, 3);
@@ -7857,7 +7838,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
 
             auto* nameEdit = new QLineEdit;
             nameEdit->setMaxLength(16);
-            nameEdit->setPlaceholderText("Custom Name");
+            nameEdit->setPlaceholderText(tr("Custom Name"));
             nameEdit->setAccessibleName("New KiwiSDR antenna name");
             nameEdit->setAccessibleDescription(
                 "Required display name for the new KiwiSDR receive antenna.");
@@ -7865,7 +7846,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
             rowLayout->addWidget(nameEdit, 2, 0);
 
             auto* endpointEdit = new QLineEdit;
-            endpointEdit->setPlaceholderText("host:8073");
+            endpointEdit->setPlaceholderText(tr("host:8073"));
             endpointEdit->setAccessibleName("New KiwiSDR server");
             endpointEdit->setAccessibleDescription(
                 "Hostname or hostname:port for the new KiwiSDR receive antenna.");
@@ -7893,7 +7874,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
             rowLayout->addWidget(typeCombo, 2, 3);
 
             auto* autoCheck = new QCheckBox;
-            autoCheck->setText("Auto-connect");
+            autoCheck->setText(tr("Auto-connect"));
             autoCheck->setAccessibleName("Auto connect new KiwiSDR antenna");
             rowLayout->addWidget(autoCheck, 3, 0, Qt::AlignLeft);
 
@@ -7927,7 +7908,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
             // Browse the public KiwiSDR directory to fill in a receiver. Only
             // API-permitting receivers are listed (web-only operators honored).
             // Picking one fills the fields; Add receiver commits the profile.
-            auto* browseButton = new QPushButton("Browse Public…");
+            auto* browseButton = new QPushButton(tr("Browse Public…"));
             browseButton->setAccessibleName("Browse public KiwiSDR receivers");
             browseButton->setAccessibleDescription(
                 "Choose from the public KiwiSDR directory; receivers whose "
@@ -7959,7 +7940,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
                 }
             });
 
-            auto* addButton = new QPushButton("Add Receiver");
+            auto* addButton = new QPushButton(tr("Add Receiver"));
             addButton->setAccessibleName("Add KiwiSDR receiver");
             styleKiwiButton(addButton);
             rowLayout->addWidget(addButton, 3, 2);
@@ -8022,7 +8003,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
         auto* kiwiTransferRow = new QHBoxLayout;
         kiwiTransferRow->addStretch(1);
 
-        auto* kiwiImportBtn = new QPushButton("Import...");
+        auto* kiwiImportBtn = new QPushButton(tr("Import..."));
         kiwiImportBtn->setObjectName(QStringLiteral("kiwiImportButton"));
         kiwiImportBtn->setAccessibleName("Import KiwiSDR receivers");
         kiwiImportBtn->setAccessibleDescription(
@@ -8084,7 +8065,7 @@ QWidget* RadioSetupDialog::buildAntennaNamesTab()
         });
         kiwiTransferRow->addWidget(kiwiImportBtn);
 
-        auto* kiwiExportBtn = new QPushButton("Export...");
+        auto* kiwiExportBtn = new QPushButton(tr("Export..."));
         kiwiExportBtn->setObjectName(QStringLiteral("kiwiExportButton"));
         kiwiExportBtn->setAccessibleName("Export KiwiSDR receivers");
         kiwiExportBtn->setAccessibleDescription(
@@ -8173,7 +8154,7 @@ QWidget* RadioSetupDialog::buildApdTab()
     // External Sampler group — 2-column grid: ANT1/XVTA on the top row,
     // ANT2/XVTB on the bottom row, then the Reset button on its own row.
     {
-        auto* group = new QGroupBox("External Sampler (per TX ANT)");
+        auto* group = new QGroupBox(tr("External Sampler (per TX ANT)"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(8);
 
@@ -8205,11 +8186,11 @@ QWidget* RadioSetupDialog::buildApdTab()
         buildRow(1, 2, "XVTB");
 
         // Equalizer Reset button (row 2) — clears all per-antenna training.
-        auto* resetLbl = new QLabel("Equalizer Reset:");
+        auto* resetLbl = new QLabel(tr("Equalizer Reset:"));
         applyLabelStyle(resetLbl);
         grid->addWidget(resetLbl, 2, 0);
 
-        auto* resetBtn = new QPushButton("Reset");
+        auto* resetBtn = new QPushButton(tr("Reset"));
         connect(resetBtn, &QPushButton::clicked, this, [this] {
             m_model->transmitModel().resetApdEqualizer();
         });
@@ -8256,7 +8237,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
     // exactly {{color.text.primary}}, so the text colour is unchanged (#4012).
 
     // ── Left: cable list ────────────────────────────────────────────────
-    auto* listGroup = new QGroupBox("Cables");
+    auto* listGroup = new QGroupBox(tr("Cables"));
     listGroup->setFixedWidth(180);
     auto* listLayout = new QVBoxLayout(listGroup);
 
@@ -8271,8 +8252,8 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
     {
         auto* empty = new QWidget;
         auto* emptyLayout = new QVBoxLayout(empty);
-        auto* lbl = new QLabel("No USB cables detected.\n\nPlug a USB-serial adapter\n"
-                               "into the radio's rear USB port.");
+        auto* lbl = new QLabel(tr("No USB cables detected.\n\nPlug a USB-serial adapter\n"
+                               "into the radio's rear USB port."));
         lbl->setAlignment(Qt::AlignCenter);
         setTone(lbl, Tone::Hint);
         emptyLayout->addWidget(lbl);
@@ -8380,12 +8361,12 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         QComboBox* typeCombo{nullptr};
     };
     auto makeCableHeader = [makeTypeCombo](bool includeEnabled) -> CableHeaderWidgets {
-        auto* group = new QGroupBox("Cable Settings");
+        auto* group = new QGroupBox(tr("Cable Settings"));
         auto* hg = new QGridLayout(group);
         hg->setSpacing(4);
 
         int row = 0;
-        hg->addWidget(new QLabel("Name:"), row, 0);
+        hg->addWidget(new QLabel(tr("Name:")), row, 0);
         auto* nameEdit = new QLineEdit;
         nameEdit->setAccessibleName("Cable name");
         hg->addWidget(nameEdit, row, 1);
@@ -8393,18 +8374,18 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
 
         QCheckBox* enabledCheck = nullptr;
         if (includeEnabled) {
-            enabledCheck = new QCheckBox("Enabled");
+            enabledCheck = new QCheckBox(tr("Enabled"));
             hg->addWidget(enabledCheck, row, 0, 1, 2);
             ++row;
         }
 
-        auto* statusLabel = new QLabel("Unplugged");
+        auto* statusLabel = new QLabel(tr("Unplugged"));
         setTone(statusLabel, Tone::Hint);
-        hg->addWidget(new QLabel("Status:"), row, 0);
+        hg->addWidget(new QLabel(tr("Status:")), row, 0);
         hg->addWidget(statusLabel, row, 1);
         ++row;
 
-        hg->addWidget(new QLabel("Type:"), row, 0);
+        hg->addWidget(new QLabel(tr("Type:")), row, 0);
         auto* typeCombo = makeTypeCombo();
         hg->addWidget(typeCombo, row, 1);
 
@@ -8472,28 +8453,28 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         for (int s : {300,600,1200,2400,4800,9600,14400,19200,38400,57600,115200,230400,460800,921600})
             speedCombo->addItem(QString::number(s));
         speedCombo->setCurrentText("9600");
-        grid->addWidget(new QLabel("Speed:"), 0, 0);
+        grid->addWidget(new QLabel(tr("Speed:")), 0, 0);
         grid->addWidget(speedCombo, 0, 1);
 
         auto* dataCombo = new QComboBox;
         dataCombo->addItems({"7", "8"});
         dataCombo->setCurrentText("8");
-        grid->addWidget(new QLabel("Data Bits:"), 1, 0);
+        grid->addWidget(new QLabel(tr("Data Bits:")), 1, 0);
         grid->addWidget(dataCombo, 1, 1);
 
         auto* parityCombo = new QComboBox;
         parityCombo->addItems({"none", "odd", "even", "mark", "space"});
-        grid->addWidget(new QLabel("Parity:"), 2, 0);
+        grid->addWidget(new QLabel(tr("Parity:")), 2, 0);
         grid->addWidget(parityCombo, 2, 1);
 
         auto* stopCombo = new QComboBox;
         stopCombo->addItems({"1", "2"});
-        grid->addWidget(new QLabel("Stop Bits:"), 3, 0);
+        grid->addWidget(new QLabel(tr("Stop Bits:")), 3, 0);
         grid->addWidget(stopCombo, 3, 1);
 
         auto* flowCombo = new QComboBox;
         flowCombo->addItems({"none", "rts_cts", "dtr_dsr", "xon_xoff"});
-        grid->addWidget(new QLabel("Flow:"), 4, 0);
+        grid->addWidget(new QLabel(tr("Flow:")), 4, 0);
         grid->addWidget(flowCombo, 4, 1);
 
         return SerialWidgets{group, speedCombo, dataCombo, parityCombo, stopCombo, flowCombo};
@@ -8526,13 +8507,13 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         vbox->addWidget(catSerialWidgets.group);
 
         // CAT source
-        auto* srcGroup = new QGroupBox("CAT Source");
+        auto* srcGroup = new QGroupBox(tr("CAT Source"));
         auto* sg = new QGridLayout(srcGroup);
         sg->setSpacing(4);
-        sg->addWidget(new QLabel("Source:"), 0, 0);
+        sg->addWidget(new QLabel(tr("Source:")), 0, 0);
         catSourceCombo = makeSourceCombo();
         sg->addWidget(catSourceCombo, 0, 1);
-        catAutoReportCheck = new QCheckBox("Auto Report");
+        catAutoReportCheck = new QCheckBox(tr("Auto Report"));
         sg->addWidget(catAutoReportCheck, 1, 0, 1, 2);
         vbox->addWidget(srcGroup);
 
@@ -8561,10 +8542,10 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         bcdCableTypeCombo = bcdHeader.typeCombo;
         vbox->addWidget(bcdHeader.group);
 
-        auto* bcdGroup = new QGroupBox("BCD Settings");
+        auto* bcdGroup = new QGroupBox(tr("BCD Settings"));
         auto* bg = new QGridLayout(bcdGroup);
         bg->setSpacing(4);
-        bg->addWidget(new QLabel("BCD Type:"), 0, 0);
+        bg->addWidget(new QLabel(tr("BCD Type:")), 0, 0);
         // GuardedComboBox: scroll-wrapped tab + destructive `type=` on change.
         // NB this sub-type combo sends `type=` via sendBcdProp, which does NOT
         // arm pendingTypeChangeSn. That is correct only because
@@ -8576,12 +8557,12 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         bcdTypeCombo->addItems({"HF (bcd)", "VHF (vbcd)", "HF+VHF (bcd_vbcd)"});
         bcdTypeCombo->setAccessibleName("BCD sub-type");
         bg->addWidget(bcdTypeCombo, 0, 1);
-        bg->addWidget(new QLabel("Polarity:"), 1, 0);
+        bg->addWidget(new QLabel(tr("Polarity:")), 1, 0);
         bcdPolarityCombo = new GuardedComboBox;  // destructive polarity= on change
         bcdPolarityCombo->addItems({"Active High", "Active Low"});
         bcdPolarityCombo->setAccessibleName("BCD polarity");
         bg->addWidget(bcdPolarityCombo, 1, 1);
-        bg->addWidget(new QLabel("Source:"), 2, 0);
+        bg->addWidget(new QLabel(tr("Source:")), 2, 0);
         bcdSourceCombo = makeSourceCombo();
         bg->addWidget(bcdSourceCombo, 2, 1);
         vbox->addWidget(bcdGroup);
@@ -8634,7 +8615,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
 
         auto* bitSplit = new QHBoxLayout;
 
-        auto* bitListGroup = new QGroupBox("Bits");
+        auto* bitListGroup = new QGroupBox(tr("Bits"));
         bitListGroup->setFixedWidth(90);
         auto* bitListVbox = new QVBoxLayout(bitListGroup);
         bitIndexList = new QListWidget;
@@ -8643,7 +8624,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         bitListVbox->addWidget(bitIndexList);
         bitSplit->addWidget(bitListGroup);
 
-        auto* bitDetailGroup = new QGroupBox("Bit Settings");
+        auto* bitDetailGroup = new QGroupBox(tr("Bit Settings"));
         auto* bd = new QGridLayout(bitDetailGroup);
         bd->setSpacing(6);
 
@@ -8657,49 +8638,49 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         };
 
         bitWidgets.enabled = new QCheckBox;
-        addRow("Enabled:", bitWidgets.enabled);
+        addRow(tr("Enabled:"), bitWidgets.enabled);
 
         bitWidgets.source = makeSourceCombo();
-        addRow("Source:", bitWidgets.source);
+        addRow(tr("Source:"), bitWidgets.source);
 
         bitWidgets.sourceDetail = new QComboBox;
         bitWidgets.sourceDetail->setEditable(true);
-        bitWidgets.sourceDetailLabel = addRow("Antenna/Slice:", bitWidgets.sourceDetail);
+        bitWidgets.sourceDetailLabel = addRow(tr("Antenna/Slice:"), bitWidgets.sourceDetail);
 
         bitWidgets.output = new QComboBox;
         bitWidgets.output->addItems({"band", "freq_range"});
-        addRow("Output:", bitWidgets.output);
+        addRow(tr("Output:"), bitWidgets.output);
 
         bitWidgets.band = new QLineEdit;
         bitWidgets.band->setPlaceholderText("e.g. 20");
-        bitWidgets.bandLabel = addRow("Band:", bitWidgets.band);
+        bitWidgets.bandLabel = addRow(tr("Band:"), bitWidgets.band);
 
         bitWidgets.lowFreq = new QLineEdit;
         bitWidgets.lowFreq->setPlaceholderText("e.g. 0.100");
-        bitWidgets.lowFreqLabel = addRow("Low Freq (MHz):", bitWidgets.lowFreq);
+        bitWidgets.lowFreqLabel = addRow(tr("Low Freq (MHz):"), bitWidgets.lowFreq);
 
         bitWidgets.highFreq = new QLineEdit;
         bitWidgets.highFreq->setPlaceholderText("e.g. 54.000");
-        bitWidgets.highFreqLabel = addRow("High Freq (MHz):", bitWidgets.highFreq);
+        bitWidgets.highFreqLabel = addRow(tr("High Freq (MHz):"), bitWidgets.highFreq);
 
         bitWidgets.polarity = new QComboBox;
         bitWidgets.polarity->addItems({"High", "Low"});
-        addRow("Polarity:", bitWidgets.polarity);
+        addRow(tr("Polarity:"), bitWidgets.polarity);
 
         bitWidgets.pttDependent = new QCheckBox;
-        addRow("PTT Dependent:", bitWidgets.pttDependent);
+        addRow(tr("PTT Dependent:"), bitWidgets.pttDependent);
 
         bitWidgets.pttDelay = new QSpinBox;
         bitWidgets.pttDelay->setRange(0, 10000);
         bitWidgets.pttDelay->setSingleStep(5);
-        bitWidgets.pttDelay->setSuffix(" ms");
-        addRow("PTT Delay:", bitWidgets.pttDelay);
+        bitWidgets.pttDelay->setSuffix(tr(" ms"));
+        addRow(tr("PTT Delay:"), bitWidgets.pttDelay);
 
         bitWidgets.txDelay = new QSpinBox;
         bitWidgets.txDelay->setRange(0, 10000);
         bitWidgets.txDelay->setSingleStep(5);
-        bitWidgets.txDelay->setSuffix(" ms");
-        addRow("TX Delay:", bitWidgets.txDelay);
+        bitWidgets.txDelay->setSuffix(tr(" ms"));
+        addRow(tr("TX Delay:"), bitWidgets.txDelay);
 
         bd->setRowStretch(row, 1);
         bitSplit->addWidget(bitDetailGroup, 1);
@@ -8825,19 +8806,19 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         ldpaTypeCombo = ldpaHeader.typeCombo;
         vbox->addWidget(ldpaHeader.group);
 
-        auto* ldpaGroup = new QGroupBox("LDPA Settings");
+        auto* ldpaGroup = new QGroupBox(tr("LDPA Settings"));
         auto* lg = new QGridLayout(ldpaGroup);
         lg->setSpacing(4);
-        lg->addWidget(new QLabel("Band:"), 0, 0);
+        lg->addWidget(new QLabel(tr("Band:")), 0, 0);
         // GuardedComboBox: scroll-wrapped tab + destructive `band=` on change.
         ldpaBandCombo = new GuardedComboBox;
         ldpaBandCombo->addItems({"2m", "4m"});
         ldpaBandCombo->setAccessibleName("LDPA band");
         ldpaBandCombo->setAccessibleDescription("LDPA amplifier band (2m or 4m)");
         lg->addWidget(ldpaBandCombo, 0, 1);
-        ldpaPreampCheck = new QCheckBox("Preamp");
+        ldpaPreampCheck = new QCheckBox(tr("Preamp"));
         lg->addWidget(ldpaPreampCheck, 1, 0, 1, 2);
-        lg->addWidget(new QLabel("Source:"), 2, 0);
+        lg->addWidget(new QLabel(tr("Source:")), 2, 0);
         ldpaSourceCombo = makeSourceCombo();
         lg->addWidget(ldpaSourceCombo, 2, 1);
         vbox->addWidget(ldpaGroup);
@@ -8866,12 +8847,12 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
         unconfiguredTypeCombo->setCurrentIndex(-1);  // force a real choice, no default
         vbox->addWidget(unconfiguredHeader.group);
 
-        auto* note = new QLabel("Select a cable type to configure this device.");
+        auto* note = new QLabel(tr("Select a cable type to configure this device."));
         setTone(note, Tone::Hint);
         note->setWordWrap(true);
         vbox->addWidget(note);
 
-        unconfiguredRemoveBtn = new QPushButton("Remove This Cable");
+        unconfiguredRemoveBtn = new QPushButton(tr("Remove This Cable"));
         unconfiguredRemoveBtn->setAutoDefault(false);
         vbox->addWidget(unconfiguredRemoveBtn);
 
@@ -8936,7 +8917,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
                            b10(catSerialWidgets.flow);
             catNameEdit->setText(cable.name);
             catEnabledCheck->setChecked(cable.enabled);
-            catStatusLabel->setText(cable.present ? "Plugged In" : "Unplugged");
+            catStatusLabel->setText(cable.present ? tr("Plugged In") : tr("Unplugged"));
             setTone(catStatusLabel, cable.present ? Tone::Ok : Tone::Hint);
             catSourceCombo->setCurrentIndex(protoToSource(cable.source));
             catAutoReportCheck->setChecked(cable.autoReport);
@@ -8954,7 +8935,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
                            b4(bcdTypeCombo), b5(bcdPolarityCombo), b6(bcdCableTypeCombo);
             bcdNameEdit->setText(cable.name);
             bcdEnabledCheck->setChecked(cable.enabled);
-            bcdStatusLabel->setText(cable.present ? "Plugged In" : "Unplugged");
+            bcdStatusLabel->setText(cable.present ? tr("Plugged In") : tr("Unplugged"));
             setTone(bcdStatusLabel, cable.present ? Tone::Ok : Tone::Hint);
             bcdSourceCombo->setCurrentIndex(protoToSource(cable.source));
             if (t == "vbcd") bcdTypeCombo->setCurrentIndex(1);
@@ -8968,7 +8949,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
             QSignalBlocker b1(bitNameEdit), b2(bitEnabledCheck), b3(bitTypeCombo);
             bitNameEdit->setText(cable.name);
             bitEnabledCheck->setChecked(cable.enabled);
-            bitStatusLabel->setText(cable.present ? "Plugged In" : "Unplugged");
+            bitStatusLabel->setText(cable.present ? tr("Plugged In") : tr("Unplugged"));
             setTone(bitStatusLabel, cable.present ? Tone::Ok : Tone::Hint);
             bitTypeCombo->setCurrentIndex(protoToTypeIndex(t));
             if (bitIndexList->currentRow() < 0) {
@@ -8985,7 +8966,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
                            b8(ptSerialWidgets.flow);
             ptNameEdit->setText(cable.name);
             ptEnabledCheck->setChecked(cable.enabled);
-            ptStatusLabel->setText(cable.present ? "Plugged In" : "Unplugged");
+            ptStatusLabel->setText(cable.present ? tr("Plugged In") : tr("Unplugged"));
             setTone(ptStatusLabel, cable.present ? Tone::Ok : Tone::Hint);
             ptTypeCombo->setCurrentIndex(protoToTypeIndex(t));
 
@@ -9001,7 +8982,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
                            b4(ldpaBandCombo), b5(ldpaPreampCheck), b6(ldpaSourceCombo);
             ldpaNameEdit->setText(cable.name);
             ldpaEnabledCheck->setChecked(cable.enabled);
-            ldpaStatusLabel->setText(cable.present ? "Plugged In" : "Unplugged");
+            ldpaStatusLabel->setText(cable.present ? tr("Plugged In") : tr("Unplugged"));
             setTone(ldpaStatusLabel, cable.present ? Tone::Ok : Tone::Hint);
             ldpaTypeCombo->setCurrentIndex(protoToTypeIndex(t));
             ldpaBandCombo->setCurrentIndex(cable.ldpaBand == "4" ? 1 : 0);
@@ -9016,7 +8997,7 @@ QWidget* RadioSetupDialog::buildUsbCablesTab()
             stack->setCurrentIndex(6);
             QSignalBlocker b1(unconfiguredNameEdit), b2(unconfiguredTypeCombo);
             unconfiguredNameEdit->setText(cable.name);
-            unconfiguredStatusLabel->setText(cable.present ? "Plugged In" : "Unplugged");
+            unconfiguredStatusLabel->setText(cable.present ? tr("Plugged In") : tr("Unplugged"));
             setTone(unconfiguredStatusLabel, cable.present ? Tone::Ok : Tone::Hint);
             unconfiguredTypeCombo->setCurrentIndex(-1);
         }
@@ -9283,21 +9264,21 @@ QWidget* RadioSetupDialog::buildSerialTab()
     // means the prompt only ever fires for users who actually own and want to
     // use the hardware.
     {
-        auto* group = new QGroupBox("USB Control Surfaces");
+        auto* group = new QGroupBox(tr("USB Control Surfaces"));
         auto* gvbox = new QVBoxLayout(group);
         gvbox->setSpacing(6);
 
         auto* note = new QLabel(
-            "A connected Ulanzi Dial is detected and used automatically; turn "
+            tr("A connected Ulanzi Dial is detected and used automatically; turn "
             "it off to leave the dial's media keys to the operating system. "
             "Enable HID encoders only if you connect one. On macOS, AetherSDR "
             "asks for Input Monitoring permission the first time it claims "
-            "one of these devices.");
+            "one of these devices."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         gvbox->addWidget(note);
 
-        auto* ulanziEnable = new QCheckBox("Use a Ulanzi Dial when detected");
+        auto* ulanziEnable = new QCheckBox(tr("Use a Ulanzi Dial when detected"));
         ulanziEnable->setChecked(UlanziDialMappings::enabled());
         connect(ulanziEnable, &QCheckBox::toggled, this, [this](bool on) {
             UlanziDialMappings::setEnabled(on);
@@ -9307,7 +9288,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
 #ifdef HAVE_HIDAPI
         auto* hidEnable = new QCheckBox(
-            "Enable HID encoders / StreamDeck+ (RC-28, PowerMate, ShuttleXpress, …)");
+            tr("Enable HID encoders / StreamDeck+ (RC-28, PowerMate, ShuttleXpress, …)"));
         hidEnable->setChecked(
             settings.value("HidEncoderEnabled", "False").toString() == "True");
         connect(hidEnable, &QCheckBox::toggled, this, [this](bool on) {
@@ -9324,17 +9305,17 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // ── Port Configuration ───────────────────────────────────────────────
     {
-        auto* group = new QGroupBox("Port Configuration");
+        auto* group = new QGroupBox(tr("Port Configuration"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(4);
 
         // Port selector + manual entry for non-standard TTYs (#897)
-        grid->addWidget(new QLabel("Port:"), 0, 0);
+        grid->addWidget(new QLabel(tr("Port:")), 0, 0);
         auto* portCombo = new QComboBox;
         portCombo->setMinimumWidth(200);
         QString savedPort = settings.value("SerialPortName", "").toString();
         auto* customEdit = new QLineEdit;
-        customEdit->setPlaceholderText("/dev/ttyr0");
+        customEdit->setPlaceholderText(tr("/dev/ttyr0"));
         bool isCustom = populateSerialPortCombo(portCombo, customEdit, savedPort);
         // Refresh sits beside the port it rescans. The row keeps its own
         // width (rsPacked: no trailing stretch), so the grid still spreads
@@ -9344,14 +9325,14 @@ QWidget* RadioSetupDialog::buildSerialTab()
         portRow->addWidget(portCombo);
         grid->addLayout(portRow, 0, 1, 1, 3);
 
-        auto* refreshBtn = new QPushButton("Refresh");
+        auto* refreshBtn = new QPushButton(tr("Refresh"));
         // Let native style (notably macOS) drive the button height; a fixed
         // 24 px clipped the macOS button bezel and label baseline.
         refreshBtn->setMinimumHeight(24);
         portRow->addWidget(refreshBtn);
 
         // Custom port row — hidden unless "Custom..." selected or saved port is custom
-        auto* customLabel = new QLabel("Path:");
+        auto* customLabel = new QLabel(tr("Path:"));
         grid->addWidget(customLabel, 1, 0);
         grid->addWidget(customEdit, 1, 1, 1, 3);
         // Show only after parenting: a visible parentless widget is a transient window.
@@ -9384,7 +9365,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         m_serialPortReseeds.append(reseedPorts);
 
         // Baud rate
-        grid->addWidget(new QLabel("Baud:"), 2, 0);
+        grid->addWidget(new QLabel(tr("Baud:")), 2, 0);
         auto* baudCombo = new QComboBox;
         for (int b : {9600, 19200, 38400, 57600, 115200})
             baudCombo->addItem(QString::number(b), b);
@@ -9393,7 +9374,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         grid->addWidget(baudCombo, 2, 1);
 
         // Data bits
-        grid->addWidget(new QLabel("Data:"), 2, 2);
+        grid->addWidget(new QLabel(tr("Data:")), 2, 2);
         auto* dataCombo = new QComboBox;
         dataCombo->addItem("8", 8);
         dataCombo->addItem("7", 7);
@@ -9402,7 +9383,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         grid->addWidget(dataCombo, 2, 3);
 
         // Parity
-        grid->addWidget(new QLabel("Parity:"), 3, 0);
+        grid->addWidget(new QLabel(tr("Parity:")), 3, 0);
         auto* parityCombo = new QComboBox;
         parityCombo->addItem("None", 0);
         parityCombo->addItem("Even", 2);
@@ -9412,7 +9393,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         grid->addWidget(parityCombo, 3, 1);
 
         // Stop bits
-        grid->addWidget(new QLabel("Stop:"), 3, 2);
+        grid->addWidget(new QLabel(tr("Stop:")), 3, 2);
         auto* stopCombo = new QComboBox;
         stopCombo->addItem("1", 1);
         stopCombo->addItem("2", 2);
@@ -9446,13 +9427,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // ── Pin Assignment ───────────────────────────────────────────────────
     {
-        auto* group = new QGroupBox("Pin Assignment");
+        auto* group = new QGroupBox(tr("Pin Assignment"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(4);
 
-        auto* headerPin = new QLabel("Pin");
-        auto* headerFn  = new QLabel("Function");
-        auto* headerPol = new QLabel("Polarity");
+        auto* headerPin = new QLabel(tr("Pin"));
+        auto* headerFn  = new QLabel(tr("Function"));
+        auto* headerPol = new QLabel(tr("Polarity"));
         // Column headings in the heading tone, as on the Antennas page.
         setTone(headerPin, Tone::Heading);
         setTone(headerFn, Tone::Heading);
@@ -9545,7 +9526,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         grid->addWidget(makePolCombo("SerialDcdPolarity"), 5, 2);
 
         // Paddle swap
-        auto* swapCb = new QCheckBox("Paddle Swap (swap dit/dah)");
+        auto* swapCb = new QCheckBox(tr("Paddle Swap (swap dit/dah)"));
         swapCb->setChecked(AppSettings::instance().value("SerialPaddleSwap", "False").toString() == "True");
         connect(swapCb, &QCheckBox::toggled, this, [](bool on) {
             auto& s = AppSettings::instance();
@@ -9562,13 +9543,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
         auto* row = new QHBoxLayout;
         row->setSpacing(8);
 
-        auto* openBtn = new QPushButton("Open");
+        auto* openBtn = new QPushButton(tr("Open"));
         openBtn->setObjectName(QStringLiteral("serialOpenButton"));
         // Min-width rather than fixed-width: macOS native button metrics need
         // more horizontal room than the 80 px Windows/Fusion baseline.
         openBtn->setMinimumWidth(80);
         setButtonRole(openBtn, ButtonRole::Select);
-        auto* closeBtn = new QPushButton("Close");
+        auto* closeBtn = new QPushButton(tr("Close"));
         closeBtn->setObjectName(QStringLiteral("serialCloseButton"));
         closeBtn->setMinimumWidth(80);
         setButtonRole(closeBtn, ButtonRole::Select);
@@ -9613,13 +9594,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
                                       m_serialPortError);
         // In a group like everything else on the page, not loose between
         // Pin Assignment and the FlexControl knob.
-        auto* connectionGroup = new QGroupBox("Connection");
+        auto* connectionGroup = new QGroupBox(tr("Connection"));
         auto* connectionBox = new QVBoxLayout(connectionGroup);
         connectionBox->setSpacing(6);
         connectionBox->addLayout(row);
         vbox->addWidget(connectionGroup);
 
-        auto* autoOpen = new QCheckBox("Auto-open serial port on startup");
+        auto* autoOpen = new QCheckBox(tr("Auto-open serial port on startup"));
         autoOpen->setChecked(settings.value("SerialAutoOpen", "False").toString() == "True");
         connect(autoOpen, &QCheckBox::toggled, this, [](bool on) {
             auto& s = AppSettings::instance();
@@ -9631,23 +9612,23 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // ── FlexControl tuning knob ────────────────────────────────────────
     {
-        auto* group = new QGroupBox("FlexControl Tuning Knob");
+        auto* group = new QGroupBox(tr("FlexControl Tuning Knob"));
         m_flexControlGroup = group;
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
         // Status
-        auto* fcStatusLabel = new QLabel("Not detected");
+        auto* fcStatusLabel = new QLabel(tr("Not detected"));
         setTone(fcStatusLabel, Tone::Hint);
         m_flexControlStatusLabel = fcStatusLabel;
-        grid->addWidget(new QLabel("Status:"), 0, 0);
+        grid->addWidget(new QLabel(tr("Status:")), 0, 0);
         grid->addWidget(fcStatusLabel, 0, 1);
 
         // Detect / Close buttons
-        auto* fcDetectBtn = new QPushButton("Detect");
+        auto* fcDetectBtn = new QPushButton(tr("Detect"));
         // Same macOS-native-metrics consideration as the Open/Close pair above.
         fcDetectBtn->setMinimumWidth(80);
-        auto* fcCloseBtn = new QPushButton("Close");
+        auto* fcCloseBtn = new QPushButton(tr("Close"));
         fcCloseBtn->setMinimumWidth(80);
         fcCloseBtn->setEnabled(false);
         m_flexControlDetectButton = fcDetectBtn;
@@ -9742,7 +9723,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         }
 
         // Auto-detect checkbox
-        auto* autoDetect = new QCheckBox("Auto-detect on startup");
+        auto* autoDetect = new QCheckBox(tr("Auto-detect on startup"));
         autoDetect->setChecked(settings.value("FlexControlAutoDetect", "True").toString() == "True");
         connect(autoDetect, &QCheckBox::toggled, this, [this](bool on) {
             auto& s = AppSettings::instance();
@@ -9752,7 +9733,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         });
         grid->addWidget(autoDetect, 5, 0, 1, 3);
 
-        auto* invertDir = new QCheckBox("Invert tuning direction");
+        auto* invertDir = new QCheckBox(tr("Invert tuning direction"));
         invertDir->setChecked(settings.value("FlexControlInvertDir", "False").toString() == "True");
         m_flexControlInvertCheck = invertDir;
         connect(invertDir, &QCheckBox::toggled, this, [this](bool on) {
@@ -9771,13 +9752,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
     // ── HID / StreamDeck+ LCD button action mapping (#1510) ──────────────────
 #ifdef HAVE_HIDAPI
     {
-        auto* group = new QGroupBox("StreamDeck+ LCD Button Actions");
+        auto* group = new QGroupBox(tr("StreamDeck+ LCD Button Actions"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
         auto* note = new QLabel(
-            "Assign an action to each of the 8 LCD buttons. "
-            "The button label updates on the device to match.");
+            tr("Assign an action to each of the 8 LCD buttons. "
+            "The button label updates on the device to match."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 4);
@@ -9812,7 +9793,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
             const int row = (i % 4) + 1;
             const int col = (i / 4) * 2;
 
-            grid->addWidget(new QLabel(QString("Key %1:").arg(i + 1)), row, col);
+            grid->addWidget(new QLabel(tr("Key %1:").arg(i + 1)), row, col);
 
             auto* combo = new QComboBox;
             for (const auto& act : kKeyActions)
@@ -9841,13 +9822,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // ── HID Encoder — per-encoder action mapping (#1510) ─────────────────────
     {
-        auto* group = new QGroupBox("HID Encoder / StreamDeck+ Encoders");
+        auto* group = new QGroupBox(tr("HID Encoder / StreamDeck+ Encoders"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
         auto* note = new QLabel(
-            "Assign an action to each encoder dial. "
-            "Single-encoder devices (RC-28, PowerMate, ShuttleXpress) use Encoder 1 only.");
+            tr("Assign an action to each encoder dial. "
+            "Single-encoder devices (RC-28, PowerMate, ShuttleXpress) use Encoder 1 only."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 3);
@@ -9871,7 +9852,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         };
 
         for (int i = 0; i < 4; ++i) {
-            grid->addWidget(new QLabel(QString("Encoder %1:").arg(i + 1)), i + 1, 0);
+            grid->addWidget(new QLabel(tr("Encoder %1:").arg(i + 1)), i + 1, 0);
 
             auto* combo = new QComboBox;
             for (const auto& act : kEncoderActions)
@@ -9899,14 +9880,14 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // Contour shuttle ring (#5928)
     {
-        auto* group = new QGroupBox("Shuttle Ring (ShuttleXpress / ShuttlePro)");
+        auto* group = new QGroupBox(tr("Shuttle Ring (ShuttleXpress / ShuttlePro)"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
         auto* note = new QLabel(
-            "The spring-loaded outer ring tunes continuously while held: a small "
+            tr("The spring-loaded outer ring tunes continuously while held: a small "
             "turn creeps, full deflection sweeps the band, letting go stops. "
-            "Full deflection reaches the same sweep speed at each step size.");
+            "Full deflection reaches the same sweep speed at each step size."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 3);
@@ -9950,13 +9931,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // ── HID Encoder — per-encoder push-button action mapping (#1510) ─────────
     {
-        auto* group = new QGroupBox("StreamDeck+ Encoder Push Actions");
+        auto* group = new QGroupBox(tr("StreamDeck+ Encoder Push Actions"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
         auto* note = new QLabel(
-            "Action when each encoder dial is pressed. "
-            "Defaults: Enc 1 = Cycle Tuning Step, Enc 2 = Toggle RIT, Enc 3 = Toggle XIT.");
+            tr("Action when each encoder dial is pressed. "
+            "Defaults: Enc 1 = Cycle Tuning Step, Enc 2 = Toggle RIT, Enc 3 = Toggle XIT."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 3);
@@ -9976,7 +9957,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         };
 
         for (int i = 0; i < 4; ++i) {
-            grid->addWidget(new QLabel(QString("Encoder %1 push:").arg(i + 1)), i + 1, 0);
+            grid->addWidget(new QLabel(tr("Encoder %1 push:").arg(i + 1)), i + 1, 0);
 
             auto* combo = new QComboBox;
             for (const auto& act : kPushActions)
@@ -10004,11 +9985,11 @@ QWidget* RadioSetupDialog::buildSerialTab()
 
     // --- TMate 2 device actions, encoders, and backlight ---------------------
     {
-        auto* group = new QGroupBox("TMate 2 Key Actions");
+        auto* group = new QGroupBox(tr("TMate 2 Key Actions"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
-        auto* note = new QLabel("Assign actions to the six TMate 2 function keys.");
+        auto* note = new QLabel(tr("Assign actions to the six TMate 2 function keys."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 4);
@@ -10073,11 +10054,11 @@ QWidget* RadioSetupDialog::buildSerialTab()
     }
 
     {
-        auto* group = new QGroupBox("TMate 2 Encoder Actions");
+        auto* group = new QGroupBox(tr("TMate 2 Encoder Actions"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
-        auto* note = new QLabel("Assign actions to the three TMate 2 encoder dials.");
+        auto* note = new QLabel(tr("Assign actions to the three TMate 2 encoder dials."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 3);
@@ -10101,7 +10082,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         };
 
         for (int i = 0; i < 3; ++i) {
-            grid->addWidget(new QLabel(QString("Encoder %1:").arg(i + 1)), i + 1, 0);
+            grid->addWidget(new QLabel(tr("Encoder %1:").arg(i + 1)), i + 1, 0);
 
             auto* combo = new QComboBox;
             for (const auto& act : kTMate2EncoderActions)
@@ -10129,11 +10110,11 @@ QWidget* RadioSetupDialog::buildSerialTab()
     }
 
     {
-        auto* group = new QGroupBox("TMate 2 Encoder Push Actions");
+        auto* group = new QGroupBox(tr("TMate 2 Encoder Push Actions"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
-        auto* note = new QLabel("Action when each TMate 2 encoder is pressed.");
+        auto* note = new QLabel(tr("Action when each TMate 2 encoder is pressed."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 3);
@@ -10153,7 +10134,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
         };
 
         for (int i = 0; i < 3; ++i) {
-            grid->addWidget(new QLabel(QString("Encoder %1 push:").arg(i + 1)), i + 1, 0);
+            grid->addWidget(new QLabel(tr("Encoder %1 push:").arg(i + 1)), i + 1, 0);
 
             auto* combo = new QComboBox;
             for (const auto& act : kTMate2PushActions)
@@ -10181,13 +10162,13 @@ QWidget* RadioSetupDialog::buildSerialTab()
     }
 
     {
-        auto* group = new QGroupBox("TMate 2 Display");
+        auto* group = new QGroupBox(tr("TMate 2 Display"));
         auto* grid = new QGridLayout(group);
         grid->setSpacing(6);
 
         auto* note = new QLabel(
-            "Backlight colors and temporary display feedback. "
-            "Overlay duration controls how long changed values are shown on the TMate 2 LCD.");
+            tr("Backlight colors and temporary display feedback. "
+            "Overlay duration controls how long changed values are shown on the TMate 2 LCD."));
         note->setWordWrap(true);
         setTone(note, Tone::Hint);
         grid->addWidget(note, 0, 0, 1, 7);
@@ -10244,7 +10225,7 @@ QWidget* RadioSetupDialog::buildSerialTab()
             auto* spin = new QSpinBox;
             spin->setRange(min, max);
             spin->setSingleStep(step);
-            spin->setSuffix(" ms");
+            spin->setSuffix(tr(" ms"));
             spin->setValue(settings.value(key, QString::number(dflt)).toInt());
             spin->setFixedWidth(120);
             grid->addWidget(spin, row, 2, 1, 2, Qt::AlignLeft);
@@ -10449,10 +10430,10 @@ void RadioSetupDialog::setSerialPortConnectionStatus(bool open, const QString& d
             : QStringLiteral("Open (%1)").arg(device));
         setTone(m_serialStatusLabel, Tone::Ok);
     } else if (!error.isEmpty()) {
-        m_serialStatusLabel->setText(QStringLiteral("Closed: %1").arg(error));
+        m_serialStatusLabel->setText(tr("Closed: %1").arg(error));
         setTone(m_serialStatusLabel, Tone::Error);
     } else {
-        m_serialStatusLabel->setText(QStringLiteral("Closed"));
+        m_serialStatusLabel->setText(tr("Closed"));
         setTone(m_serialStatusLabel, Tone::Hint);
     }
 }
@@ -10464,10 +10445,10 @@ void RadioSetupDialog::setFlexControlConnectionStatus(bool connected, const QStr
             const QString displayPort = port.isEmpty()
                 ? AppSettings::instance().value("FlexControlPort").toString()
                 : port;
-            m_flexControlStatusLabel->setText(QString("Connected (%1)").arg(displayPort));
+            m_flexControlStatusLabel->setText(tr("Connected (%1)").arg(displayPort));
             setTone(m_flexControlStatusLabel, Tone::Ok);
         } else {
-            m_flexControlStatusLabel->setText("Not detected");
+            m_flexControlStatusLabel->setText(tr("Not detected"));
             setTone(m_flexControlStatusLabel, Tone::Hint);
         }
     }
@@ -10495,7 +10476,7 @@ void RadioSetupDialog::reportAutomationBridgeStartResult(bool ok)
         // still reflects the old setting. Do not emit a second start/stop.
         const QSignalBlocker blocker(m_automationBridgeBtn);
         m_automationBridgeBtn->setChecked(ok);
-        m_automationBridgeBtn->setText(ok ? "Enabled" : "Disabled");
+        m_automationBridgeBtn->setText(ok ? tr("Enabled") : tr("Disabled"));
     }
     if (ok || !wasEnabled || !isVisible()) {
         return;
@@ -10533,24 +10514,24 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
     // SmartSDR) with the global slot as a subscript. Display only; IDs in
     // commands, settings keys and routing stay global.
     {
-        auto* letterGrp = new QGroupBox("Slice Letter Display");
+        auto* letterGrp = new QGroupBox(tr("Slice Letter Display"));
         auto* letterLayout = new QVBoxLayout(letterGrp);
         letterLayout->setSpacing(8);
 
         auto* radioRow = new QHBoxLayout;
-        auto* globalRadio = new QRadioButton("Global slot index (A=0, B=1, …)");
+        auto* globalRadio = new QRadioButton(tr("Global slot index (A=0, B=1, …)"));
         auto* radioIdxRadio =
-            new QRadioButton("Radio-assigned letter with global subscript (A₂)");
+            new QRadioButton(tr("Radio-assigned letter with global subscript (A₂)"));
         radioRow->addWidget(globalRadio);
         radioRow->addWidget(radioIdxRadio);
         radioRow->addStretch();
         letterLayout->addLayout(radioRow);
 
         auto* letterDesc = new QLabel(
-            "Choose how slice letters are rendered in badges, faders, and "
+            tr("Choose how slice letters are rendered in badges, faders, and "
             "applet labels. Multi-Flex sessions with multiple clients only: "
             "Radio-assigned letters match SmartSDR's behavior; the global "
-            "subscript preserves which physical slot you're on.");
+            "subscript preserves which physical slot you're on."));
         setTone(letterDesc, Tone::Hint);
         letterDesc->setWordWrap(true);
         letterLayout->addWidget(letterDesc);
@@ -10581,20 +10562,20 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
     }
 
     // ── Slice color group ────────────────────────────────────────────────────
-    auto* grp = new QGroupBox("Slice Colors");
+    auto* grp = new QGroupBox(tr("Slice Colors"));
     auto* grpLayout = new QVBoxLayout(grp);
     grpLayout->setSpacing(10);
 
     auto* modeLayout = new QHBoxLayout;
-    auto* defaultsRadio = new QRadioButton("Use Aether defaults");
-    auto* customRadio   = new QRadioButton("Custom colors");
+    auto* defaultsRadio = new QRadioButton(tr("Use Aether defaults"));
+    auto* customRadio   = new QRadioButton(tr("Custom colors"));
     modeLayout->addWidget(defaultsRadio);
     modeLayout->addWidget(customRadio);
     modeLayout->addStretch();
     grpLayout->addLayout(modeLayout);
 
     auto* desc = new QLabel(
-        "Customize the color used for each slice marker, filter band, and badge.");
+        tr("Customize the color used for each slice marker, filter band, and badge."));
     setTone(desc, Tone::Hint);
     desc->setWordWrap(true);
     grpLayout->addWidget(desc);
@@ -10623,7 +10604,7 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
 
     // Reset-all button
     auto* resetRow = new QHBoxLayout;
-    auto* resetBtn = new QPushButton("Reset All to Defaults");
+    auto* resetBtn = new QPushButton(tr("Reset All to Defaults"));
     resetRow->addWidget(resetBtn);
     resetRow->addStretch();
     grpLayout->addLayout(resetRow);
@@ -10721,14 +10702,14 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
     // double-click affordances become unreachable in that case but the
     // mute-all keyboard shortcut still works for the most common use.
     {
-        auto* clickGrp = new QGroupBox("Single-Click Delay");
+        auto* clickGrp = new QGroupBox(tr("Single-Click Delay"));
         auto* clickLayout = new QVBoxLayout(clickGrp);
         clickLayout->setSpacing(8);
 
         auto* row = new QHBoxLayout;
         row->setSpacing(8);
 
-        auto* clickLabel = new QLabel("Delay (ms):");
+        auto* clickLabel = new QLabel(tr("Delay (ms):"));
         setTone(clickLabel, Tone::Caption);
         row->addWidget(clickLabel);
 
@@ -10740,21 +10721,20 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
         auto* clickSpin = new QSpinBox;
         clickSpin->setRange(0, 1000);
         clickSpin->setSingleStep(50);
-        clickSpin->setSuffix(" ms");
+        clickSpin->setSuffix(tr(" ms"));
         clickSpin->setValue(qBound(0, current, 1000));
         clickSpin->setFixedWidth(110);
         row->addWidget(clickSpin);
 
-        auto* resetBtn = new QPushButton("Reset");
-        resetBtn->setToolTip(QString("Reset to platform default (%1 ms)")
+        auto* resetBtn = new QPushButton(tr("Reset"));
+        resetBtn->setToolTip(tr("Reset to platform default (%1 ms)")
                              .arg(platformDefault));
         row->addWidget(resetBtn);
 
         row->addStretch();
         clickLayout->addLayout(row);
 
-        auto* clickDesc = new QLabel(QString(
-            "Time AetherSDR waits after a single click on a widget that "
+        auto* clickDesc = new QLabel(tr("Time AetherSDR waits after a single click on a widget that "
             "also has a double-click action (e.g. the slice mute button) "
             "before firing the single-click. The platform default is "
             "%1 ms. Set to 0 to fire single-click actions instantly — "
@@ -10786,11 +10766,11 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
     // effect immediately with no signal plumbing.  The Ctrl+wheel bandwidth
     // zoom on the panadapter is intentionally not reversed.
     {
-        auto* wheelGrp = new QGroupBox("Mouse Wheel");
+        auto* wheelGrp = new QGroupBox(tr("Mouse Wheel"));
         auto* wheelLayout = new QVBoxLayout(wheelGrp);
         wheelLayout->setSpacing(8);
 
-        auto* reverseChk = new QCheckBox("Reverse mouse-wheel tuning direction");
+        auto* reverseChk = new QCheckBox(tr("Reverse mouse-wheel tuning direction"));
         {
             auto& s = AppSettings::instance();
             reverseChk->setChecked(s.value("ReverseMouseWheel", false).toBool());
@@ -10798,11 +10778,11 @@ QWidget* RadioSetupDialog::buildUiEnhancementsTab()
         wheelLayout->addWidget(reverseChk);
 
         auto* wheelDesc = new QLabel(
-            "When enabled, scrolling the wheel up tunes the frequency down "
+            tr("When enabled, scrolling the wheel up tunes the frequency down "
             "(and vice versa). Useful for trackballs and any pointer where "
             "the natural scroll direction feels inverted. Affects the VFO "
             "frequency display and the panadapter / waterfall; the "
-            "Ctrl+wheel bandwidth zoom is not reversed.");
+            "Ctrl+wheel bandwidth zoom is not reversed."));
         setTone(wheelDesc, Tone::Hint);
         wheelDesc->setWordWrap(true);
         wheelLayout->addWidget(wheelDesc);
@@ -10836,18 +10816,18 @@ QWidget* RadioSetupDialog::buildSmartLinkTab()
     root->setContentsMargins(16, 16, 16, 16);
     root->setSpacing(12);
 
-    auto* grp = new QGroupBox("Pinned SmartLink Certificates");
+    auto* grp = new QGroupBox(tr("Pinned SmartLink Certificates"));
     auto* grpLay = new QVBoxLayout(grp);
     grpLay->setSpacing(8);
 
     auto* desc = new QLabel(
-        "AetherSDR pins each SmartLink radio's TLS certificate the first "
+        tr("AetherSDR pins each SmartLink radio's TLS certificate the first "
         "time you connect (trust-on-first-use). Subsequent connects "
         "compare against the pin; a mismatch shows a warning dialog and "
         "pauses the connection until you accept or reject it.\n\n"
         "Forget a pin when you deliberately change a radio's certificate "
         "(firmware update, hardware replacement) so the next connect can "
-        "re-pin silently. See GHSA-wfx7-w6p8-4jr2 for the threat model.");
+        "re-pin silently. See GHSA-wfx7-w6p8-4jr2 for the threat model."));
     setTone(desc, Tone::Hint);
     desc->setWordWrap(true);
     grpLay->addWidget(desc);
@@ -10871,8 +10851,8 @@ QWidget* RadioSetupDialog::buildSmartLinkTab()
 
     auto* btnRow = new QHBoxLayout;
     btnRow->setSpacing(8);
-    auto* forgetSel = new QPushButton("Forget Selected");
-    auto* forgetAll = new QPushButton("Forget All");
+    auto* forgetSel = new QPushButton(tr("Forget Selected"));
+    auto* forgetAll = new QPushButton(tr("Forget All"));
     btnRow->addWidget(forgetSel);
     btnRow->addStretch();
     btnRow->addWidget(forgetAll);
@@ -10942,23 +10922,23 @@ QWidget* RadioSetupDialog::buildQrzTab()
     auto& svc = CallsignLookupService::instance();
 
     // ---- Account group -------------------------------------------------
-    auto* acct = new QGroupBox("QRZ.com Account");
+    auto* acct = new QGroupBox(tr("QRZ.com Account"));
     auto* acctLay = new QVBoxLayout(acct);
     acctLay->setSpacing(8);
 
     auto* desc = new QLabel(
-        "AetherSDR uses your QRZ.com account to look up station details — "
+        tr("AetherSDR uses your QRZ.com account to look up station details — "
         "name, location, grid, and photo — for callsigns heard in the CW "
         "decoder and entered in View → Callsign Lookup. Enable View → Show live CW "
         "contacts to see decoded stations in a separate window. An XML Logbook Data "
         "subscription returns full details; a free account returns limited "
         "fields. Your password is stored in the operating system keychain, "
-        "never in the settings file.");
+        "never in the settings file."));
     setTone(desc, Tone::Hint);
     desc->setWordWrap(true);
     acctLay->addWidget(desc);
 
-    auto* enableCheck = new QCheckBox("Enable QRZ callsign lookups");
+    auto* enableCheck = new QCheckBox(tr("Enable QRZ callsign lookups"));
     enableCheck->setObjectName("qrzEnableCheck");
     enableCheck->setAccessibleName("Enable QRZ callsign lookups");
     enableCheck->setChecked(QrzLookupSettings::enabled());
@@ -10971,7 +10951,7 @@ QWidget* RadioSetupDialog::buildQrzTab()
     auto* grid = new QGridLayout;
     grid->setSpacing(8);
 
-    auto* userLbl = new QLabel("Username (callsign):");
+    auto* userLbl = new QLabel(tr("Username (callsign):"));
     applyLabelStyle(userLbl);
     grid->addWidget(userLbl, 0, 0);
     auto* userEdit = new QLineEdit(QrzLookupSettings::username());
@@ -10980,7 +10960,7 @@ QWidget* RadioSetupDialog::buildQrzTab()
     userEdit->setMaxLength(64);
     grid->addWidget(userEdit, 0, 1);
 
-    auto* passLbl = new QLabel("Password:");
+    auto* passLbl = new QLabel(tr("Password:"));
     applyLabelStyle(passLbl);
     grid->addWidget(passLbl, 1, 0);
     auto* passEdit = new QLineEdit;
@@ -11019,7 +10999,7 @@ QWidget* RadioSetupDialog::buildQrzTab()
 
     auto* testRow = new QHBoxLayout;
     testRow->setSpacing(8);
-    auto* testBtn = new QPushButton("Test Login");
+    auto* testBtn = new QPushButton(tr("Test Login"));
     testBtn->setObjectName("qrzTestLoginBtn");
     testBtn->setAccessibleName("Test QRZ login");
     testRow->addWidget(testBtn);
@@ -11036,11 +11016,11 @@ QWidget* RadioSetupDialog::buildQrzTab()
         const QString user = userEdit->text().trimmed();
         const QString pass = passEdit->text();
         if (user.isEmpty() || pass.isEmpty()) {
-            testStatus->setText("Enter a username and password first.");
+            testStatus->setText(tr("Enter a username and password first."));
             return;
         }
         testBtn->setEnabled(false);
-        testStatus->setText("Contacting QRZ.com…");
+        testStatus->setText(tr("Contacting QRZ.com…"));
         CallsignLookupService::instance().testLogin(user, pass);
     });
     connect(&svc, &CallsignLookupService::loginTestFinished, this,
@@ -11056,13 +11036,13 @@ QWidget* RadioSetupDialog::buildQrzTab()
     root->addWidget(acct);
 
     // ---- Cache group ----------------------------------------------------
-    auto* cache = new QGroupBox("Lookup Cache");
+    auto* cache = new QGroupBox(tr("Lookup Cache"));
     auto* cacheLay = new QVBoxLayout(cache);
     cacheLay->setSpacing(8);
 
     auto* cacheDesc = new QLabel(
-        "Looked-up callsigns are cached for 7 days so a busy net never asks "
-        "QRZ twice for the same station. Station photos are cached alongside.");
+        tr("Looked-up callsigns are cached for 7 days so a busy net never asks "
+        "QRZ twice for the same station. Station photos are cached alongside."));
     setTone(cacheDesc, Tone::Hint);
     cacheDesc->setWordWrap(true);
     cacheLay->addWidget(cacheDesc);
@@ -11072,14 +11052,14 @@ QWidget* RadioSetupDialog::buildQrzTab()
     auto* cacheCount = makeValueLabel(QString());
     cacheCount->setObjectName("qrzCacheCount");
     auto refreshCacheCount = [cacheCount] {
-        cacheCount->setText(QStringLiteral("%1 cached callsign(s)")
+        cacheCount->setText(tr("%1 cached callsign(s)")
             .arg(CallsignLookupService::instance().cacheEntryCount()));
     };
     refreshCacheCount();
     cacheRow->addWidget(cacheCount);
     cacheRow->addStretch();
 
-    auto* clearBtn = new QPushButton("Clear Cache");
+    auto* clearBtn = new QPushButton(tr("Clear Cache"));
     clearBtn->setObjectName("qrzClearCacheBtn");
     clearBtn->setAccessibleName("Clear QRZ lookup cache");
     connect(clearBtn, &QPushButton::clicked, this, [refreshCacheCount] {

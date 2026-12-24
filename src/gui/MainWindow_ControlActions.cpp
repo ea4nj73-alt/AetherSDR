@@ -85,14 +85,28 @@ void MainWindow::fireCwxMacro(int index, const TxController::Input& input)
 // (untranslated literals from MainWindow_Menus.cpp): {"SpotHub..."} finds it
 // in whichever menu it lives; {"Band Plan", "Off"} disambiguates. The title
 // bar reparents the window's menu bar, after which menuBar() would hand back a
-// new empty one, so every menu bar under the window is searched.
+// new empty one, so every menu bar under the window is searched. The menus show
+// the interface language, so each step matches its literal or its translation.
 QAction* MainWindow::findMenuAction(const QStringList& path) const
 {
+    const auto matches = [&path](const QStringList& shown) {
+        const qsizetype first = shown.size() - path.size();
+        if (first < 0) {
+            return false;
+        }
+        for (qsizetype i = 0; i < path.size(); ++i) {
+            const QString& text = shown.at(first + i);
+            if (text != path.at(i) && text != tr(path.at(i).toUtf8().constData())) {
+                return false;
+            }
+        }
+        return true;
+    };
     std::function<QAction*(const QList<QAction*>&, QStringList&)> walk =
         [&](const QList<QAction*>& actions, QStringList& above) -> QAction* {
             for (QAction* a : actions) {
                 above.append(a->text());
-                if (above.size() >= path.size() && above.mid(above.size() - path.size()) == path) {
+                if (matches(above)) {
                     above.removeLast();
                     return a;
                 }

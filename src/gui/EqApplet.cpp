@@ -26,7 +26,7 @@ public:
     {
         setFixedSize(22, 22);
         setCursor(Qt::PointingHandCursor);
-        setToolTip("Reset all bands to 0 dB");
+        setToolTip(QObject::tr("Reset all bands to 0 dB"));
         AetherSDR::ThemeManager::instance().applyStyleSheet(this, "QPushButton { background-color: {{color.background.1}}; border: 1px solid {{color.background.2}}; "
             "border-radius: 3px; }"
             "QPushButton:hover { background-color: {{color.background.1}}; }"

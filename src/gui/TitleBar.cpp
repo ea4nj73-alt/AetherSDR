@@ -244,7 +244,7 @@ TitleBar::TitleBar(QWidget* parent)
         // network/connection events run out of order while the menu is open.
         QMenu* menu = new QMenu(this);
         menu->setAttribute(Qt::WA_DeleteOnClose);
-        QAction* blinkAction = menu->addAction("Blink status indicator");
+        QAction* blinkAction = menu->addAction(tr("Blink status indicator"));
         blinkAction->setCheckable(true);
         blinkAction->setChecked(m_blinkEnabled);
         connect(blinkAction, &QAction::triggered, this, [this](bool checked) {
@@ -271,7 +271,7 @@ TitleBar::TitleBar(QWidget* parent)
 
     // multiFLEX rides alongside the tabs: it describes the same radio session
     // the active tab names.
-    m_mfBtn = new QPushButton("multiFLEX");
+    m_mfBtn = new QPushButton(tr("multiFLEX"));
     m_mfBtn->setFlat(true);
     ThemeManager::instance().applyStyleSheet(
         m_mfBtn,
@@ -334,7 +334,7 @@ TitleBar::TitleBar(QWidget* parent)
             " border: 1px solid {{color.accent.success}}; border-radius: 3px;"
             " background: transparent; font-size: 11px; font-weight: bold;"
             " padding: 0px 4px; }"));
-    m_txTimerLabel->setToolTip(QStringLiteral("Transmit timer — elapsed key-down time"));
+    m_txTimerLabel->setToolTip(tr("Transmit timer — elapsed key-down time"));
     m_txTimerLabel->setAccessibleName(QStringLiteral("Transmit timer"));
     m_txTimerLabel->setAccessibleDescription(
         QStringLiteral("Elapsed transmit time while keyed (MOX/PTT/VOX)"));
@@ -390,7 +390,7 @@ TitleBar::TitleBar(QWidget* parent)
     });
 
     // PC Audio pill
-    m_pcBtn = new QPushButton("PC Audio");
+    m_pcBtn = new QPushButton(tr("PC Audio"));
     m_pcBtn->setObjectName(QStringLiteral("pcAudioBtn"));
     m_pcBtn->setCheckable(true);
     m_pcBtn->setFixedHeight(24);
@@ -446,7 +446,7 @@ TitleBar::TitleBar(QWidget* parent)
     // navigation, where it is the only thing showing where focus sits.
     m_speakerBtn->setFocusPolicy(Qt::TabFocus);
     AetherSDR::ThemeManager::instance().applyStyleSheet(m_speakerBtn, iconBtnStyle);
-    m_speakerBtn->setToolTip("Click to mute/unmute line out");
+    m_speakerBtn->setToolTip(tr("Click to mute/unmute line out"));
     m_speakerBtn->setAccessibleName("Line out mute");
     m_speakerBtn->setAccessibleDescription("Mute or unmute line out speaker audio");
     applyAudioIcon(m_speakerBtn, AudioIcon::Speaker, false);
@@ -488,7 +488,7 @@ TitleBar::TitleBar(QWidget* parent)
     // Tab-only focus — see the line-out button above.
     m_headphoneBtn->setFocusPolicy(Qt::TabFocus);
     AetherSDR::ThemeManager::instance().applyStyleSheet(m_headphoneBtn, iconBtnStyle);
-    m_headphoneBtn->setToolTip("Click to mute/unmute headphones");
+    m_headphoneBtn->setToolTip(tr("Click to mute/unmute headphones"));
     m_headphoneBtn->setAccessibleName("Headphone mute");
     m_headphoneBtn->setAccessibleDescription("Mute or unmute headphone audio");
     applyAudioIcon(m_headphoneBtn, AudioIcon::Headphone, false);
@@ -543,7 +543,7 @@ TitleBar::TitleBar(QWidget* parent)
     m_dockLeftLbl->setFixedHeight(24);
     m_dockLeftLbl->setAlignment(Qt::AlignCenter);
     m_dockLeftLbl->setCursor(Qt::PointingHandCursor);
-    m_dockLeftLbl->setToolTip("Dock applet panel to the left of the panadapter");
+    m_dockLeftLbl->setToolTip(tr("Dock applet panel to the left of the panadapter"));
     m_dockLeftLbl->setAccessibleName(tr("Dock applet panel left"));
     m_dockLeftLbl->setAccessibleDescription(
         tr("Move the applet panel to the left of the panadapter, or hide it "
@@ -559,7 +559,7 @@ TitleBar::TitleBar(QWidget* parent)
     m_dockRightLbl->setFixedHeight(24);
     m_dockRightLbl->setAlignment(Qt::AlignCenter);
     m_dockRightLbl->setCursor(Qt::PointingHandCursor);
-    m_dockRightLbl->setToolTip("Dock applet panel to the right of the panadapter");
+    m_dockRightLbl->setToolTip(tr("Dock applet panel to the right of the panadapter"));
     m_dockRightLbl->setAccessibleName(tr("Dock applet panel right"));
     m_dockRightLbl->setAccessibleDescription(
         tr("Move the applet panel to the right of the panadapter, or hide it "
@@ -575,7 +575,7 @@ TitleBar::TitleBar(QWidget* parent)
     m_popOutLbl->setFixedHeight(24);
     m_popOutLbl->setAlignment(Qt::AlignCenter);
     m_popOutLbl->setCursor(Qt::PointingHandCursor);
-    m_popOutLbl->setToolTip("Pop the applet panel out into its own window");
+    m_popOutLbl->setToolTip(tr("Pop the applet panel out into its own window"));
     m_popOutLbl->setAccessibleName(tr("Pop out applet panel"));
     m_popOutLbl->setAccessibleDescription(
         tr("Float the applet panel in its own window, or dock it back into "
@@ -1300,7 +1300,7 @@ void TitleBar::setHeadphoneAvailable(bool available)
     m_hpLabel->setEnabled(available);
     if (available) {
         // The constructor's wording, verbatim.
-        m_headphoneBtn->setToolTip(QStringLiteral("Click to mute/unmute headphones"));
+        m_headphoneBtn->setToolTip(tr("Click to mute/unmute headphones"));
         m_headphoneBtn->setAccessibleDescription(
             QStringLiteral("Mute or unmute headphone audio"));
         m_hpSlider->setToolTip(QString());
@@ -1568,14 +1568,14 @@ void TitleBar::showFeatureRequestDialogImpl()
                               QMargins(16, 14, 16, 16));
 
     auto* header = new QLabel(
-        "<h3 style='color:#c8d8e8;'>AI-Assisted Issue Reporter</h3>"
+        tr("<h3 style='color:#c8d8e8;'>AI-Assisted Issue Reporter</h3>"
         "<p style='color:#8090a0;'>Use any AI assistant to write a detailed bug report or feature request.</p>"
         "<ol style='color:#c8d8e8;'>"
         "<li><b>Choose your AI</b> below — prompt is copied to your clipboard</li>"
         "<li><b>Paste the prompt</b> into the AI chat</li>"
         "<li><b>Describe your idea</b> — edit the [bracketed] section</li>"
         "<li><b>Copy the AI's output</b> and click <b>Submit Your Idea</b></li>"
-        "</ol>");
+        "</ol>"));
     header->setWordWrap(true);
     vbox->addWidget(header);
 
@@ -1609,8 +1609,8 @@ void TitleBar::showFeatureRequestDialogImpl()
         connect(btn, &QPushButton::clicked, dlg, [url, statusLabel, prompt] {
             QApplication::clipboard()->setText(prompt);
             QDesktopServices::openUrl(QUrl(url));
-            statusLabel->setText("Prompt copied to clipboard — paste into the AI, "
-                                 "then come back and click Submit Your Idea");
+            statusLabel->setText(tr("Prompt copied to clipboard — paste into the AI, "
+                                 "then come back and click Submit Your Idea"));
             statusLabel->show();
         });
         btnRow1->addWidget(btn);
@@ -1622,7 +1622,7 @@ void TitleBar::showFeatureRequestDialogImpl()
     // Submit / Report / Close
     auto* btnRow2 = new QHBoxLayout;
 
-    auto* submitBtn = new QPushButton("Submit Your Idea", dlg);
+    auto* submitBtn = new QPushButton(tr("Submit Your Idea"), dlg);
     AetherSDR::ThemeManager::instance().applyStyleSheet(submitBtn, "QPushButton { background: {{color.accent}}; color: {{color.background.0}}; font-weight: bold; "
         "border-radius: 4px; padding: 8px 20px; font-size: 13px; }"
         "QPushButton:hover { background: {{color.accent.bright}}; }");
@@ -1633,7 +1633,7 @@ void TitleBar::showFeatureRequestDialogImpl()
     });
     btnRow2->addWidget(submitBtn);
 
-    auto* bugBtn = new QPushButton("Report a Bug", dlg);
+    auto* bugBtn = new QPushButton(tr("Report a Bug"), dlg);
     AetherSDR::ThemeManager::instance().applyStyleSheet(bugBtn, "QPushButton { background: #cc4040; color: {{color.text.primary}}; font-weight: bold; "
         "border-radius: 4px; padding: 8px 20px; font-size: 13px; }"
         "QPushButton:hover { background: #dd5050; }");
@@ -1644,7 +1644,7 @@ void TitleBar::showFeatureRequestDialogImpl()
     });
     btnRow2->addWidget(bugBtn);
 
-    auto* closeBtn = new QPushButton("Close", dlg);
+    auto* closeBtn = new QPushButton(tr("Close"), dlg);
     closeBtn->setStyleSheet(btnStyle);
     connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::close);
     btnRow2->addWidget(closeBtn);

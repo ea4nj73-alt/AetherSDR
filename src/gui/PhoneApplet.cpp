@@ -159,7 +159,7 @@ void PhoneApplet::buildUI()
         row->setContentsMargins(0, 0, 0, 0);
         row->setSpacing(4);
 
-        auto* lbl = new QLabel("AM\nCarrier:");
+        auto* lbl = new QLabel(tr("AM\nCarrier:"));
         lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
         AetherSDR::ThemeManager::instance().applyStyleSheet(lbl, "QLabel { color: {{color.text.secondary}}; font-size: 11px; } QLabel:disabled { color: {{color.text.disabled}}; }");
         lbl->setFixedWidth(52);
@@ -267,7 +267,7 @@ void PhoneApplet::buildUI()
         row->setContentsMargins(0, 0, 0, 0);
         row->setSpacing(4);
 
-        auto* lbl = new QLabel("Delay:");
+        auto* lbl = new QLabel(tr("Delay:"));
         lbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
         AetherSDR::ThemeManager::instance().applyStyleSheet(lbl, "QLabel { color: {{color.text.secondary}}; font-size: 11px; } QLabel:disabled { color: {{color.text.disabled}}; }");
         lbl->setFixedWidth(52);
@@ -355,7 +355,7 @@ void PhoneApplet::buildUI()
         auto* lowCol = new QVBoxLayout;
         lowCol->setSpacing(1);
 
-        auto* lowLbl = new QLabel("Low Cut");
+        auto* lowLbl = new QLabel(tr("Low Cut"));
         lowLbl->setAlignment(Qt::AlignCenter);
         AetherSDR::ThemeManager::instance().applyStyleSheet(lowLbl, "QLabel { color: {{color.text.secondary}}; font-size: 11px; } QLabel:disabled { color: {{color.text.disabled}}; }");
         lowCol->addWidget(lowLbl);
@@ -452,7 +452,7 @@ void PhoneApplet::buildUI()
         auto* highCol = new QVBoxLayout;
         highCol->setSpacing(1);
 
-        auto* highLbl = new QLabel("High Cut");
+        auto* highLbl = new QLabel(tr("High Cut"));
         highLbl->setAlignment(Qt::AlignCenter);
         AetherSDR::ThemeManager::instance().applyStyleSheet(highLbl, "QLabel { color: {{color.text.secondary}}; font-size: 11px; } QLabel:disabled { color: {{color.text.disabled}}; }");
         highCol->addWidget(highLbl);

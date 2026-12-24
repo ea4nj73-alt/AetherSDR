@@ -2543,7 +2543,7 @@ SpectrumWidget::SpectrumWidget(QWidget* parent)
         btn->setCursor(Qt::PointingHandCursor);
         return btn;
     };
-    m_kiwiSdrDisplaySourceBtn = new QPushButton(QStringLiteral("Flex"), this);
+    m_kiwiSdrDisplaySourceBtn = new QPushButton(tr("Flex"), this);
     m_kiwiSdrDisplaySourceBtn->setObjectName(QStringLiteral("panDisplaySourceBtn"));
     m_kiwiSdrDisplaySourceBtn->setAccessibleName(tr("Panadapter spectrum and waterfall source"));
     m_kiwiSdrDisplaySourceBtn->setAccessibleDescription(
@@ -2560,10 +2560,10 @@ SpectrumWidget::SpectrumWidget(QWidget* parent)
         emit kiwiSdrDisplaySourceRequested(checked);
     });
 
-    m_zoomSegBtn  = makeBtn("S", QStringLiteral("panZoomSegBtn"),  QStringLiteral("Zoom to segment"));
-    m_zoomBandBtn = makeBtn("B", QStringLiteral("panZoomBandBtn"), QStringLiteral("Zoom to band"));
-    m_zoomOutBtn  = makeBtn("\u2212", QStringLiteral("panZoomOutBtn"), QStringLiteral("Zoom out"));  // minus sign U+2212
-    m_zoomInBtn   = makeBtn("+", QStringLiteral("panZoomInBtn"),   QStringLiteral("Zoom in"));
+    m_zoomSegBtn  = makeBtn("S", QStringLiteral("panZoomSegBtn"),  tr("Zoom to segment"));
+    m_zoomBandBtn = makeBtn("B", QStringLiteral("panZoomBandBtn"), tr("Zoom to band"));
+    m_zoomOutBtn  = makeBtn("\u2212", QStringLiteral("panZoomOutBtn"), tr("Zoom out"));  // minus sign U+2212
+    m_zoomInBtn   = makeBtn("+", QStringLiteral("panZoomInBtn"),   tr("Zoom in"));
 
     // setBandSegmentZoomAvailable() disables these two on non-Flex radios so
     // the click is a real no-op instead of a silent one -- but Qt's default
@@ -9960,7 +9960,7 @@ void SpectrumWidget::setKiwiSdrDisplaySourceKiwi(bool kiwi)
         const QSignalBlocker blocker(m_kiwiSdrDisplaySourceBtn);
         m_kiwiSdrDisplaySourceBtn->setChecked(kiwi);
         m_kiwiSdrDisplaySourceBtn->setText(
-            kiwi ? QStringLiteral("Kiwi") : QStringLiteral("Flex"));
+            kiwi ? tr("Kiwi") : tr("Flex"));
         m_kiwiSdrDisplaySourceBtn->setToolTip(
             kiwi
                 ? tr("Showing KiwiSDR spectrum/waterfall. Audio and meters are unchanged.")
@@ -11003,7 +11003,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 return;
             }
 
-            QMenu* centerLockMenu = targetMenu.addMenu(QStringLiteral("Center Lock"));
+            QMenu* centerLockMenu = targetMenu.addMenu(tr("Center Lock"));
             const SliceOverlay* active = activeOverlay();
             if (active) {
                 addCenterLockAction(centerLockMenu, *active, false);
@@ -11024,7 +11024,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 return;
             }
             targetMenu.addSeparator();
-            QMenu* linkMenu = targetMenu.addMenu(QStringLiteral("Link Slice"));
+            QMenu* linkMenu = targetMenu.addMenu(tr("Link Slice"));
 
             const auto linkedPeer = [this](int sliceId) {
                 for (const SliceLinkPair& pair :
@@ -11086,10 +11086,10 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
             });
 
             if (!currentLinks.isEmpty()) {
-                addSectionHeader(QStringLiteral("Current Links"));
+                addSectionHeader(tr("Current Links"));
                 for (const MenuPair& pair : std::as_const(currentLinks)) {
                     QAction* action = linkMenu->addAction(
-                        QStringLiteral("    Slice %1 ⇄ Slice %2")
+                        tr("    Slice %1 ⇄ Slice %2")
                             .arg(pair.aDisplay, pair.bDisplay));
                     action->setCheckable(true);
                     action->setChecked(true);
@@ -11121,7 +11121,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 if (!currentLinks.isEmpty()) {
                     linkMenu->addSeparator();
                 }
-                addSectionHeader(QStringLiteral("Available Links"));
+                addSectionHeader(tr("Available Links"));
                 for (int sourceIndex = 0;
                      sourceIndex < available.size() - 1; ++sourceIndex) {
                     const SliceLinkCandidate* source =
@@ -11131,7 +11131,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                         const SliceLinkCandidate* peer =
                             available.at(peerIndex);
                         QAction* action = linkMenu->addAction(
-                            QStringLiteral("    Slice %1 ⇄ Slice %2")
+                            tr("    Slice %1 ⇄ Slice %2")
                                 .arg(source->display, peer->display));
                         action->setCheckable(true);
                         action->setChecked(false);
@@ -11155,11 +11155,11 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                     SliceLabel::unicodeForm(so.sliceId, so.perClientLetter);
                 ScopedChildWidget<QMenu> menuOwner(this);
                 QMenu& menu = *menuOwner.get();
-                menu.addAction(QString("Close Slice %1").arg(letter), this,
+                menu.addAction(tr("Close Slice %1").arg(letter), this,
                     [this, id = so.sliceId]{ emit sliceCloseRequested(id); });
-                menu.addAction(QString("Move Slice %1 Here").arg(letter), this,
+                menu.addAction(tr("Move Slice %1 Here").arg(letter), this,
                     [this, id = so.sliceId]{ emit sliceTuneRequested(id, m_centerMhz); });
-                QAction* centerAct = menu.addAction(QString("Center Slice %1").arg(letter), this,
+                QAction* centerAct = menu.addAction(tr("Center Slice %1").arg(letter), this,
                     [this, freq = so.freqMhz]{
                         if (!panGeometryConfirmationRequired()) {
                             m_centerMhz = freq;
@@ -11222,7 +11222,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 infoLayout->setSpacing(2);
 
                 auto* freqLabel = new QLabel(QString("%1 MHz").arg(formatFlagFrequency(tnf->freqMhz)), infoWidget);
-                auto* widthLabel = new QLabel(QString("Width: %1 Hz").arg(tnf->widthHz), infoWidget);
+                auto* widthLabel = new QLabel(tr("Width: %1 Hz").arg(tnf->widthHz), infoWidget);
                 auto* separator = new QFrame(infoWidget);
                 separator->setFrameShape(QFrame::HLine);
                 separator->setFrameShadow(QFrame::Plain);
@@ -11241,8 +11241,8 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 infoAction->setDefaultWidget(infoWidget);
                 menu.addAction(infoAction);
             }
-            menu.addAction("Remove TNF", this, [this, hitTnf]{ emit tnfRemoveRequested(hitTnf); });
-            auto* widthMenu = menu.addMenu("Width");
+            menu.addAction(tr("Remove TNF"), this, [this, hitTnf]{ emit tnfRemoveRequested(hitTnf); });
+            auto* widthMenu = menu.addMenu(tr("Width"));
             // Only the presets the radio can actually produce. On a host-DSP
             // notch the floor is real — WDSP widens anything narrower without
             // saying so — so offering 50 Hz against a 200 Hz floor would put
@@ -11259,7 +11259,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
             // no depth parameter, so the submenu is omitted rather than left
             // offering three settings that behave identically.
             if (m_notchHasDepth) {
-                auto* depthMenu = menu.addMenu("Depth");
+                auto* depthMenu = menu.addMenu(tr("Depth"));
                 const int currentDepth = tnf ? tnf->depthDb : 1;
                 for (const auto& option : std::initializer_list<std::pair<const char*, int>>{
                          {"Normal", 1}, {"Deep", 2}, {"Very Deep", 3}}) {
@@ -11275,7 +11275,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
             // radio-assigned and get recycled, so a per-notch flag would follow
             // the id onto a different notch after a reconnect.
             menu.addSeparator();
-            QAction* extendedTnfAction = menu.addAction("Extended TNF");
+            QAction* extendedTnfAction = menu.addAction(tr("Extended TNF"));
             extendedTnfAction->setCheckable(true);
             extendedTnfAction->setChecked(m_extendedTnf);
             connect(extendedTnfAction, &QAction::toggled, this, &SpectrumWidget::setExtendedTnf);
@@ -11293,9 +11293,9 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 for (const auto& t : m_tnfMarkers)
                     if (t.id == hitTnf) { isPerm = t.permanent; break; }
                 if (isPerm)
-                    menu.addAction("Make Temporary", this, [this, hitTnf]{ emit tnfPermanentRequested(hitTnf, false); });
+                    menu.addAction(tr("Make Temporary"), this, [this, hitTnf]{ emit tnfPermanentRequested(hitTnf, false); });
                 else
-                    menu.addAction("Make Permanent", this, [this, hitTnf]{ emit tnfPermanentRequested(hitTnf, true); });
+                    menu.addAction(tr("Make Permanent"), this, [this, hitTnf]{ emit tnfPermanentRequested(hitTnf, true); });
             }
         }
         // General area context menu
@@ -11307,15 +11307,15 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 snappedMhz = std::round(freqMhz / stepMhz) * stepMhz;
             }
             const QString freqStr = QString::number(snappedMhz, 'f', 6);
-            menu.addAction(QString("Add Spot at %1 MHz...").arg(freqStr), this,
+            menu.addAction(tr("Add Spot at %1 MHz...").arg(freqStr), this,
                 [this, snappedMhz]{ showAddSpotDialog(snappedMhz); });
             // Absent, not disabled, on a radio with no notch engine — and
             // absent once the radio is full rather than silently doing nothing.
             if (m_maxNotchFilters > 0 && m_tnfMarkers.size() < m_maxNotchFilters) {
-                menu.addAction(QString("Add TNF at %1 MHz").arg(freqStr), this,
+                menu.addAction(tr("Add TNF at %1 MHz").arg(freqStr), this,
                     [this, freqMhz]{ emit tnfCreateRequested(freqMhz); });
             }
-            menu.addAction(QString("Add Slice at %1 MHz").arg(freqStr), this,
+            menu.addAction(tr("Add Slice at %1 MHz").arg(freqStr), this,
                 [this, snappedMhz]{ emit sliceCreateRequested(snappedMhz); });
         }
 
@@ -11343,7 +11343,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                 if (closestSlice >= 0) {
                     const QString letter =
                         SliceLabel::unicodeForm(closestSlice, closestLetter);
-                    menu.addAction(QString("Close Slice %1").arg(letter), this,
+                    menu.addAction(tr("Close Slice %1").arg(letter), this,
                         [this, closestSlice]{ emit sliceCloseRequested(closestSlice); });
                 }
             }
@@ -11367,7 +11367,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
                     setWaterfallTimeMarkerSeconds(seconds);
                 });
             }
-            QAction* tuneGuideAction = menu.addAction("Show Tune Guides");
+            QAction* tuneGuideAction = menu.addAction(tr("Show Tune Guides"));
             tuneGuideAction->setCheckable(true);
             tuneGuideAction->setChecked(m_showTuneGuides);
             connect(tuneGuideAction, &QAction::toggled, this, &SpectrumWidget::setShowTuneGuides);
@@ -11377,7 +11377,7 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
             // global — showing it on the 20 m pan while hiding it on the
             // 40 m pan is the normal case for a two-slice/two-instance WSJT-X
             // setup. See SpectrumWidget::setShowWsjtxFreq().
-            QAction* wsjtxFreqAction = menu.addAction("Show WSJT-X Rx/Tx Frequency");
+            QAction* wsjtxFreqAction = menu.addAction(tr("Show WSJT-X Rx/Tx Frequency"));
             wsjtxFreqAction->setCheckable(true);
             wsjtxFreqAction->setChecked(m_showWsjtxFreq);
             connect(wsjtxFreqAction, &QAction::toggled, this, &SpectrumWidget::setShowWsjtxFreq);
@@ -11392,12 +11392,12 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
             connect(spotMarkersAction, &QAction::toggled,
                     this, &SpectrumWidget::setSpotMarkersOnPan);
 
-            QAction* extendedLineAction = menu.addAction("Extended Frequency Line");
+            QAction* extendedLineAction = menu.addAction(tr("Extended Frequency Line"));
             extendedLineAction->setCheckable(true);
             extendedLineAction->setChecked(m_extendedFrequencyLine);
             connect(extendedLineAction, &QAction::toggled, this, &SpectrumWidget::setExtendedFrequencyLine);
 
-            QAction* extendedPassbandAction = menu.addAction("Extended Passband");
+            QAction* extendedPassbandAction = menu.addAction(tr("Extended Passband"));
             extendedPassbandAction->setCheckable(true);
             extendedPassbandAction->setChecked(m_extendedPassband);
             connect(extendedPassbandAction, &QAction::toggled, this, &SpectrumWidget::setExtendedPassband);
@@ -11411,14 +11411,14 @@ void SpectrumWidget::mousePressEvent(QMouseEvent* ev)
             // serve. Absent (not disabled) on a radio with no notch engine,
             // which never grows one mid-session.
             if (m_maxNotchFilters > 0) {
-                QAction* extendedTnfAction = menu.addAction("Extended TNF");
+                QAction* extendedTnfAction = menu.addAction(tr("Extended TNF"));
                 extendedTnfAction->setCheckable(true);
                 extendedTnfAction->setChecked(m_extendedTnf);
                 connect(extendedTnfAction, &QAction::toggled, this, &SpectrumWidget::setExtendedTnf);
             }
 
             if (m_spectrumRenderMode == SpectrumRenderMode::Mode3D) {
-                QAction* depthAction = menu.addAction("3D Slice Shadow");
+                QAction* depthAction = menu.addAction(tr("3D Slice Shadow"));
                 depthAction->setCheckable(true);
                 depthAction->setChecked(m_threeDSliceDepth);
                 connect(depthAction, &QAction::toggled,
@@ -12627,7 +12627,7 @@ void SpectrumWidget::showAddSpotDialog(double freqMhz)
     const QPointer<SpectrumWidget> self(this);
     ScopedChildWidget<QDialog> dialogOwner(this);
     QDialog& dlg = *dialogOwner.get();
-    dlg.setWindowTitle("Add Spot");
+    dlg.setWindowTitle(tr("Add Spot"));
     AetherSDR::ThemeManager::instance().applyStyleSheet(&dlg, "QDialog { background: {{color.background.0}}; color: {{color.text.primary}}; }"
                       "QLineEdit { background: {{color.background.0}}; color: {{color.text.primary}}; border: 1px solid {{color.background.2}}; padding: 4px; }"
                       "QDoubleSpinBox { background: {{color.background.0}}; color: {{color.text.primary}}; border: 1px solid {{color.background.2}}; padding: 4px; }"
@@ -12646,15 +12646,15 @@ void SpectrumWidget::showAddSpotDialog(double freqMhz)
     freqSpin->setSuffix(" MHz");
     freqSpin->setValue(freqMhz);
     freqSpin->setAlignment(Qt::AlignRight);
-    layout->addRow("Frequency (MHz):", freqSpin);
+    layout->addRow(tr("Frequency (MHz):"), freqSpin);
 
     auto* callEdit = new QLineEdit;
-    callEdit->setPlaceholderText("Callsign (required)");
-    layout->addRow("Callsign:", callEdit);
+    callEdit->setPlaceholderText(tr("Callsign (required)"));
+    layout->addRow(tr("Callsign:"), callEdit);
 
     auto* commentEdit = new QLineEdit;
-    commentEdit->setPlaceholderText("Optional comment");
-    layout->addRow("Comment:", commentEdit);
+    commentEdit->setPlaceholderText(tr("Optional comment"));
+    layout->addRow(tr("Comment:"), commentEdit);
 
     auto* lifetimeCombo = new QComboBox;
     lifetimeCombo->addItem("5 minutes", 300);
@@ -12669,9 +12669,9 @@ void SpectrumWidget::showAddSpotDialog(double freqMhz)
             break;
         }
     }
-    layout->addRow("Lifetime:", lifetimeCombo);
+    layout->addRow(tr("Lifetime:"), lifetimeCombo);
 
-    auto* forwardCheck = new QCheckBox("Forward to DX Cluster");
+    auto* forwardCheck = new QCheckBox(tr("Forward to DX Cluster"));
     forwardCheck->setChecked(as.value("SpotForwardToCluster", "False").toString() == "True");
     layout->addRow("", forwardCheck);
 

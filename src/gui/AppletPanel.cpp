@@ -366,7 +366,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // were nearly invisible at the bar's 11px default.
     m_drawerToggleBtn = new QPushButton(QString::fromUtf8("\xe2\x96\xbc"), m_favRow); // ▼
     m_drawerToggleBtn->setCheckable(true);
-    m_drawerToggleBtn->setToolTip("Show / hide additional buttons\nRight-click: customize favorites");
+    m_drawerToggleBtn->setToolTip(tr("Show / hide additional buttons\nRight-click: customize favorites"));
     m_drawerToggleBtn->setAccessibleName("Toggle button drawer");
     m_drawerToggleBtn->setAccessibleDescription(
         "Show or hide the panel of non-favorite buttons");
@@ -445,7 +445,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // of the sidebar (outside the reorderable applet stack).  The
     // container's own titlebar provides drag/float/close; the VU
     // tray button toggles its visibility.
-    m_sMeterContainer = m_containerMgr->createContainer("VU", "S-Meter");
+    m_sMeterContainer = m_containerMgr->createContainer("VU", tr("S-Meter"));
     m_sMeterContainer->setContent(sMeterContent);
     connect(m_sMeterContainer, &ContainerWidget::dockModeChanged,
             m_sMeter, [this](ContainerWidget::DockMode mode) {
@@ -676,8 +676,8 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     {
         m_lockBtn = new QPushButton("LOCK", m_drawer);
         m_lockBtn->setCheckable(true);
-        m_lockBtn->setToolTip("Lock sidebar controls — prevent accidental\n"
-                              "value changes while scrolling");
+        m_lockBtn->setToolTip(tr("Lock sidebar controls — prevent accidental\n"
+                              "value changes while scrolling"));
         m_lockBtn->setAccessibleName("Lock controls");
         m_lockBtn->setAccessibleDescription("Lock sidebar controls to prevent accidental value changes");
         // LCK is session-only: start every app launch unlocked and do not
@@ -686,7 +686,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
         m_lockBtn->setChecked(false);
         ControlsLock::setLocked(false);
         // ID stays "LCK" so saved layouts from earlier builds still match.
-        registerBarButton("LCK", "LOCK", "Lock sidebar controls", m_lockBtn);
+        registerBarButton("LCK", "LOCK", tr("Lock sidebar controls"), m_lockBtn);
         connect(m_lockBtn, &QPushButton::toggled, this, [this](bool on) {
             setControlsLocked(on);
         });
@@ -698,7 +698,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
         m_vuBtn = new QPushButton("VU", m_drawer);
         m_vuBtn->setCheckable(true);
         m_vuBtn->setChecked(sMeterOn);
-        registerBarButton("VU", "VU", "S-Meter", m_vuBtn);
+        registerBarButton("VU", "VU", tr("S-Meter"), m_vuBtn);
 
         connect(m_vuBtn, &QPushButton::toggled, this, [this](bool on) {
             if (!m_sMeterContainer) return;
@@ -747,7 +747,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // Its bar button remains visible through defaultButtonOrder().
     m_crossNeedleApplet = new CrossNeedleMeterApplet;
     {
-        AppletEntry powerEntry = makeEntry("PWR", "Power & SWR",
+        AppletEntry powerEntry = makeEntry("PWR", tr("Power & SWR"),
                                            m_crossNeedleApplet, false,
                                            m_drawer, m_drawerLayout);
         if (ContainerWidget* container =
@@ -768,7 +768,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     }
 
     m_rxApplet = new RxApplet;
-    m_appletOrder.append(makeEntry("RX", "RX Controls", m_rxApplet, true, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("RX", tr("RX Controls"), m_rxApplet, true, m_drawer, m_drawerLayout));
 
     // A cohesive broadcast receiver tile follows the selected slice. The
     // container owns docking, floating, layout and the operator's open/closed
@@ -781,12 +781,12 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
             this, &AppletPanel::setWfmAvailable);
 
     m_bandApplet = new BandApplet;
-    m_appletOrder.append(makeEntry("BAND", "Band", m_bandApplet, false, m_drawer, m_drawerLayout, "BAND"));
+    m_appletOrder.append(makeEntry("BAND", tr("Band"), m_bandApplet, false, m_drawer, m_drawerLayout, "BAND"));
 
     // HL2 PureSignal: present only while a Hermes-Lite 2 backend is bound,
     // with the same presentation gate as WFM.
     m_pureSignalApplet = new PureSignalApplet;
-    m_appletOrder.append(makeEntry("PS", "PureSignal", m_pureSignalApplet, true,
+    m_appletOrder.append(makeEntry("PS", tr("PureSignal"), m_pureSignalApplet, true,
                                    m_drawer, m_drawerLayout));
     markHardwareConditional("PS");
     connect(m_pureSignalApplet, &PureSignalApplet::availabilityChanged,
@@ -794,7 +794,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
 
     // HL2 "TX proc": the radio's own transmit voice stages, on the same gate.
     m_txProcApplet = new TxProcApplet;
-    m_appletOrder.append(makeEntry("TXP", "TX proc", m_txProcApplet, true,
+    m_appletOrder.append(makeEntry("TXP", tr("TX proc"), m_txProcApplet, true,
                                    m_drawer, m_drawerLayout));
     markHardwareConditional("TXP");
     connect(m_txProcApplet, &TxProcApplet::availabilityChanged,
@@ -862,7 +862,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // (MainWindow calls setAppletVisible("DEMO", isSyntheticDemo)). RFC #4288.
     m_demoApplet = new DemoApplet;
     {
-        auto entry = makeEntry("DEMO", "Demo Noise", m_demoApplet, false,
+        auto entry = makeEntry("DEMO", tr("Demo Noise"), m_demoApplet, false,
                                m_drawer, m_drawerLayout);
         markHardwareConditional("DEMO");
         m_appletOrder.append(entry);
@@ -873,7 +873,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // at once. See docs/architecture/acom-600s-amplifier-design.md.
     m_acomApplet = new AcomApplet;
     {
-        auto entry = makeEntry("ACOM", "ACOM Amplifier", m_acomApplet, false,
+        auto entry = makeEntry("ACOM", tr("ACOM Amplifier"), m_acomApplet, false,
                                m_drawer, m_drawerLayout);
         m_acomBtn = entry.btn;
         markHardwareConditional("ACOM");
@@ -885,7 +885,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // docs/architecture/spe-expert-amplifier-design.md.
     m_speApplet = new SpeApplet;
     {
-        auto entry = makeEntry("SPE", "SPE Expert Amplifier", m_speApplet, false,
+        auto entry = makeEntry("SPE", tr("SPE Expert Amplifier"), m_speApplet, false,
                                m_drawer, m_drawerLayout);
         m_speBtn = entry.btn;
         markHardwareConditional("SPE");
@@ -912,7 +912,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // docs/architecture/vkamp-amplifier-design.md.
     m_vkampApplet = new VkampApplet;
     {
-        auto entry = makeEntry("VKAMP", "VK3AMP Amplifier", m_vkampApplet, false,
+        auto entry = makeEntry("VKAMP", tr("VK3AMP Amplifier"), m_vkampApplet, false,
                                m_drawer, m_drawerLayout);
         m_vkampBtn = entry.btn;
         markHardwareConditional("VKAMP");
@@ -924,7 +924,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // docs/architecture/elecraft-kpa500-kat500-design.md.
     m_kpa500Applet = new Kpa500Applet;
     {
-        auto entry = makeEntry("KPA500", "Elecraft KPA500 Amplifier", m_kpa500Applet,
+        auto entry = makeEntry("KPA500", tr("Elecraft KPA500 Amplifier"), m_kpa500Applet,
                                false, m_drawer, m_drawerLayout, "KP500");
         m_kpa500Btn = entry.btn;
         m_kpa500Btn->setObjectName(QStringLiteral("kpa500BarButton"));
@@ -942,7 +942,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
 
     m_kat500Applet = new Kat500Applet;
     {
-        auto entry = makeEntry("KAT500", "Elecraft KAT500 Tuner", m_kat500Applet,
+        auto entry = makeEntry("KAT500", tr("Elecraft KAT500 Tuner"), m_kat500Applet,
                                false, m_drawer, m_drawerLayout, "KT500");
         entry.btn->setObjectName(QStringLiteral("kat500BarButton"));
         entry.btn->setAccessibleName(tr("Elecraft KAT500 tuner"));
@@ -959,7 +959,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
 
     m_kxpa100Applet = new Kxpa100Applet;
     {
-        auto entry = makeEntry("KXPA100", "Elecraft KXPA100 Amplifier / Tuner", m_kxpa100Applet,
+        auto entry = makeEntry("KXPA100", tr("Elecraft KXPA100 Amplifier / Tuner"), m_kxpa100Applet,
                                false, m_drawer, m_drawerLayout, "KX100");
         entry.btn->setObjectName(QStringLiteral("kxpa100BarButton"));
         entry.btn->setAccessibleName(tr("Elecraft KXPA100 amplifier and tuner"));
@@ -982,7 +982,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // See docs/architecture/kpa1500-amplifier-design.md.
     m_kpa1500Applet = new Kpa1500Applet;
     {
-        auto entry = makeEntry("KPA1500", "Elecraft KPA1500", m_kpa1500Applet, false,
+        auto entry = makeEntry("KPA1500", tr("Elecraft KPA1500"), m_kpa1500Applet, false,
                                m_drawer, m_drawerLayout);
         m_kpa1500Btn = entry.btn;
         markHardwareConditional("KPA1500");
@@ -997,7 +997,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // docs/architecture/rfkit-amplifier-design.md.
     m_rfkitApplet = new RfkitApplet;
     {
-        auto entry = makeEntry("RFKIT", "RF-KIT Amplifier", m_rfkitApplet, false,
+        auto entry = makeEntry("RFKIT", tr("RF-KIT Amplifier"), m_rfkitApplet, false,
                                m_drawer, m_drawerLayout);
         m_rfkitBtn = entry.btn;
         markHardwareConditional("RFKIT");
@@ -1011,7 +1011,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // reveal it. See docs/architecture/lp-100a-wattmeter-design.md.
     m_lpMeterApplet = new LpMeterApplet;
     {
-        auto entry = makeEntry("LP100", "LP-100A Meter", m_lpMeterApplet, false,
+        auto entry = makeEntry("LP100", tr("LP-100A Meter"), m_lpMeterApplet, false,
                                m_drawer, m_drawerLayout);
         markHardwareConditional("LP100");
         m_appletOrder.append(entry);
@@ -1021,29 +1021,29 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // instrument and its protocol differ (docs/architecture/lp-500-wattmeter-design.md).
     m_lp500MeterApplet = new Lp500MeterApplet;
     {
-        auto entry = makeEntry("LP500", "LP-500/700 Meter", m_lp500MeterApplet, false,
+        auto entry = makeEntry("LP500", tr("LP-500/700 Meter"), m_lp500MeterApplet, false,
                                m_drawer, m_drawerLayout);
         markHardwareConditional("LP500");
         m_appletOrder.append(entry);
     }
 
     m_txApplet = new TxApplet;
-    m_appletOrder.append(makeEntry("TX", "TX Controls", m_txApplet, true, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("TX", tr("TX Controls"), m_txApplet, true, m_drawer, m_drawerLayout));
 
     m_phoneApplet = new PhoneApplet;
-    m_appletOrder.append(makeEntry("PHNE", "Phone", m_phoneApplet, true, m_drawer, m_drawerLayout, "PHN"));
+    m_appletOrder.append(makeEntry("PHNE", tr("Phone"), m_phoneApplet, true, m_drawer, m_drawerLayout, "PHN"));
 
     m_phoneCwApplet = new PhoneCwApplet;
-    m_appletOrder.append(makeEntry("P/CW", "Phone/CW", m_phoneCwApplet, true, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("P/CW", tr("Phone/CW"), m_phoneCwApplet, true, m_drawer, m_drawerLayout));
 
     m_eqApplet = new EqApplet;
-    m_appletOrder.append(makeEntry("EQ", "Equalizer", m_eqApplet, true, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("EQ", tr("Equalizer"), m_eqApplet, true, m_drawer, m_drawerLayout));
 
     m_waveApplet = new WaveApplet;
-    m_appletOrder.append(makeEntry("WAVE", "Waveform", m_waveApplet, true, m_drawer, m_drawerLayout, "WAV"));
+    m_appletOrder.append(makeEntry("WAVE", tr("Waveform"), m_waveApplet, true, m_drawer, m_drawerLayout, "WAV"));
 
     m_aetherClockApplet = new AetherClockApplet;
-    m_appletOrder.append(makeEntry("CLOCK", "AetherClock", m_aetherClockApplet, false, m_drawer, m_drawerLayout, "CLK"));
+    m_appletOrder.append(makeEntry("CLOCK", tr("AetherClock"), m_aetherClockApplet, false, m_drawer, m_drawerLayout, "CLK"));
 
     // Mini-Pan — the K4-style narrow scope. Deliberately an applet and NOT a
     // View-menu item: the menu bar does not exist in Minimal Mode, which is
@@ -1053,7 +1053,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // just re-slices the main pan's frames. Float it out via the container
     // title bar to keep it over a logging app.
     m_miniPanApplet = new MiniPanApplet;
-    m_appletOrder.append(makeEntry("MPAN", "Mini-Pan", m_miniPanApplet, false, m_drawer, m_drawerLayout, "MINI"));
+    m_appletOrder.append(makeEntry("MPAN", tr("Mini-Pan"), m_miniPanApplet, false, m_drawer, m_drawerLayout, "MINI"));
 
     // CEQ and CMP have no tray toggle; their visibility follows DSP bypass state
     // from the CHAIN widget and floating editors. The TX DSP applets live in one
@@ -1138,7 +1138,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
 
     m_catControlApplet = new CatControlApplet;
     {
-        auto catEntry = makeEntry("CAT", "CAT Control", m_catControlApplet, false, m_drawer, m_drawerLayout);
+        auto catEntry = makeEntry("CAT", tr("CAT Control"), m_catControlApplet, false, m_drawer, m_drawerLayout);
         m_appletOrder.append(catEntry);
         // Switch the applet between its simple (docked) and full-table (floating) views.
         if (auto* c = qobject_cast<ContainerWidget*>(catEntry.widget)) {
@@ -1154,35 +1154,35 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     }
 
     m_daxApplet = new DaxApplet;
-    m_appletOrder.append(makeEntry("DAX", "DAX Audio", m_daxApplet, false, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("DAX", tr("DAX Audio"), m_daxApplet, false, m_drawer, m_drawerLayout));
 
     m_tciApplet = new TciApplet;
-    m_appletOrder.append(makeEntry("TCI", "TCI Server", m_tciApplet, false, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("TCI", tr("TCI Server"), m_tciApplet, false, m_drawer, m_drawerLayout));
 
     m_daxIqApplet = new DaxIqApplet;
     m_appletOrder.append(makeEntry("IQ", "DAX IQ", m_daxIqApplet, false, m_drawer, m_drawerLayout));
 
     m_meterApplet = new MeterApplet;
-    m_appletOrder.append(makeEntry("MTR", "Radio Vitals", m_meterApplet, false, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("MTR", tr("Radio Vitals"), m_meterApplet, false, m_drawer, m_drawerLayout));
 
     m_profApplet = new ProfileSwitcherApplet;
-    m_appletOrder.append(makeEntry("PROF", "Profile Switcher", m_profApplet, false, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("PROF", tr("Profile Switcher"), m_profApplet, false, m_drawer, m_drawerLayout));
 
     m_kiwiSdrApplet = new KiwiSdrApplet;
-    m_appletOrder.append(makeEntry("KSDR", "KiwiSDR", m_kiwiSdrApplet, false,
+    m_appletOrder.append(makeEntry("KSDR", tr("KiwiSDR"), m_kiwiSdrApplet, false,
                                    m_drawer, m_drawerLayout));
 
 #ifdef HAVE_RADE
     m_radeApplet = new RadeApplet;
-    m_appletOrder.append(makeEntry("RADE", "RADE Status", m_radeApplet, false, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("RADE", tr("RADE Status"), m_radeApplet, false, m_drawer, m_drawerLayout));
 #endif
 
     m_healthApplet = new HealthApplet;
-    m_appletOrder.append(makeEntry("HLTH", "Antenna Health", m_healthApplet, false, m_drawer, m_drawerLayout));
+    m_appletOrder.append(makeEntry("HLTH", tr("Antenna Health"), m_healthApplet, false, m_drawer, m_drawerLayout));
 
     m_agApplet = new AntennaGeniusApplet;
     {
-        auto entry = makeEntry("AG", "Antenna Genius", m_agApplet, false,
+        auto entry = makeEntry("AG", tr("Antenna Genius"), m_agApplet, false,
                                m_drawer, m_drawerLayout);
         m_agBtn = entry.btn;
         markHardwareConditional("AG");
@@ -1195,7 +1195,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // configured does not display a stray SS button in the top right.
     m_ssApplet = new ShackSwitchApplet;
     {
-        auto entry = makeEntry("SS", "ShackSwitch", m_ssApplet, false, m_drawer, m_drawerLayout);
+        auto entry = makeEntry("SS", tr("ShackSwitch"), m_ssApplet, false, m_drawer, m_drawerLayout);
         m_ssBtn = entry.btn;
         markHardwareConditional("SS");
         m_appletOrder.append(entry);
@@ -1209,7 +1209,7 @@ AppletPanel::AppletPanel(QWidget* parent) : QWidget(parent)
     // always in the bar, closed until opened.
     m_greenHeronApplet = new GreenHeronApplet;
     {
-        AppletEntry gheEntry = makeEntry("GHE", "Green Heron", m_greenHeronApplet,
+        AppletEntry gheEntry = makeEntry("GHE", tr("Green Heron"), m_greenHeronApplet,
                                          false, m_drawer, m_drawerLayout);
         if (auto* c = qobject_cast<ContainerWidget*>(gheEntry.widget)) {
             // Deliberately NO setDefaultFloatingSize(). The compass is inside
@@ -1399,7 +1399,7 @@ void AppletPanel::showStandardMeterContextMenu(QWidget* source,
         menu.addAction(action);
     };
 
-    addHeader(QStringLiteral("Face theme"));
+    addHeader(tr("Face theme"));
     QActionGroup* faceThemeGroup = new QActionGroup(&menu);
     struct FaceThemeAction {
         const char* label;
@@ -1427,7 +1427,7 @@ void AppletPanel::showStandardMeterContextMenu(QWidget* source,
         });
     }
 
-    addHeader(QStringLiteral("TX Select"));
+    addHeader(tr("TX Select"));
     QActionGroup* txGroup = new QActionGroup(&menu);
     for (int i = 0; i < MeterSettings::txMeterItems().size(); ++i) {
         QAction* action = menu.addAction(MeterSettings::txMeterItems()[i]);
@@ -1441,7 +1441,7 @@ void AppletPanel::showStandardMeterContextMenu(QWidget* source,
         });
     }
 
-    addHeader(QStringLiteral("RX Select"));
+    addHeader(tr("RX Select"));
     QActionGroup* rxGroup = new QActionGroup(&menu);
     for (int i = 0; i < MeterSettings::rxMeterItems().size(); ++i) {
         QAction* action = menu.addAction(MeterSettings::rxMeterItems()[i]);
@@ -1455,8 +1455,8 @@ void AppletPanel::showStandardMeterContextMenu(QWidget* source,
         });
     }
 
-    addHeader(QStringLiteral("Peak Hold"));
-    QAction* peakAction = menu.addAction(QStringLiteral("Enabled"));
+    addHeader(tr("Peak Hold"));
+    QAction* peakAction = menu.addAction(tr("Enabled"));
     peakAction->setCheckable(true);
     peakAction->setChecked(m_vuPeakHoldEnabled);
     connect(peakAction, &QAction::toggled, this, [this](bool enabled) {
@@ -1465,7 +1465,7 @@ void AppletPanel::showStandardMeterContextMenu(QWidget* source,
         persistVuMeterSettings();
     });
 
-    addHeader(QStringLiteral("Decay speed"));
+    addHeader(tr("Decay speed"));
     QActionGroup* decayGroup = new QActionGroup(&menu);
     for (const QString& decay : MeterSettings::decayItems()) {
         QAction* action = menu.addAction(decay);
@@ -1487,7 +1487,7 @@ void AppletPanel::showStandardMeterContextMenu(QWidget* source,
     }
 
     menu.addSeparator();
-    QAction* resetAction = menu.addAction(QStringLiteral("Reset Peak Hold"));
+    QAction* resetAction = menu.addAction(tr("Reset Peak Hold"));
     connect(resetAction, &QAction::triggered,
             m_sMeter, &SMeterWidget::resetPeak);
 

@@ -77,7 +77,7 @@ void MainWindow::clearSwrSweepPlot()
         if (auto* sw = applet ? applet->spectrumWidget() : nullptr)
             sw->clearSwrSweepPoints();
     }
-    statusBar()->showMessage(QStringLiteral("SWR sweep plot cleared"), 2500);
+    statusBar()->showMessage(tr("SWR sweep plot cleared"), 2500);
 }
 
 // Export the most recent completed sweep to a CSV (Frequency (Hz),SWR). The
@@ -89,12 +89,12 @@ void MainWindow::saveSwrSweepCsv()
 {
     if (m_swrSweep.running) {
         statusBar()->showMessage(
-            QStringLiteral("Wait for the SWR sweep to finish before saving."), 2500);
+            tr("Wait for the SWR sweep to finish before saving."), 2500);
         return;
     }
     if (m_swrSweep.samples.isEmpty()) {
         statusBar()->showMessage(
-            QStringLiteral("No SWR sweep data to save — run a sweep first."), 2500);
+            tr("No SWR sweep data to save — run a sweep first."), 2500);
         return;
     }
 
@@ -138,7 +138,7 @@ void MainWindow::saveSwrSweepCsv()
     file.close();
 
     statusBar()->showMessage(
-        QStringLiteral("Saved %1 SWR points to %2")
+        tr("Saved %1 SWR points to %2")
             .arg(m_swrSweep.samples.size())
             .arg(QDir::toNativeSeparators(path)),
         4000);
@@ -177,7 +177,7 @@ void MainWindow::clearSwrSweepForBandChange(int sliceId, const QString& panId,
         if (auto* sw = applet ? applet->spectrumWidget() : nullptr)
             sw->clearSwrSweepPoints();
     }
-    statusBar()->showMessage(QStringLiteral("SWR sweep cleared on band change"), 2500);
+    statusBar()->showMessage(tr("SWR sweep cleared on band change"), 2500);
 }
 
 void MainWindow::updateSwrSweepOverlay(double currentFreqMhz)

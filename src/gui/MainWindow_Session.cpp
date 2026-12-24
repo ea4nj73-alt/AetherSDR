@@ -130,6 +130,10 @@ void MainWindow::refreshNetworkQualityIndicators()
     if (!m_networkLabel || !m_networkStatusBlock) {
         return;
     }
+    // RadioModel's fixed words, translated only where they are shown.
+    [[maybe_unused]] static const char* const kQualityWords[] = {
+        QT_TR_NOOP("Off"), QT_TR_NOOP("Excellent"), QT_TR_NOOP("Very Good"),
+        QT_TR_NOOP("Good"), QT_TR_NOOP("Fair"), QT_TR_NOOP("Poor")};
     const QString quality = m_radioModel.networkQuality();
     const QString color = networkQualityColor(quality);
     if (m_titleBar) {
@@ -139,11 +143,11 @@ void MainWindow::refreshNetworkQualityIndicators()
     const bool dwellPending = m_adaptiveFpsCap > 0 && m_radioModel.pendingThrottleLift();
     const QString capSuffix = m_adaptiveFpsCap > 0
         ? (dwellPending
-           ? QStringLiteral(" · %1 fps cap (restoring)").arg(m_adaptiveFpsCap)
-           : QStringLiteral(" · %1 fps cap").arg(m_adaptiveFpsCap))
+           ? tr(" · %1 fps cap (restoring)").arg(m_adaptiveFpsCap)
+           : tr(" · %1 fps cap").arg(m_adaptiveFpsCap))
         : QString();
     m_networkLabel->setText(QString("[<span style='color:%1'>%2</span>]")
-        .arg(color, quality + capSuffix));
+        .arg(color, tr(quality.toUtf8().constData()) + capSuffix));
     const QString tooltip = buildNetworkTooltip(m_radioModel, m_adaptiveFpsCap, dwellPending);
     m_networkLabel->setToolTip(tooltip);
     m_networkStatusBlock->setToolTip(tooltip);
@@ -680,9 +684,9 @@ void MainWindow::connectSelectedRadio(const RadioInfo& info)
     }
     m_radioModel.setPendingClientDisconnects(disconnectHandles);
     m_terminalConnectionError.clear();
-    m_connPanel->setStatusText("Connecting…");
+    m_connPanel->setStatusText(tr("Connecting…"));
     m_userDisconnected = false;
-    setPanadapterConnectionAnimation(true, "Connecting to radio…");
+    setPanadapterConnectionAnimation(true, tr("Connecting to radio…"));
     armRadioSwitchTimeout();
     m_radioModel.connectToRadio(info);
 
@@ -1193,8 +1197,8 @@ void MainWindow::wireDiscovery()
         m_wanReconnectAttemptInProgress = false;
         if (connected) {
             m_wanReconnectTimer.stop();
-            m_connPanel->setStatusText("Connected via SmartLink");
-        } else { m_connPanel->setStatusText("SmartLink disconnected"); }
+            m_connPanel->setStatusText(tr("Connected via SmartLink"));
+        } else { m_connPanel->setStatusText(tr("SmartLink disconnected")); }
         m_connPanel->setConnected(connected);
     });
 
@@ -1270,14 +1274,14 @@ void MainWindow::maybeAutoConnectToDiscoveredRadio(const RadioInfo& info)
     QList<quint32> disconnectHandles;
     if (!confirmClientSlotAvailability(info, &disconnectHandles)) {
         m_userDisconnected = true;
-        m_connPanel->setStatusText("Connection canceled");
+        m_connPanel->setStatusText(tr("Connection canceled"));
         setPanadapterConnectionAnimation(false);
         return;
     }
     m_radioModel.setPendingClientDisconnects(disconnectHandles);
     qDebug() << "Auto-connecting to" << info.displayName();
-    m_connPanel->setStatusText("Auto-connecting…");
-    setPanadapterConnectionAnimation(true, "Connecting to radio…");
+    m_connPanel->setStatusText(tr("Auto-connecting…"));
+    setPanadapterConnectionAnimation(true, tr("Connecting to radio…"));
     // Claim the attempt BEFORE handing off. connectToRadio() can emit
     // synchronously, so setting this afterwards would leave the window it exists
     // to close.
@@ -1396,17 +1400,17 @@ void MainWindow::updateExperimentalRadioSupport(bool connected, bool identityWai
         auto* box = new FramelessMessageBox(this);
         box->setAttribute(Qt::WA_DeleteOnClose);
         box->setIcon(QMessageBox::Information);
-        box->setWindowTitle(QStringLiteral("Experimental radio support"));
+        box->setWindowTitle(tr("Experimental radio support"));
         box->setText(experimentalRadioNoticeText(
             noticeDescriptor.displayName, m_radioModel.backendCapabilities().canTransmit));
         box->setStandardButtons(QMessageBox::Ok);
         box->setDefaultButton(QMessageBox::Ok);
         if (QAbstractButton* continueButton = box->button(QMessageBox::Ok)) {
-            continueButton->setText(QStringLiteral("Continue"));
+            continueButton->setText(tr("Continue"));
         }
 
         auto* suppress = new QCheckBox(
-            QStringLiteral("Don't show again for %1 radios")
+            tr("Don't show again for %1 radios")
                 .arg(noticeDescriptor.displayName),
             box);
         suppress->setAccessibleName(
@@ -1447,13 +1451,13 @@ void MainWindow::updateExperimentalRadioSupport(bool connected, bool identityWai
         // Changing modality recreates the native NSWindow on macOS. Re-apply
         // the project chrome afterwards or Cocoa restores a blank traffic-light
         // title bar and rounded window corners above our custom title strip.
-        box->setWindowTitle(QStringLiteral("Experimental radio support"));
+        box->setWindowTitle(tr("Experimental radio support"));
         box->setFramelessMode(
             AppSettings::instance().value("FramelessWindow", "True").toString()
             == QLatin1String("True"));
         // setWindowFlags() inside setFramelessMode() clears the native title on
         // macOS, so restore it last for the custom title bar's showEvent read.
-        box->setWindowTitle(QStringLiteral("Experimental radio support"));
+        box->setWindowTitle(tr("Experimental radio support"));
         box->show();
         box->raise();
         box->activateWindow();
@@ -1611,7 +1615,7 @@ void MainWindow::wireRadioModel()
         const WanRadioInfo wanInfo = m_pendingWanRadio;
 
         m_userDisconnected = true;
-        m_connPanel->setStatusText("Disconnected by another client");
+        m_connPanel->setStatusText(tr("Disconnected by another client"));
         setPanadapterConnectionAnimation(false);
         showForcedDisconnectDialog(wasWan, radioInfo, wanInfo);
     });
@@ -1645,7 +1649,7 @@ void MainWindow::wireRadioModel()
         });
         connect(dlg, &QDialog::rejected, this, [this] {
             m_userDisconnected = true;
-            m_connPanel->setStatusText("Connection canceled");
+            m_connPanel->setStatusText(tr("Connection canceled"));
             setPanadapterConnectionAnimation(false);
             m_radioModel.cancelMultiFlexConflict();
         });
@@ -1820,7 +1824,7 @@ void MainWindow::wireRadioModel()
     connect(&m_radioModel, &RadioModel::panadapterLimitReached,
             this, [this](int limit, const QString& model) {
         statusBar()->showMessage(
-            QString("%1 supports a maximum of %2 panadapters")
+            tr("%1 supports a maximum of %2 panadapters")
                 .arg(model).arg(limit), 4000);
     });
     // Same shape as the commandDropped notice above: RadioModel's qCWarning
@@ -1840,7 +1844,7 @@ void MainWindow::wireRadioModel()
     connect(&m_radioModel, &RadioModel::sliceCreateFailed,
             this, [this](int limit, const QString& model) {
         statusBar()->showMessage(
-            QString("%1 supports a maximum of %2 slices across all connected clients")
+            tr("%1 supports a maximum of %2 slices across all connected clients")
                 .arg(model).arg(limit), 4000);
     });
     connect(&m_radioModel, &RadioModel::radioMessageReceived,
@@ -3794,7 +3798,7 @@ bool MainWindow::startAutomationBridge(const QString& sockName)
             // the operator looks; the server already logged errorString().
             if (!forced) {
                 statusBar()->showMessage(
-                    QStringLiteral("Agent automation bridge could not bind its "
+                    tr("Agent automation bridge could not bind its "
                                    "socket (see the log) — the Radio Setup toggle "
                                    "is now off."),
                     15000);

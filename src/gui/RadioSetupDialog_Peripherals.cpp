@@ -616,7 +616,7 @@ void finishDetailPage(DetailPage& detail, PeripheralDeviceUi& ui,
 // click runs ui.openWebUi.
 QPushButton* makeWebUiButton(PeripheralDeviceUi& ui, const QString& toolTip)
 {
-    auto* button = new QPushButton(QStringLiteral("⚙ Web UI"));
+    auto* button = new QPushButton(QObject::tr("⚙ Web UI"));
     button->setObjectName(QStringLiteral("peripheralWebUi_%1").arg(ui.id));
     button->setAccessibleName(RadioSetupDialog::tr("Open the %1 web interface").arg(ui.label));
     button->setAccessibleDescription(toolTip);
@@ -1105,7 +1105,7 @@ void RadioSetupDialog::buildSerialNetworkDevice(PeripheralDeviceUi& ui, QWidget*
         serialCombo->setMinimumContentsLength(14);
         serialCombo->view()->setTextElideMode(Qt::ElideNone);
         serialCustomEdit = new QLineEdit;
-        serialCustomEdit->setPlaceholderText("/dev/ttyUSB0");
+        serialCustomEdit->setPlaceholderText(tr("/dev/ttyUSB0"));
         serialCustomEdit->setAccessibleName(tr("%1 custom serial port").arg(ui.label));
         populateSerialPortCombo(serialCombo, serialCustomEdit,
                                 PeripheralSettings::deviceString(group, "SerialPort"));

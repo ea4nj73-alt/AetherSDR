@@ -150,7 +150,7 @@ static int reserveValueLabelText(QLabel* label, const QString& text,
 
 static QString kiwiWaterfallRateText(int rate)
 {
-    return rate <= 0 ? QStringLiteral("Auto") : QString::number(rate);
+    return rate <= 0 ? QObject::tr("Auto") : QString::number(rate);
 }
 
 static constexpr int lineDurationToRateSliderValue(int lineDuration)
@@ -401,7 +401,7 @@ SpectrumOverlayMenu::SpectrumOverlayMenu(QWidget* parent)
     // unreachable from a test: their contents are addressable but nothing can
     // open them, so every control inside reads as "not visible".
     struct BtnDef {
-        QString text;
+        const char* text;
         const char* objName;
         const char* a11y;
         int specialIdx;
@@ -414,16 +414,16 @@ SpectrumOverlayMenu::SpectrumOverlayMenu(QWidget* parent)
         {"+RX",     "panMenuAddRxBtn",    QT_TR_NOOP("Add receive slice"),   -1, nullptr},
         {"+TNF",    "panMenuAddTnfBtn",   QT_TR_NOOP("Add tracking notch filter"), -1,
          &SpectrumOverlayMenu::addTnfClicked},                       // 1
-        {"Band",    "panMenuBandBtn",     QT_TR_NOOP("Band panel"),           0, nullptr},
+        {QT_TR_NOOP("Band"), "panMenuBandBtn",     QT_TR_NOOP("Band panel"),           0, nullptr},
         {"ANT",     "panMenuAntBtn",      QT_TR_NOOP("Antenna panel"),        1, nullptr},
-        {"Display", "panMenuDisplayBtn",  QT_TR_NOOP("Display panel"),        4, nullptr},
-        {"Memory",  "panMenuMemoryBtn",   QT_TR_NOOP("Memory panel"),         5, nullptr},
+        {QT_TR_NOOP("Display"), "panMenuDisplayBtn",  QT_TR_NOOP("Display panel"),        4, nullptr},
+        {QT_TR_NOOP("Memory"), "panMenuMemoryBtn",   QT_TR_NOOP("Memory panel"),         5, nullptr},
         // Add Memory lives at the top of MemoryBrowsePanel, outside the scrolling rows.
         {"DAX",     "panMenuDaxBtn",      QT_TR_NOOP("DAX panel"),            3, nullptr},
     };
 
     for (const auto& def : defs) {
-        auto* btn = makeMenuBtn(def.text, this);
+        auto* btn = makeMenuBtn(tr(def.text), this);
         btn->setObjectName(QString::fromLatin1(def.objName));
         btn->setAccessibleName(tr(def.a11y));
         if (def.specialIdx == 0)
@@ -436,7 +436,7 @@ SpectrumOverlayMenu::SpectrumOverlayMenu(QWidget* parent)
             connect(btn, &QPushButton::clicked, this, &SpectrumOverlayMenu::toggleDisplayPanel);
         else if (def.specialIdx == 5)
             connect(btn, &QPushButton::clicked, this, &SpectrumOverlayMenu::toggleMemoryPanel);
-        else if (def.text == "+RX")
+        else if (qstrcmp(def.text, "+RX") == 0)
             connect(btn, &QPushButton::clicked, this, [this]() { emit addRxClicked(m_panId); });
         else if (def.sig)
             connect(btn, &QPushButton::clicked, this, def.sig);
@@ -445,13 +445,13 @@ SpectrumOverlayMenu::SpectrumOverlayMenu(QWidget* parent)
 
     // Menu button tooltips
     if (m_menuBtns.size() >= 7) {
-        m_menuBtns[kBtnAddRx]->setToolTip("Add a new receive slice on this panadapter.");
-        m_menuBtns[kBtnAddTnf]->setToolTip("Add a tracking notch filter at the current frequency.");
-        m_menuBtns[kBtnBand]->setToolTip("Open band selector.");
-        m_menuBtns[kBtnAnt]->setToolTip("Open antenna and RF gain controls.");
-        m_menuBtns[kBtnDisplay]->setToolTip("Open panadapter and waterfall display settings.");
-        m_menuBtns[kBtnMemoryBrowse]->setToolTip("Browse saved memories for quick recall.");
-        m_menuBtns[kBtnDax]->setToolTip("Open DAX audio routing channel selector.");
+        m_menuBtns[kBtnAddRx]->setToolTip(tr("Add a new receive slice on this panadapter."));
+        m_menuBtns[kBtnAddTnf]->setToolTip(tr("Add a tracking notch filter at the current frequency."));
+        m_menuBtns[kBtnBand]->setToolTip(tr("Open band selector."));
+        m_menuBtns[kBtnAnt]->setToolTip(tr("Open antenna and RF gain controls."));
+        m_menuBtns[kBtnDisplay]->setToolTip(tr("Open panadapter and waterfall display settings."));
+        m_menuBtns[kBtnMemoryBrowse]->setToolTip(tr("Browse saved memories for quick recall."));
+        m_menuBtns[kBtnDax]->setToolTip(tr("Open DAX audio routing channel selector."));
     }
 
     buildBandPanel();
@@ -716,16 +716,16 @@ void SpectrumOverlayMenu::buildAntPanel()
     auto* loopRow = new QHBoxLayout(m_loopRow);
     loopRow->setContentsMargins(0, 0, 0, 0);
     loopRow->setSpacing(4);
-    auto* loopLabel = new QLabel("Loop:");
+    auto* loopLabel = new QLabel(tr("Loop:"));
     loopLabel->setStyleSheet(kLabelStyle);
     loopLabel->setFixedWidth(kLabelW);
     loopRow->addWidget(loopLabel);
-    m_loopABtn = new QPushButton("LoopA");
+    m_loopABtn = new QPushButton(tr("LoopA"));
     m_loopABtn->setCheckable(true);
     m_loopABtn->setMinimumHeight(22);
     m_loopABtn->setStyleSheet(loopBtnStyle);
     loopRow->addWidget(m_loopABtn, 1);
-    m_loopBBtn = new QPushButton("LoopB");
+    m_loopBBtn = new QPushButton(tr("LoopB"));
     m_loopBBtn->setCheckable(true);
     m_loopBBtn->setMinimumHeight(22);
     m_loopBBtn->setStyleSheet(loopBtnStyle);
@@ -766,7 +766,7 @@ void SpectrumOverlayMenu::buildAntPanel()
     // RF Gain row
     auto* gainRow = new QHBoxLayout;
     gainRow->setSpacing(4);
-    auto* gainLabel = new QLabel("RF Gain:");
+    auto* gainLabel = new QLabel(tr("RF Gain:"));
     gainLabel->setStyleSheet(kLabelStyle);
     gainLabel->setFixedWidth(kLabelW);
     gainRow->addWidget(gainLabel);
@@ -779,8 +779,8 @@ void SpectrumOverlayMenu::buildAntPanel()
     m_rfGainSlider->setTickInterval(8);
     m_rfGainSlider->setTickPosition(QSlider::TicksBelow);
     applyPrimarySliderStyle(m_rfGainSlider);
-    m_rfGainSlider->setToolTip("RF Gain: −8 to +32 dB (8 dB steps)\n"
-                               "Step size is determined by radio hardware.");
+    m_rfGainSlider->setToolTip(tr("RF Gain: −8 to +32 dB (8 dB steps)\n"
+                               "Step size is determined by radio hardware."));
     gainRow->addWidget(m_rfGainSlider, 1);
     m_rfGainLabel = new QLabel("0 dB");
     m_rfGainLabel->setStyleSheet(kLabelStyle);
@@ -790,7 +790,7 @@ void SpectrumOverlayMenu::buildAntPanel()
     // Automatic receive gain, beside the slider it drives: when ticked the slider
     // becomes the ceiling and shows the effective gain read-only (see
     // applyAutoRfGainToSlider). Hidden until a backend offers IAutoRfGainControl.
-    m_autoRfGainCheck = new QCheckBox(QStringLiteral("Auto"));
+    m_autoRfGainCheck = new QCheckBox(tr("Auto"));
     m_autoRfGainCheck->setObjectName(QStringLiteral("antennaAutoRfGainCheck"));
     m_autoRfGainCheck->setAccessibleName(QStringLiteral("Automatic RF gain"));
     // NO STYLESHEET HERE, deliberately. kLabelStyle selects `QLabel`, and a
@@ -898,10 +898,10 @@ void SpectrumOverlayMenu::buildAntPanel()
         return rowWidget;
     };
 
-    m_preampRow = makeFrontEndRow(QStringLiteral("Preamp:"),
+    m_preampRow = makeFrontEndRow(tr("Preamp:"),
                                   QStringLiteral("panPreampBtn"),
                                   tr("Receive preamp"), &m_preampBtn);
-    m_attenuatorRow = makeFrontEndRow(QStringLiteral("Atten:"),
+    m_attenuatorRow = makeFrontEndRow(tr("Atten:"),
                                       QStringLiteral("panAttenuatorBtn"),
                                       tr("Receive attenuator"), &m_attenuatorBtn);
 
@@ -968,18 +968,18 @@ void SpectrumOverlayMenu::buildAntPanel()
         "QPushButton:disabled { color: #706858; border-color: #403828; }";
     auto* sweepRow = new QHBoxLayout;
     sweepRow->setSpacing(4);
-    m_swrStartBtn = new QPushButton("Start Sweep");
+    m_swrStartBtn = new QPushButton(tr("Start Sweep"));
     markTxKeying(m_swrStartBtn);   // runs the sweep → keys TX (#3646)
     m_swrStartBtn->setMinimumHeight(22);
     m_swrStartBtn->setStyleSheet(sweepBtnStyle);
-    m_swrClearBtn = new QPushButton("Clear Sweep");
+    m_swrClearBtn = new QPushButton(tr("Clear Sweep"));
     m_swrClearBtn->setMinimumHeight(22);
     m_swrClearBtn->setStyleSheet(sweepBtnStyle);
     sweepRow->addWidget(m_swrStartBtn, 1);
     sweepRow->addWidget(m_swrClearBtn, 1);
     vbox->addLayout(sweepRow);
 
-    m_swrSaveBtn = new QPushButton("Save CSV");
+    m_swrSaveBtn = new QPushButton(tr("Save CSV"));
     m_swrSaveBtn->setMinimumHeight(22);
     m_swrSaveBtn->setStyleSheet(sweepBtnStyle);
     vbox->addWidget(m_swrSaveBtn);
@@ -989,7 +989,7 @@ void SpectrumOverlayMenu::buildAntPanel()
     // can confine it to their licence sub-band or a slice of interest. The
     // values are clamped to the in-region band edges receiver-side, so this can
     // only ever narrow the sweep. (#2241)
-    m_swrRangeCheck = new QCheckBox("Limit range");
+    m_swrRangeCheck = new QCheckBox(tr("Limit range"));
     m_swrRangeCheck->setStyleSheet(
         "QCheckBox { color: #ffd070; font-size: 10px; font-weight: bold; }");
     vbox->addWidget(m_swrRangeCheck);
@@ -1012,7 +1012,7 @@ void SpectrumOverlayMenu::buildAntPanel()
         return spin;
     };
     const QString freqRangeLabelStyle = "QLabel { color: #b0a080; font-size: 10px; }";
-    auto* fromLabel = new QLabel("From");
+    auto* fromLabel = new QLabel(tr("From"));
     fromLabel->setStyleSheet(freqRangeLabelStyle);
     auto* toLabel = new QLabel("To");
     toLabel->setStyleSheet(freqRangeLabelStyle);
@@ -1074,17 +1074,17 @@ void SpectrumOverlayMenu::buildAntPanel()
     });
 
     // ANT panel tooltips
-    m_rxAntCmb->setToolTip("Select the receive antenna port for this panadapter.");
-    m_loopABtn->setToolTip("Toggle the LoopA receive loop/preselector path for this panadapter.");
-    m_loopBBtn->setToolTip("Toggle the LoopB receive loop/preselector path for this panadapter.");
-    m_rfGainSlider->setToolTip("Adjusts receiver IF gain. Lower values reduce strong-signal overload.");
+    m_rxAntCmb->setToolTip(tr("Select the receive antenna port for this panadapter."));
+    m_loopABtn->setToolTip(tr("Toggle the LoopA receive loop/preselector path for this panadapter."));
+    m_loopBBtn->setToolTip(tr("Toggle the LoopB receive loop/preselector path for this panadapter."));
+    m_rfGainSlider->setToolTip(tr("Adjusts receiver IF gain. Lower values reduce strong-signal overload."));
     setWnbAvailability(true, true);
-    m_swrStartBtn->setToolTip("Run a low-power tune sweep across the current TX band and plot SWR on the panadapter.");
-    m_swrClearBtn->setToolTip("Clear the displayed SWR sweep trace.");
-    m_swrSaveBtn->setToolTip("Export the most recent SWR sweep (frequency + SWR) to a CSV file.");
-    m_swrRangeCheck->setToolTip("Limit the sweep to a manual frequency range instead of the whole band. Clamped to your in-region band edges.");
-    m_swrLowSpin->setToolTip("Sweep start frequency (clamped to the band).");
-    m_swrHighSpin->setToolTip("Sweep stop frequency (clamped to the band).");
+    m_swrStartBtn->setToolTip(tr("Run a low-power tune sweep across the current TX band and plot SWR on the panadapter."));
+    m_swrClearBtn->setToolTip(tr("Clear the displayed SWR sweep trace."));
+    m_swrSaveBtn->setToolTip(tr("Export the most recent SWR sweep (frequency + SWR) to a CSV file."));
+    m_swrRangeCheck->setToolTip(tr("Limit the sweep to a manual frequency range instead of the whole band. Clamped to your in-region band edges."));
+    m_swrLowSpin->setToolTip(tr("Sweep start frequency (clamped to the band)."));
+    m_swrHighSpin->setToolTip(tr("Sweep stop frequency (clamped to the band)."));
 
     m_antPanel->setFixedWidth(180);
     updateLoopButtonVisibility();
@@ -1931,7 +1931,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     };
 
     // ── Toggle button row ─────────────────────────────────────────────────
-    makeHeader("PANADAPTER");
+    makeHeader(tr("PANADAPTER"));
     {
         auto* toggleRow = new QWidget;
         applyTransparentStyle(toggleRow, QStringLiteral("displayPanelToggleRow"));
@@ -1955,9 +1955,9 @@ void SpectrumOverlayMenu::buildDisplayPanel()
             toggleLayout->addWidget(btn);
         };
 
-        makeToggle("Heat Map", m_heatMapBtn);
-        makeToggle("Grid", m_showGridBtn, true);
-        makeToggle("Wt Avg", m_weightedAvgBtn);
+        makeToggle(tr("Heat Map"), m_heatMapBtn);
+        makeToggle(tr("Grid"), m_showGridBtn, true);
+        makeToggle(tr("Wt Avg"), m_weightedAvgBtn);
         m_heatMapBtn->setObjectName("displayHeatMapBtn");
         m_showGridBtn->setObjectName("displayShowGridBtn");
         m_weightedAvgBtn->setObjectName("displayWeightedAvgBtn");
@@ -2048,7 +2048,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     // Smooth — display-only smoothing across frequency, in linear power (the
     // panadapter's counterpart of the AetherRX/TX EQ's Smoothing). The value
     // is the half-width in pixels; the client applies it to every radio.
-    makeRow("FFT Smooth:", 0, AetherSDR::kFftSmoothingMaxHalfWidthPx, 0,
+    makeRow(tr("FFT Smooth:"), 0, AetherSDR::kFftSmoothingMaxHalfWidthPx, 0,
             m_smoothSlider, m_smoothLabel);
     m_smoothSlider->setObjectName("displayFftSmoothSlider");
     m_smoothSlider->setAccessibleName(tr("FFT smoothing"));
@@ -2071,7 +2071,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     // curve over the comb a zoomed-in pan draws across SSB voice (the
     // speaker's pitch harmonics), keeping the signal's outline and peak level.
     // The value is the widest harmonic spacing removed, in Hz; 0 is off.
-    makeRow("De-comb Hz:", 0, AetherSDR::kFftDecombMaxHz, 0,
+    makeRow(tr("De-comb Hz:"), 0, AetherSDR::kFftDecombMaxHz, 0,
             m_decombHzSlider, m_decombHzLabel);
     m_decombHzSlider->setObjectName("displayFftDecombHzSlider");
     m_decombHzSlider->setSingleStep(10);
@@ -2096,7 +2096,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // Line Width
     {
-        auto* lbl = new QLabel("FFT Line:");
+        auto* lbl = new QLabel(tr("FFT Line:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
 
@@ -2106,7 +2106,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         m_lineColorBtn->setObjectName("displayFftLineColorBtn");
         m_lineColorBtn->setFixedSize(18, 18);
         m_lineColorBtn->setStyleSheet(colorPickerBtnStyle(m_lineColor.name()));
-        m_lineColorBtn->setToolTip("Choose trace line color");
+        m_lineColorBtn->setToolTip(tr("Choose trace line color"));
         grid->addWidget(m_lineColorBtn, row, 1);
 
         auto* lineWidthSlider = new GuardedSlider(Qt::Horizontal);
@@ -2118,7 +2118,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         // Drag popup mirrors the adjacent value label's units (line width in
         // px, not the raw 0-10 slider steps).
         lineWidthSlider->setDragValueFormatter([](int v) {
-            return v == 0 ? QStringLiteral("Off") : QString::number(v * 0.5f, 'f', 1);
+            return v == 0 ? tr("Off") : QString::number(v * 0.5f, 'f', 1);
         });
         m_lineWidthSlider = lineWidthSlider;
         applyPrimarySliderStyle(m_lineWidthSlider);
@@ -2133,11 +2133,11 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
         connect(m_lineWidthSlider, &QSlider::valueChanged, this, [this](int v) {
             float w = v * 0.5f;
-            m_lineWidthLabel->setText(v == 0 ? "Off" : QString::number(w, 'f', 1));
+            m_lineWidthLabel->setText(v == 0 ? tr("Off") : QString::number(w, 'f', 1));
             emit fftLineWidthChanged(w);
         });
         connect(m_lineColorBtn, &QPushButton::clicked, this, [this] {
-            QColor c = QColorDialog::getColor(m_lineColor, this, "FFT Line Color",
+            QColor c = QColorDialog::getColor(m_lineColor, this, tr("FFT Line Color"),
                                                QColorDialog::DontUseNativeDialog);
             if (c.isValid()) {
                 m_lineColor = c;
@@ -2149,7 +2149,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // Fill: color picker button + slider
     {
-        auto* lbl = new QLabel("FFT Fill:");
+        auto* lbl = new QLabel(tr("FFT Fill:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
 
@@ -2157,7 +2157,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         m_fillColorBtn->setObjectName("displayFftFillColorBtn");
         m_fillColorBtn->setFixedSize(18, 18);
         m_fillColorBtn->setStyleSheet(colorPickerBtnStyle(m_fillColor.name()));
-        m_fillColorBtn->setToolTip("Choose fill color");
+        m_fillColorBtn->setToolTip(tr("Choose fill color"));
         grid->addWidget(m_fillColorBtn, row, 1);
 
         m_fillSlider = new GuardedSlider(Qt::Horizontal);
@@ -2179,7 +2179,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
             emit fftFillAlphaChanged(v / 100.0f);
         });
         connect(m_fillColorBtn, &QPushButton::clicked, this, [this] {
-            QColor c = QColorDialog::getColor(m_fillColor, this, "FFT Fill Color",
+            QColor c = QColorDialog::getColor(m_fillColor, this, tr("FFT Fill Color"),
                                                QColorDialog::DontUseNativeDialog);
             if (c.isValid()) {
                 m_fillColor = c;
@@ -2190,8 +2190,8 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     }
 
     // ── Noise Floor reference line ────────────────────────────────────────
-    makeRowWithBtn("FFT Floor:", 1, 99, 75, m_floorSlider, m_floorLabel,
-                   m_floorEnableBtn, "Auto");
+    makeRowWithBtn(tr("FFT Floor:"), 1, 99, 75, m_floorSlider, m_floorLabel,
+                   m_floorEnableBtn, tr("Auto"));
     m_floorSlider->setObjectName("displayNoiseFloorSlider");
     m_floorEnableBtn->setObjectName("displayNoiseFloorEnableBtn");
     m_floorSlider->setEnabled(false);
@@ -2206,7 +2206,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // Radio-owned: the slider shows what the pan reported and sends a request.
     const int rangeSteps = qRound(kNoiseFloorRangeMaximumDb / kNoiseFloorRangeStepDb);
-    makeRow("NF Range:", 0, rangeSteps, 3, m_floorRangeSlider, m_floorRangeLabel);
+    makeRow(tr("NF Range:"), 0, rangeSteps, 3, m_floorRangeSlider, m_floorRangeLabel);
     m_floorRangeSlider->setObjectName("displayNoiseFloorRangeSlider");
     m_floorRangeSlider->setAccessibleName(tr("Noise floor range"));
     m_floorRangeSlider->setPageStep(2);
@@ -2224,16 +2224,16 @@ void SpectrumOverlayMenu::buildDisplayPanel()
             this, &SpectrumOverlayMenu::requestNoiseFloorRange);
     syncNoiseFloorRange();
 
-    makeHeader("WATERFALL");
+    makeHeader(tr("WATERFALL"));
 
     // NB Blank + Off/On
-    makeRowWithBtn("NB Blank:", 5, 95, 15, m_wfBlankerThreshSlider, m_wfBlankerThreshLabel,
-                   m_wfBlankerBtn, "Off");
+    makeRowWithBtn(tr("NB Blank:"), 5, 95, 15, m_wfBlankerThreshSlider, m_wfBlankerThreshLabel,
+                   m_wfBlankerBtn, tr("Off"));
     m_wfBlankerThreshSlider->setObjectName("displayWfBlankerThreshSlider");
     m_wfBlankerBtn->setObjectName("displayWfBlankerBtn");
-    m_wfBlankerBtn->setToolTip("Suppress impulse noise stripes in waterfall");
+    m_wfBlankerBtn->setToolTip(tr("Suppress impulse noise stripes in waterfall"));
     connect(m_wfBlankerBtn, &QPushButton::toggled, this, [this](bool on) {
-        m_wfBlankerBtn->setText(on ? "On" : "Off");
+        m_wfBlankerBtn->setText(on ? tr("On") : tr("Off"));
         emit wfBlankerEnabledChanged(on);
     });
     connect(m_wfBlankerThreshSlider, &QSlider::valueChanged, this, [this](int v) {
@@ -2248,7 +2248,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     //   AUTO on  → noise-floor offset (0..100, 50 = noise floor), value
     //              persists in m_blackAutoOffsetValue and emits
     //              wfAutoBlackOffsetChanged.
-    makeRowWithBtn("Black Level:", 0, 100, 50, m_blackSlider, m_blackLabel,
+    makeRowWithBtn(tr("Black Level:"), 0, 100, 50, m_blackSlider, m_blackLabel,
                    m_autoBlackBtn, "SW", &m_blackTitleLabel);
     m_blackSlider->setObjectName("displayBlackLevelSlider");
     m_autoBlackBtn->setObjectName("displayAutoBlackBtn");
@@ -2294,7 +2294,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     applyAutoBlackMode(m_autoBlackMode, /*emitSignals=*/false);  // initial label/slider role
 
     // Gain
-    makeRow("WtrFall Gain:", 0, 100, 50, m_gainSlider, m_gainLabel,
+    makeRow(tr("WtrFall Gain:"), 0, 100, 50, m_gainSlider, m_gainLabel,
             &m_gainTitleLabel);
     m_gainSlider->setObjectName("displayWfGainSlider");
     connect(m_gainSlider, &QSlider::valueChanged, this, [this](int v) {
@@ -2311,7 +2311,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // Rate
     {
-        auto* lbl = new QLabel("WtrFall Rate:");
+        auto* lbl = new QLabel(tr("WtrFall Rate:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
 
@@ -2343,7 +2343,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         emit wfLineDurationChanged(lineDurationMs);
     });
 
-    makeHeader("BACKGROUND");
+    makeHeader(tr("BACKGROUND"));
 
     // ── Background row: Choose / Clear / Off, opacity + colour swatch below ─
     // Layout:  "Background:"   [Choose...]  [Clear]  [Off]
@@ -2354,11 +2354,11 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     // bleed through.  Z-order in the spectrum area, bottom to top:
     //     [fill colour]  →  [bg image w/ opacity]  →  [FFT trace]
     {
-        auto* lbl = new QLabel("Background:");
+        auto* lbl = new QLabel(tr("Background:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
 
-        auto* bgBtn = new QPushButton("Choose...");
+        auto* bgBtn = new QPushButton(tr("Choose..."));
         bgBtn->setObjectName("displayBgChooseBtn");
         bgBtn->setFixedHeight(18);
         bgBtn->setStyleSheet(btnStyle);
@@ -2367,21 +2367,21 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         });
         grid->addWidget(bgBtn, row, 1);
 
-        auto* clearBtn = new QPushButton("Clear");
+        auto* clearBtn = new QPushButton(tr("Clear"));
         clearBtn->setObjectName("displayBgClearBtn");
         clearBtn->setFixedHeight(18);
         clearBtn->setStyleSheet(btnStyle);
-        clearBtn->setToolTip("Revert to the default logo background.");
+        clearBtn->setToolTip(tr("Revert to the default logo background."));
         connect(clearBtn, &QPushButton::clicked, this, [this] {
             emit backgroundImageCleared();
         });
         grid->addWidget(clearBtn, row, 2);
 
-        auto* offBtn = new QPushButton("Off");
+        auto* offBtn = new QPushButton(tr("Off"));
         offBtn->setObjectName("displayBgOffBtn");
         offBtn->setFixedHeight(18);
         offBtn->setStyleSheet(btnStyle);
-        offBtn->setToolTip("Turn the background off entirely (no image, just the fill colour).");
+        offBtn->setToolTip(tr("Turn the background off entirely (no image, just the fill colour)."));
         connect(offBtn, &QPushButton::clicked, this, [this] {
             emit backgroundImageDisabled();
         });
@@ -2391,7 +2391,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // BG Opacity
     {
-        auto* lbl = new QLabel("BG Opacity:");
+        auto* lbl = new QLabel(tr("BG Opacity:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
         m_bgOpacitySlider = new GuardedSlider(Qt::Horizontal);
@@ -2414,14 +2414,14 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // ── Color row: fill-colour swatch on its own row below the buttons ──────
     {
-        auto* lbl = new QLabel("Color:");
+        auto* lbl = new QLabel(tr("Color:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
 
         m_bgFillColorBtn = new QPushButton;
         m_bgFillColorBtn->setObjectName("displayBgFillColorBtn");
         m_bgFillColorBtn->setFixedSize(18, 18);
-        m_bgFillColorBtn->setToolTip("Solid fill colour painted beneath the background image");
+        m_bgFillColorBtn->setToolTip(tr("Solid fill colour painted beneath the background image"));
         // Initial styling — overridden by syncExtraDisplaySettings once the
         // SpectrumWidget reports its loaded m_bgFillColor.
         m_bgFillColorBtn->setStyleSheet(
@@ -2443,18 +2443,18 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         ++row;
     }
 
-    makeHeader("APPEARANCE");
+    makeHeader(tr("APPEARANCE"));
 
     // ── Freq Grid Spacing dropdown (#1390) ──────────────────────────────
     {
-        auto* lbl = new QLabel("Grid:");
+        auto* lbl = new QLabel(tr("Grid:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
         m_freqGridSpacingCmb = new QComboBox;
         m_freqGridSpacingCmb->setObjectName("displayGridSpacingCombo");
         m_freqGridSpacingCmb->setFixedHeight(18);
         applyComboStyle(m_freqGridSpacingCmb);
-        m_freqGridSpacingCmb->addItem("Auto", 0);
+        m_freqGridSpacingCmb->addItem(tr("Auto"), 0);
         for (int khz : {1, 2, 5, 10, 25, 50, 100})
             m_freqGridSpacingCmb->addItem(QString("%1 kHz").arg(khz), khz);
         grid->addWidget(m_freqGridSpacingCmb, row, 1, 1, 3);
@@ -2467,7 +2467,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // ── Freq scale text size dropdown (#3501) ───────────────────────────
     {
-        auto* lbl = new QLabel("Scale text:");
+        auto* lbl = new QLabel(tr("Scale text:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
         m_freqScaleFontCmb = new QComboBox;
@@ -2486,7 +2486,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // ── Scheme dropdown ───────────────────────────────────────────────────
     {
-        auto* lbl = new QLabel("Scheme:");
+        auto* lbl = new QLabel(tr("Scheme:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
         m_colorSchemeCmb = new QComboBox;
@@ -2501,22 +2501,22 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         ++row;
     }
 
-    makeHeader("3D VIEW");
+    makeHeader(tr("3D VIEW"));
 
     // ── Spectrum render mode (2D waterfall vs 3DSS) ───────────────────────
     {
-        auto* lbl = new QLabel("Spectrum:");
+        auto* lbl = new QLabel(tr("Spectrum:"));
         lbl->setStyleSheet(labelStyle);
         grid->addWidget(lbl, row, 0);
         m_renderModeCmb = new QComboBox;
         m_renderModeCmb->setObjectName("spectrumRenderModeCombo");  // bridge-addressable
         m_renderModeCmb->setFixedHeight(18);
         applyComboStyle(m_renderModeCmb);
-        m_renderModeCmb->addItem("2D Waterfall");       // SpectrumRenderMode::Mode2D
-        m_renderModeCmb->addItem("3D Stacked Trace");   // SpectrumRenderMode::Mode3D
+        m_renderModeCmb->addItem(tr("2D Waterfall"));       // SpectrumRenderMode::Mode2D
+        m_renderModeCmb->addItem(tr("3D Stacked Trace"));   // SpectrumRenderMode::Mode3D
         m_renderModeCmb->setToolTip(
-            "2D: FFT trace + waterfall.\n"
-            "3D: perspective stacked-trace spectrum stream.");
+            tr("2D: FFT trace + waterfall.\n"
+            "3D: perspective stacked-trace spectrum stream."));
         grid->addWidget(m_renderModeCmb, row, 1, 1, 3);
         connect(m_renderModeCmb, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, [this](int idx) { emit spectrumRenderModeChanged(idx); });
@@ -2524,7 +2524,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     }
 
     // ── 3D floor depth — how far below the noise floor to surface (dB) ────
-    makeRow("3D Floor:", 0, 24, 6, m_dssFloorSlider, m_dssFloorLabel);
+    makeRow(tr("3D Floor:"), 0, 24, 6, m_dssFloorSlider, m_dssFloorLabel);
     if (m_dssFloorSlider) m_dssFloorSlider->setObjectName("dssFloorDepthSlider");
     connect(m_dssFloorSlider, &QSlider::valueChanged, this, [this](int v) {
         if (m_dssFloorLabel) m_dssFloorLabel->setText(QString::number(v));
@@ -2532,13 +2532,13 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     });
 
     // ── 3D gain — how far down the strength range the colormap reaches ────
-    makeRow("3D Gain:", 0, 100, 70, m_dssGainSlider, m_dssGainLabel);
+    makeRow(tr("3D Gain:"), 0, 100, 70, m_dssGainSlider, m_dssGainLabel);
     if (m_dssGainSlider) {
         m_dssGainSlider->setObjectName("dssGainSlider");
         m_dssGainSlider->setToolTip(
-            "3D surface colour gain: how far down the signal range the colormap "
+            tr("3D surface colour gain: how far down the signal range the colormap "
             "reaches.\nHigher = colour down toward the noise floor; lower = "
-            "colour only on the strongest signals.");
+            "colour only on the strongest signals."));
     }
     connect(m_dssGainSlider, &QSlider::valueChanged, this, [this](int v) {
         if (m_dssGainLabel) m_dssGainLabel->setText(QString::number(v));
@@ -2549,7 +2549,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     // Caps how much of the radio's offscreen spectrum the surface may use to
     // close the empty wedges beside it. 100 spends everything available, so a
     // source that ships no overhang is unaffected at any setting.
-    makeRow("3D Span:", 0, 100, 100, m_dssRowSpanSlider, m_dssRowSpanLabel,
+    makeRow(tr("3D Span:"), 0, 100, 100, m_dssRowSpanSlider, m_dssRowSpanLabel,
             &m_dssRowSpanTitle);
     if (m_dssRowSpanSlider) {
         m_dssRowSpanSlider->setObjectName("dssRowSpanSlider");
@@ -2570,7 +2570,7 @@ void SpectrumOverlayMenu::buildDisplayPanel()
         emit dssRowSpanChanged(v);
     });
 
-    makeHeader("SYSTEM");
+    makeHeader(tr("SYSTEM"));
 
     // ── Render GPU (multi-GPU systems only) ───────────────────────────────
     // First control under SYSTEM: the graphics adapter can't be switched under
@@ -2617,12 +2617,12 @@ void SpectrumOverlayMenu::buildDisplayPanel()
             }
         }
         m_gpuCombo->setToolTip(
-            "Render GPU for the spectrum/waterfall. Takes effect on the next "
-            "launch — the graphics adapter can't be switched while running.");
+            tr("Render GPU for the spectrum/waterfall. Takes effect on the next "
+            "launch — the graphics adapter can't be switched while running."));
         grid->addWidget(m_gpuCombo, row, 1, 1, 3);
         ++row;
 
-        auto* gpuNote = new QLabel("Restart to apply");
+        auto* gpuNote = new QLabel(tr("Restart to apply"));
         gpuNote->setStyleSheet("QLabel { color: #6a7a8a; font-size: 9px; border: none; }");
         gpuNote->setVisible(false);
         grid->addWidget(gpuNote, row, 1, 1, 3);
@@ -2646,12 +2646,12 @@ void SpectrumOverlayMenu::buildDisplayPanel()
     // would add nothing but a place for the two to drift apart — and the
     // hardcoded-colour ratchet counts call sites, not colours.
     {
-        m_cloneToAllPansBtn = new QPushButton("Clone to all Pans");
+        m_cloneToAllPansBtn = new QPushButton(tr("Clone to all Pans"));
         m_cloneToAllPansBtn->setObjectName("displayCloneToAllPansBtn");
         m_cloneToAllPansBtn->setToolTip(
-            "Copy every Display setting on this panadapter — trace, waterfall, "
+            tr("Copy every Display setting on this panadapter — trace, waterfall, "
             "background, appearance and 3D view — onto all other open "
-            "panadapters.");
+            "panadapters."));
         m_cloneToAllPansBtn->setAccessibleName(tr("Clone display settings to all panadapters"));
         m_cloneToAllPansBtn->setAccessibleDescription(
             tr("Applies this panadapter's Display panel settings to every other "
@@ -2660,9 +2660,9 @@ void SpectrumOverlayMenu::buildDisplayPanel()
             emit displaySettingsCloneRequested();
         });
 
-        auto* resetBtn = new QPushButton("Reset to Defaults");
+        auto* resetBtn = new QPushButton(tr("Reset to Defaults"));
         resetBtn->setObjectName("displayResetBtn");
-        resetBtn->setToolTip("Reset all display settings to their default values");
+        resetBtn->setToolTip(tr("Reset all display settings to their default values"));
         connect(resetBtn, &QPushButton::clicked, this, [this] {
             emit displaySettingsReset();
         });
@@ -2676,21 +2676,21 @@ void SpectrumOverlayMenu::buildDisplayPanel()
 
     // Display panel tooltips
     setFftAverageDescriptions({}, {});
-    m_fpsSlider->setToolTip("FFT refresh rate in frames per second.");
-    m_fillSlider->setToolTip("Opacity of the spectrum fill area below the trace.");
-    if (m_heatMapBtn) m_heatMapBtn->setToolTip("Colors the spectrum trace by signal strength instead of a single color.");
-    if (m_showGridBtn) m_showGridBtn->setToolTip("Show or hide the frequency and dB grid lines on the panadapter.");
-    m_gainSlider->setToolTip("Waterfall color gain. Higher values brighten weak signals.");
-    m_blackSlider->setToolTip("Waterfall black level. Decrease to darken the noise floor.");
-    if (m_autoBlackBtn) m_autoBlackBtn->setToolTip("Automatically adjusts the waterfall black level to match the current noise floor.");
-    m_rateSlider->setToolTip("Waterfall rate. 1% = slowest; 100% = fastest.");
-    if (m_wfBlankerThreshSlider) m_wfBlankerThreshSlider->setToolTip("Waterfall noise blanking threshold. Higher values blank less.");
-    if (m_freqGridSpacingCmb) m_freqGridSpacingCmb->setToolTip("Frequency grid line spacing. Auto adapts to the current span.");
-    if (m_freqScaleFontCmb) m_freqScaleFontCmb->setToolTip("Text size of the frequency scale labels. The scale strip grows to fit larger sizes.");
-    if (m_colorSchemeCmb) m_colorSchemeCmb->setToolTip("Selects the waterfall color palette.");
-    if (m_bgOpacitySlider) m_bgOpacitySlider->setToolTip("Opacity of the background image overlay.");
-    if (m_floorEnableBtn) m_floorEnableBtn->setToolTip("Shows a noise floor reference line on the spectrum display.");
-    if (m_floorSlider) m_floorSlider->setToolTip("Vertical position of the noise floor reference line (% from top).");
+    m_fpsSlider->setToolTip(tr("FFT refresh rate in frames per second."));
+    m_fillSlider->setToolTip(tr("Opacity of the spectrum fill area below the trace."));
+    if (m_heatMapBtn) m_heatMapBtn->setToolTip(tr("Colors the spectrum trace by signal strength instead of a single color."));
+    if (m_showGridBtn) m_showGridBtn->setToolTip(tr("Show or hide the frequency and dB grid lines on the panadapter."));
+    m_gainSlider->setToolTip(tr("Waterfall color gain. Higher values brighten weak signals."));
+    m_blackSlider->setToolTip(tr("Waterfall black level. Decrease to darken the noise floor."));
+    if (m_autoBlackBtn) m_autoBlackBtn->setToolTip(tr("Automatically adjusts the waterfall black level to match the current noise floor."));
+    m_rateSlider->setToolTip(tr("Waterfall rate. 1% = slowest; 100% = fastest."));
+    if (m_wfBlankerThreshSlider) m_wfBlankerThreshSlider->setToolTip(tr("Waterfall noise blanking threshold. Higher values blank less."));
+    if (m_freqGridSpacingCmb) m_freqGridSpacingCmb->setToolTip(tr("Frequency grid line spacing. Auto adapts to the current span."));
+    if (m_freqScaleFontCmb) m_freqScaleFontCmb->setToolTip(tr("Text size of the frequency scale labels. The scale strip grows to fit larger sizes."));
+    if (m_colorSchemeCmb) m_colorSchemeCmb->setToolTip(tr("Selects the waterfall color palette."));
+    if (m_bgOpacitySlider) m_bgOpacitySlider->setToolTip(tr("Opacity of the background image overlay."));
+    if (m_floorEnableBtn) m_floorEnableBtn->setToolTip(tr("Shows a noise floor reference line on the spectrum display."));
+    if (m_floorSlider) m_floorSlider->setToolTip(tr("Vertical position of the noise floor reference line (% from top)."));
 
     // No adjustSize() here: toggleDisplayPanel() sizes the panel from the
     // scroll content's hint (clamped to the parent) on every show.
@@ -2752,13 +2752,11 @@ void SpectrumOverlayMenu::applyAutoBlackMode(int mode, bool emitSignals)
         // short labels that fit the compact button.
         m_autoBlackBtn->setText(mode == 0 ? "Off" : mode == 1 ? "SW" : "HW");
         m_autoBlackBtn->setToolTip(m_radioSideAutoBlackAvailable
-            ? QStringLiteral(
-                "Waterfall auto-black (click to cycle):\n"
+            ? tr("Waterfall auto-black (click to cycle):\n"
                 "Off = manual black level\n"
                 "SW = client-side noise-floor estimate (software)\n"
                 "HW = radio's per-tile auto-black level (hardware)")
-            : QStringLiteral(
-                "Waterfall auto-black (click to cycle):\n"
+            : tr("Waterfall auto-black (click to cycle):\n"
                 "Off = manual black level\n"
                 "SW = client-side noise-floor estimate (software)\n"
                 "This radio computes no black level of its own, so there is no "
@@ -2778,8 +2776,8 @@ void SpectrumOverlayMenu::applyAutoBlackMode(int mode, bool emitSignals)
         m_blackSlider->setValue(v);
         if (m_blackLabel) m_blackLabel->setText(QString::number(v));
         m_blackSlider->setToolTip(autoOn
-            ? "Auto-black target offset. 50 = at noise floor; lower = darker, higher = lighter."
-            : "Waterfall black level. Decrease to darken the noise floor.");
+            ? tr("Auto-black target offset. 50 = at noise floor; lower = darker, higher = lighter.")
+            : tr("Waterfall black level. Decrease to darken the noise floor."));
         m_blackSlider->setAccessibleName(autoOn
             ? tr("Waterfall auto-black offset")
             : tr("Waterfall black level"));
@@ -2876,7 +2874,7 @@ void SpectrumOverlayMenu::syncDisplaySettings(int avg, int fps, int fillPct,
         QSignalBlocker blw(m_lineWidthSlider);
         int sliderVal = std::clamp(static_cast<int>(lineWidth / 0.5f), 0, 10);
         m_lineWidthSlider->setValue(sliderVal);
-        m_lineWidthLabel->setText(sliderVal == 0 ? "Off" : QString::number(sliderVal * 0.5f, 'f', 1));
+        m_lineWidthLabel->setText(sliderVal == 0 ? tr("Off") : QString::number(sliderVal * 0.5f, 'f', 1));
     }
     if (m_colorSchemeCmb) {
         QSignalBlocker bc(m_colorSchemeCmb);
@@ -2919,14 +2917,12 @@ void SpectrumOverlayMenu::setDssRowSpanSupported(bool supported)
         m_dssRowSpanTitle->setEnabled(supported);
     }
     m_dssRowSpanSlider->setToolTip(supported
-        ? QStringLiteral(
-              "3D surface width: how far the nearest traces overhang the plot "
+        ? tr("3D surface width: how far the nearest traces overhang the plot "
               "edges,\nusing spectrum the radio sends from outside the "
               "panadapter.\nHigher = the empty wedges beside the surface close "
               "from the front;\n0 = the classic narrowing trapezoid. Limited "
               "by how much\noffscreen spectrum the source actually provides.")
-        : QStringLiteral(
-              "Unavailable: the 3D view is on the CPU fallback, which always "
+        : tr("Unavailable: the 3D view is on the CPU fallback, which always "
               "draws\nthe narrowing trapezoid. The GPU mesh path this control "
               "drives\nneeds float (RGBA16F) textures, which this system's "
               "graphics\ndriver does not report."));
@@ -2953,19 +2949,19 @@ void SpectrumOverlayMenu::setKiwiWaterfallControlMode(bool kiwiMode)
     }
     if (m_gainTitleLabel) {
         m_gainTitleLabel->setText(kiwiMode
-            ? QStringLiteral("WF Ceiling:")
-            : QStringLiteral("WtrFall Gain:"));
+            ? tr("WF Ceiling:")
+            : tr("WtrFall Gain:"));
     }
     if (m_blackTitleLabel) {
         m_blackTitleLabel->setText(kiwiMode
-            ? QStringLiteral("WF Floor:")
-            : QStringLiteral("Black Level:"));
+            ? tr("WF Floor:")
+            : tr("Black Level:"));
     }
     if (m_gainSlider) {
         m_gainSlider->setRange(kiwiMode ? -259 : 0, kiwiMode ? 30 : 100);
         m_gainSlider->setToolTip(kiwiMode
-            ? "KiwiSDR waterfall ceiling dBm. Auto sets this from the row's 98th percentile plus 30 dB."
-            : "Waterfall color gain.");
+            ? tr("KiwiSDR waterfall ceiling dBm. Auto sets this from the row's 98th percentile plus 30 dB.")
+            : tr("Waterfall color gain."));
         m_gainSlider->setAccessibleName(kiwiMode
             ? tr("KiwiSDR waterfall ceiling")
             : tr("Waterfall color gain"));
@@ -3003,8 +2999,8 @@ void SpectrumOverlayMenu::setKiwiWaterfallControlMode(bool kiwiMode)
                                kiwiMode ? kKiwiSdrWaterfallRateMax
                                         : WF_RATE_SLIDER_MAX);
         m_rateSlider->setToolTip(kiwiMode
-            ? "KiwiSDR waterfall rate. Auto follows the Flex waterfall rate."
-            : "Waterfall rate.");
+            ? tr("KiwiSDR waterfall rate. Auto follows the Flex waterfall rate.")
+            : tr("Waterfall rate."));
         m_rateSlider->setAccessibleName(kiwiMode
             ? tr("KiwiSDR waterfall rate")
             : tr("Waterfall rate"));
@@ -3014,8 +3010,8 @@ void SpectrumOverlayMenu::setKiwiWaterfallControlMode(bool kiwiMode)
     }
     if (m_autoBlackBtn) {
         m_autoBlackBtn->setToolTip(kiwiMode
-            ? "Apply the KiwiSDR automatic waterfall floor and ceiling scale."
-            : "Use the measured noise floor for waterfall black level.");
+            ? tr("Apply the KiwiSDR automatic waterfall floor and ceiling scale.")
+            : tr("Use the measured noise floor for waterfall black level."));
         // The non-Kiwi wording tracks the capability gate, like the tooltip:
         // announcing a hardware position a screen-reader user cannot reach is
         // worse than not mentioning it. (#4606)
@@ -3029,7 +3025,7 @@ void SpectrumOverlayMenu::setKiwiWaterfallControlMode(bool kiwiMode)
                      "computes no black level of its own.")));
         if (kiwiMode) {
             m_autoBlackBtn->setCheckable(true);
-            m_autoBlackBtn->setText("Auto");
+            m_autoBlackBtn->setText(tr("Auto"));
         } else {
             applyAutoBlackMode(m_autoBlackMode, /*emitSignals=*/false);
         }
@@ -3171,7 +3167,7 @@ void SpectrumOverlayMenu::syncExtraDisplaySettings(bool blankerOn, float blanker
     if (m_wfBlankerBtn) {
         QSignalBlocker b(m_wfBlankerBtn);
         m_wfBlankerBtn->setChecked(blankerOn);
-        m_wfBlankerBtn->setText(blankerOn ? "On" : "Off");
+        m_wfBlankerBtn->setText(blankerOn ? tr("On") : tr("Off"));
     }
     if (m_wfBlankerThreshSlider) {
         QSignalBlocker b(m_wfBlankerThreshSlider);
@@ -3252,8 +3248,7 @@ void SpectrumOverlayMenu::applyAutoRfGainToSlider(bool autoOn)
         tr("Read-only while automatic RF gain is on. Shows what the radio is "
            "running: your setting minus whatever the automatic loop is holding "
            "down. Untick Auto to change it."));
-    m_rfGainSlider->setToolTip(QStringLiteral(
-        "RF Gain — read-only while Auto is on.\n"
+    m_rfGainSlider->setToolTip(tr("RF Gain — read-only while Auto is on.\n"
         "This shows what the radio is running: your setting minus "
         "whatever Auto is holding down.\n"
         "Untick Auto to change it."));
@@ -3272,7 +3267,7 @@ void SpectrumOverlayMenu::applyRfGainRangeText()
         tr("RF gain, %1 to %2 %3, in steps of %4.")
             .arg(low).arg(high).arg(unitWord).arg(step));
     m_rfGainSlider->setToolTip(
-        QString("RF Gain: %1%2 to %3%4%2 (%5%2 steps)\n"
+        tr("RF Gain: %1%2 to %3%4%2 (%5%2 steps)\n"
                 "Range and step are reported by the radio.")
             .arg(low).arg(unitWord).arg(high > 0 ? "+" : "").arg(high).arg(step));
 }
@@ -3644,8 +3639,8 @@ void SpectrumOverlayMenu::updateLoopButtonVisibility()
         m_loopABtn->setVisible(showLoopA);
         m_loopABtn->setEnabled(showLoopA && canSelectLoop);
         m_loopABtn->setToolTip(canSelectLoop
-            ? QStringLiteral("Toggle the LoopA receive loop/preselector path for this panadapter.")
-            : QStringLiteral("LoopA requires RX ANT set to ANT1 or ANT2."));
+            ? tr("Toggle the LoopA receive loop/preselector path for this panadapter.")
+            : tr("LoopA requires RX ANT set to ANT1 or ANT2."));
     }
     if (m_loopBBtn) {
         if (!showLoopB) {
@@ -3655,8 +3650,8 @@ void SpectrumOverlayMenu::updateLoopButtonVisibility()
         m_loopBBtn->setVisible(showLoopB);
         m_loopBBtn->setEnabled(showLoopB && canSelectLoop);
         m_loopBBtn->setToolTip(canSelectLoop
-            ? QStringLiteral("Toggle the LoopB receive loop/preselector path for this panadapter.")
-            : QStringLiteral("LoopB requires RX ANT set to ANT1 or ANT2."));
+            ? tr("Toggle the LoopB receive loop/preselector path for this panadapter.")
+            : tr("LoopB requires RX ANT set to ANT1 or ANT2."));
     }
     if (m_loopRow)
         m_loopRow->setVisible(showLoopA || showLoopB);

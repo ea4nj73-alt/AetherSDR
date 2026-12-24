@@ -637,7 +637,7 @@ void RxApplet::buildUI()
     {
         auto* row = new QHBoxLayout;
         row->setSpacing(0);
-        auto* lbl = new QLabel("STEP:");
+        auto* lbl = new QLabel(tr("STEP:"));
         lbl->setStyleSheet(kDimLabelStyle);
         lbl->setFixedWidth(34);
         row->addWidget(lbl);
@@ -765,13 +765,13 @@ void RxApplet::buildUI()
 
             m_dtcsCodeCmb = new GuardedComboBox;
             m_dtcsCodeCmb->setAccessibleName("DTCS code");
-            m_dtcsCodeCmb->setPlaceholderText("DTCS code");
+            m_dtcsCodeCmb->setPlaceholderText(tr("DTCS code"));
             AetherSDR::applyComboStyle(m_dtcsCodeCmb);
             m_dtcsCodeCmb->setVisible(false);
 
             m_dtcsPolarityCmb = new GuardedComboBox;
             m_dtcsPolarityCmb->setAccessibleName("DTCS polarity");
-            m_dtcsPolarityCmb->setPlaceholderText("Polarity");
+            m_dtcsPolarityCmb->setPlaceholderText(tr("Polarity"));
             m_dtcsPolarityCmb->setCurrentIndex(-1);
             AetherSDR::applyComboStyle(m_dtcsPolarityCmb);
             m_dtcsPolarityCmb->setVisible(false);
@@ -808,7 +808,7 @@ void RxApplet::buildUI()
         {
             auto* row = new QHBoxLayout;
             row->setSpacing(4);
-            auto* lbl = new QLabel("Offset:");
+            auto* lbl = new QLabel(tr("Offset:"));
             lbl->setStyleSheet(kDimLabelStyle);
             row->addWidget(lbl);
 
@@ -817,7 +817,7 @@ void RxApplet::buildUI()
             m_offsetSpin->setDecimals(3);
             m_offsetSpin->setSingleStep(0.1);
             m_offsetSpin->setValue(0.0);
-            m_offsetSpin->setSuffix(" Mhz");
+            m_offsetSpin->setSuffix(tr(" Mhz"));
             AetherSDR::ThemeManager::instance().applyStyleSheet(m_offsetSpin, "QDoubleSpinBox { background: {{color.background.0}}; border: 1px solid {{color.background.1}}; "
                 "border-radius: 3px; color: {{color.text.primary}}; font-size: 10px; padding: 1px 2px; }"
                 "QDoubleSpinBox:disabled { color: {{color.text.disabled}}; }"
@@ -851,7 +851,7 @@ void RxApplet::buildUI()
             });
             row->addWidget(m_offsetDown);
 
-            m_simplexBtn = mkToggle("Simplex");
+            m_simplexBtn = mkToggle(tr("Simplex"));
             m_simplexBtn->setStyleSheet(kButtonBase() + kBlueActive());
             ThemeManager::instance().applyStyleSheet(m_simplexBtn, m_simplexBtn->styleSheet()
                 + QStringLiteral("QPushButton:disabled { color: {{color.text.disabled}}; "
@@ -1110,7 +1110,7 @@ void RxApplet::buildUI()
             }
             QMenu menu(m_agcTSlider);
             QAction* calibrateAction =
-                menu.addAction(QStringLiteral("Calibrate AGC-T against noise floor…"),
+                menu.addAction(tr("Calibrate AGC-T against noise floor…"),
                                this, [this] {
                 if (m_slice) {
                     emit calibrateAgcTRequested(m_slice->sliceId());
@@ -1134,11 +1134,11 @@ void RxApplet::buildUI()
                     ? m_radioModel->backendCapabilities().agcGainScale : std::nullopt);
                 if (m_slice->receiveAgcMode() == "off") {
                     m_agcTSlider->setToolTip(
-                        QString("AGC Off Level: %1\nRight-click to calibrate against the noise floor").arg(gain));
+                        tr("AGC Off Level: %1\nRight-click to calibrate against the noise floor").arg(gain));
                     m_slice->setAgcOffLevel(v);
                 } else {
                     m_agcTSlider->setToolTip(
-                        QString("AGC Threshold: %1\nRight-click to calibrate against the noise floor").arg(gain));
+                        tr("AGC Threshold: %1\nRight-click to calibrate against the noise floor").arg(gain));
                     m_slice->setAgcThreshold(v);
                 }
             }
@@ -1262,25 +1262,25 @@ void RxApplet::buildUI()
     // is live (refreshFilterWidth()).
 
     // Tooltips
-    m_lockBtn->setToolTip("Locks the VFO frequency to prevent accidental tuning.");
-    m_rxAntBtn->setToolTip("Select the receive antenna port.");
-    m_txAntBtn->setToolTip("Select the transmit antenna port.");
-    m_stepDown->setToolTip("Decrease tuning step size.");
-    m_stepLabel->setToolTip("Current tuning step size. Scroll to change.");
-    m_stepUp->setToolTip("Increase tuning step size.");
+    m_lockBtn->setToolTip(tr("Locks the VFO frequency to prevent accidental tuning."));
+    m_rxAntBtn->setToolTip(tr("Select the receive antenna port."));
+    m_txAntBtn->setToolTip(tr("Select the transmit antenna port."));
+    m_stepDown->setToolTip(tr("Decrease tuning step size."));
+    m_stepLabel->setToolTip(tr("Current tuning step size. Scroll to change."));
+    m_stepUp->setToolTip(tr("Increase tuning step size."));
     m_muteBtn->setToolTip(
-        "Click to mute/unmute this slice. Double-click to mute/unmute "
-        "all owned slices.");
-    m_afSlider->setToolTip("Audio output volume for this slice.");
-    m_sqlBtn->setToolTip("Squelch gate \u2014 silences audio when the signal drops below the threshold.");
-    m_sqlSlider->setToolTip("Squelch threshold. Increase to require a stronger signal before audio opens.");
+        tr("Click to mute/unmute this slice. Double-click to mute/unmute "
+        "all owned slices."));
+    m_afSlider->setToolTip(tr("Audio output volume for this slice."));
+    m_sqlBtn->setToolTip(tr("Squelch gate \u2014 silences audio when the signal drops below the threshold."));
+    m_sqlSlider->setToolTip(tr("Squelch threshold. Increase to require a stronger signal before audio opens."));
     // Auto SQL tooltip set inline at construction
-    m_agcCombo->setToolTip("AGC speed. Slow resists pumping on quiet bands; Fast tracks rapid signal changes.");
-    m_agcTSlider->setToolTip(QString("AGC Threshold: %1 dB").arg(m_agcTSlider->value()));
-    m_ritOnBtn->setToolTip("Receive Incremental Tuning \u2014 offsets the receive frequency without moving transmit.");
-    m_ritZero->setToolTip("Resets the RIT offset to zero.");
-    m_xitOnBtn->setToolTip("Transmit Incremental Tuning \u2014 offsets the transmit frequency without moving receive.");
-    m_xitZero->setToolTip("Resets the XIT offset to zero.");
+    m_agcCombo->setToolTip(tr("AGC speed. Slow resists pumping on quiet bands; Fast tracks rapid signal changes."));
+    m_agcTSlider->setToolTip(tr("AGC Threshold: %1 dB").arg(m_agcTSlider->value()));
+    m_ritOnBtn->setToolTip(tr("Receive Incremental Tuning \u2014 offsets the receive frequency without moving transmit."));
+    m_ritZero->setToolTip(tr("Resets the RIT offset to zero."));
+    m_xitOnBtn->setToolTip(tr("Transmit Incremental Tuning \u2014 offsets the transmit frequency without moving receive."));
+    m_xitZero->setToolTip(tr("Resets the XIT offset to zero."));
 
     // Accessible names for VoiceOver / screen reader support (#870)
     m_sliceBadge->setAccessibleName("Slice letter");
@@ -1412,11 +1412,11 @@ void RxApplet::applySqlModeVisuals()
             m_sqlSlider->setValue(sqlManualLevel());
             m_sqlSlider->setEnabled(m_sqlBtn->isEnabled());
             m_sqlSlider->setToolTip(usingExternalReceiveSquelch()
-                ? QStringLiteral("Kiwi SQL threshold (0-99, mapped to a "
+                ? tr("Kiwi SQL threshold (0-99, mapped to a "
                                  "signed dB offset from the receiver noise "
                                  "floor). Increase to require a stronger "
                                  "signal before audio opens.")
-                : QStringLiteral("Squelch threshold (0-100). Increase to "
+                : tr("Squelch threshold (0-100). Increase to "
                                  "require a stronger signal before audio "
                                  "opens."));
             break;
@@ -1428,15 +1428,15 @@ void RxApplet::applySqlModeVisuals()
             m_sqlSlider->setValue(margin);
             m_sqlSlider->setEnabled(m_sqlBtn->isEnabled());
             m_sqlSlider->setToolTip(
-                "Auto SQL margin (5–20 dB). dB above the measured noise "
-                "floor where the squelch gate opens.");
+                tr("Auto SQL margin (5–20 dB). dB above the measured noise "
+                "floor where the squelch gate opens."));
             break;
         }
         case SqlMode::Off:
             m_sqlSlider->setEnabled(false);
             m_sqlSlider->setToolTip(
-                "Squelch threshold. Increase to require a stronger signal "
-                "before audio opens.");
+                tr("Squelch threshold. Increase to require a stronger signal "
+                "before audio opens."));
             break;
         }
         m_sqlSlider->style()->unpolish(m_sqlSlider);
@@ -2116,7 +2116,7 @@ void RxApplet::updateSliceButtons(const QList<SliceModel*>& slices, int activeSl
             btn->setProperty("sliceId", slotId);
             btn->setProperty("slotState", "ours");
             const QString displayLetter = SliceLabel::plainText(slotId, ourSlice->letter());
-            btn->setToolTip(QString("Slice %1 (global slot %2)")
+            btn->setToolTip(tr("Slice %1 (global slot %2)")
                                 .arg(displayLetter).arg(slotId + 1));
             btn->setChecked(slotId == activeSliceId);
             // Colour pairs with the displayed letter in RadioIndexed mode.
@@ -2165,7 +2165,7 @@ void RxApplet::updateSliceButtons(const QList<SliceModel*>& slices, int activeSl
             btn->setChecked(false);
             btn->setProperty("sliceId", QVariant());
             btn->setProperty("slotState", "empty");
-            btn->setToolTip(QString("Slot %1 — empty").arg(QChar('A' + colourPos)));
+            btn->setToolTip(tr("Slot %1 — empty").arg(QChar('A' + colourPos)));
             applyStyleIfChanged(btn, colourIdx, buildButtonStyle(colourIdx));
         }
         // Force a stylesheet re-evaluation so the slotState property change
@@ -3812,7 +3812,7 @@ void RxApplet::rebuildFilterButtons()
             ? m_radioFilterControl.presets.at(i) : RxFilterPreset{};
         auto* btn = mkToggle(stablePresets ? preset.label : formatStepLabel(w));
         if (stablePresets) {
-            btn->setToolTip(QStringLiteral("%1: %2 receive bandwidth")
+            btn->setToolTip(tr("%1: %2 receive bandwidth")
                                 .arg(preset.label, formatStepLabel(preset.widthHz)));
             btn->setAccessibleName(QStringLiteral("Receive filter %1")
                                        .arg(preset.label));
@@ -3833,14 +3833,14 @@ void RxApplet::rebuildFilterButtons()
             connect(btn, &QPushButton::customContextMenuRequested, this, [this, i, btn](const QPoint& pos) {
                 ScopedChildWidget<QMenu> menuOwner(this);
                 QMenu& menu = *menuOwner.get();
-                menu.addAction("Set Custom Edges...", btn, [this, i,
+                menu.addAction(tr("Set Custom Edges..."), btn, [this, i,
                                                                button = QPointer<QPushButton>(btn)] {
                     if (!m_slice) return;
                     const QPointer<RxApplet> self(this);
                     const QPointer<SliceModel> slice(m_slice);
                     ScopedChildWidget<QDialog> dialogOwner(this);
                     QDialog& dlg = *dialogOwner.get();
-                    dlg.setWindowTitle("Set Custom Filter Edges");
+                    dlg.setWindowTitle(tr("Set Custom Filter Edges"));
                     auto* form = new QFormLayout(&dlg);
                     auto* loSpin = new QSpinBox(&dlg);
                     auto* hiSpin = new QSpinBox(&dlg);
@@ -3856,8 +3856,8 @@ void RxApplet::rebuildFilterButtons()
                                     ? m_filterCustomHi[i] : m_slice->filterHigh();
                     loSpin->setValue(curLo);
                     hiSpin->setValue(curHi);
-                    form->addRow("Low edge:", loSpin);
-                    form->addRow("High edge:", hiSpin);
+                    form->addRow(tr("Low edge:"), loSpin);
+                    form->addRow(tr("High edge:"), hiSpin);
                     auto* btns = new QDialogButtonBox(
                         QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
                     QObject::connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -3881,7 +3881,7 @@ void RxApplet::rebuildFilterButtons()
                     rebuildFilterButtons();
                     slice->setFilterWidth(lo, hi);
                 });
-                menu.addAction("Reset to Default", btn, [this, i] {
+                menu.addAction(tr("Reset to Default"), btn, [this, i] {
                     if (!m_slice) return;
                     const QVector<int> factory = defaultFilterWidths(m_slice->mode());
                     const int folded = m_slice->mode() == "RTTY"

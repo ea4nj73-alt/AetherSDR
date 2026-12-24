@@ -353,7 +353,7 @@ void MainWindow::wireSpotSubsystem()
 
     connect(m_eibiClient, &EibiClient::fetchFailed,
             this, [this](const QString& err) {
-        statusBar()->showMessage(QStringLiteral("EiBi schedule download failed: %1").arg(err), 5000);
+        statusBar()->showMessage(tr("EiBi schedule download failed: %1").arg(err), 5000);
     });
 
     // Construct each client's sockets/timers on the SpotClients thread (#1929).

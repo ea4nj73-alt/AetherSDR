@@ -201,7 +201,7 @@ void TxApplet::buildUI()
     {
         auto* row = new QHBoxLayout;
         row->setSpacing(4);
-        auto* label = new QLabel("RF Power:");
+        auto* label = new QLabel(tr("RF Power:"));
         AetherSDR::ThemeManager::instance().applyStyleSheet(label, "QLabel { color: {{color.text.secondary}}; font-size: 10px; }");
         label->setFixedWidth(62);
         row->addWidget(label);
@@ -227,7 +227,7 @@ void TxApplet::buildUI()
     {
         auto* row = new QHBoxLayout;
         row->setSpacing(4);
-        auto* label = new QLabel("Tune Pwr:");
+        auto* label = new QLabel(tr("Tune Pwr:"));
         AetherSDR::ThemeManager::instance().applyStyleSheet(label, "QLabel { color: {{color.text.secondary}}; font-size: 10px; }");
         label->setFixedWidth(62);
         row->addWidget(label);
@@ -261,9 +261,9 @@ void TxApplet::buildUI()
         m_profileCombo->setAccessibleDescription("Select transmit profile");
         row->addWidget(m_profileCombo, 1);  // 1 out of 2 = 50%
 
-        m_successInd = makeIndicator("Success");
-        m_bypInd     = makeIndicator("Byp");
-        m_memInd     = makeIndicator("Mem");
+        m_successInd = makeIndicator(tr("Success"));
+        m_bypInd     = makeIndicator(tr("Byp"));
+        m_memInd     = makeIndicator(tr("Mem"));
         auto* indRow = new QHBoxLayout;
         indRow->setSpacing(0);
         indRow->addWidget(m_successInd);
@@ -367,9 +367,9 @@ void TxApplet::buildUI()
         insetLayout->setContentsMargins(4, 0, 4, 0);
         insetLayout->setSpacing(2);
 
-        m_activeInd = makeIndicator("Active");
-        m_calInd    = makeIndicator("Cal");
-        m_availInd  = makeIndicator("Avail");
+        m_activeInd = makeIndicator(tr("Active"));
+        m_calInd    = makeIndicator(tr("Cal"));
+        m_availInd  = makeIndicator(tr("Avail"));
         // Larger font for status words inside the inset
         const QString indStyle =
             "QLabel { color: #405060; font-size: 11px; font-weight: bold; background: transparent; }";
@@ -1046,20 +1046,20 @@ void TxApplet::buildTuneContextMenu(QMenu& menu)
         || twoToneTuneAvailable(m_radioModel->isConnected(),
                                 m_radioModel->backendCapabilities());
 
-    auto* mono = menu.addAction("Mono Tone");
+    auto* mono = menu.addAction(tr("Mono Tone"));
     mono->setCheckable(true);
     mono->setChecked(!(twoToneOk && current == QStringLiteral("two_tone")));
-    mono->setToolTip("Next Tune press transmits a single carrier (normal Tune).");
+    mono->setToolTip(tr("Next Tune press transmits a single carrier (normal Tune)."));
     connect(mono, &QAction::triggered, this, [this]() {
         if (m_model)
             m_model->setTuneMode(QStringLiteral("single_tone"));
     });
 
-    auto* two = menu.addAction("Two Tone");
+    auto* two = menu.addAction(tr("Two Tone"));
     two->setCheckable(true);
     two->setChecked(twoToneOk && current == QStringLiteral("two_tone"));
-    two->setToolTip("Next Tune press transmits a two-tone test signal\n"
-                    "(for IMD / linearity measurement).");
+    two->setToolTip(tr("Next Tune press transmits a two-tone test signal\n"
+                    "(for IMD / linearity measurement)."));
     if (!twoToneOk) {
         two->setEnabled(false);
         two->setToolTip(twoToneTuneUnavailableReason());
@@ -1104,16 +1104,16 @@ void TxApplet::confirmAndClearAtuMemories()
     const QPointer<TransmitModel> model(m_model);
     ScopedChildWidget<QMessageBox> boxOwner(this->window());
     QMessageBox& box = *boxOwner.get();
-    box.setWindowTitle("Clear ATU memories");
+    box.setWindowTitle(tr("Clear ATU memories"));
     box.setIcon(QMessageBox::Warning);
-    box.setText("Clear the radio's entire ATU memory database?");
+    box.setText(tr("Clear the radio's entire ATU memory database?"));
     box.setInformativeText(
         "This removes every stored ATU tune for every band on every antenna. "
         "The next transmission on any untuned frequency will require a live "
         "tune cycle.\n\n"
         "FlexLib has no per-band clear; this is an all-or-nothing operation.");
-    auto* clearBtn = box.addButton("Clear all bands", QMessageBox::DestructiveRole);
-    box.addButton("Cancel", QMessageBox::RejectRole);
+    auto* clearBtn = box.addButton(tr("Clear all bands"), QMessageBox::DestructiveRole);
+    box.addButton(tr("Cancel"), QMessageBox::RejectRole);
     box.exec();
     if (self && boxOwner && model && self->m_model == model.data()
         && box.clickedButton() == clearBtn) {

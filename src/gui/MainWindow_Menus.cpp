@@ -28,6 +28,7 @@
 #include "TciApplet.h"
 #include "CwxPanel.h"
 #include "DxClusterDialog.h"
+#include "FramelessMessageBox.h"
 #include "HelpDialog.h"
 #include "MainWindowHelpers.h"
 #include "MainWindowShortcutState.h"
@@ -49,6 +50,7 @@
 #include "BandscopeDialog.h"
 #include "TxBandDialog.h"
 #include "TxApplet.h"
+#include "UiLanguage.h"
 #include "UlanziDialMapperDialog.h"
 #include "VfoWidget.h"
 #include "WaveformsDialog.h"
@@ -295,17 +297,32 @@ void MainWindow::toggleActiveApplicationWindowFullScreen()
     toggleWindowFullScreen(windowMenuTarget(this, windowInventory(this)));
 }
 
+void MainWindow::applyUiLanguage(const QString& code)
+{
+    if (code == UiLanguage::current()) {
+        return;
+    }
+    UiLanguage::setCurrent(code);
+    const auto answer = FramelessMessageBox::question(
+        this, tr("Interface language"),
+        tr("The interface language changes after a restart. Restart AetherSDR now?"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    if (answer == QMessageBox::Yes) {
+        relaunchApplication();
+    }
+}
+
 void MainWindow::buildMenuBar()
 {
-    auto* fileMenu = menuBar()->addMenu("&File");
+    auto* fileMenu = menuBar()->addMenu(tr("&File"));
 
-    auto* chooseRadio = fileMenu->addAction("Connect to Radio...");
+    auto* chooseRadio = fileMenu->addAction(tr("Connect to Radio..."));
     chooseRadio->setMenuRole(QAction::NoRole);
     connect(chooseRadio, &QAction::triggered, this, [this] {
         toggleConnectionDialog();
     });
 
-    auto* disconnectRadio = fileMenu->addAction("Disconnect");
+    auto* disconnectRadio = fileMenu->addAction(tr("Disconnect"));
     disconnectRadio->setMenuRole(QAction::NoRole);
     connect(disconnectRadio, &QAction::triggered,
             this, &MainWindow::disconnectFromRadioByUser);
@@ -315,7 +332,7 @@ void MainWindow::buildMenuBar()
         disconnectRadio->setEnabled(m_radioModel.isConnected());
     });
 
-    auto* waveformsAct = new QAction("Waveforms...", this);
+    auto* waveformsAct = new QAction(tr("Waveforms..."), this);
     m_waveformsAction = waveformsAct;   // hidden by applyCapabilitiesToUi()
                                        // on a radio with no installable waveforms
     waveformsAct->setMenuRole(QAction::NoRole);
@@ -332,14 +349,13 @@ void MainWindow::buildMenuBar()
         m_waveformsDialog->activateWindow();
     });
 
-    auto* updateAct = fileMenu->addAction("Update...");
+    auto* updateAct = fileMenu->addAction(tr("Update..."));
     updateAct->setMenuRole(QAction::NoRole);
-    updateAct->setStatusTip(QStringLiteral(
-        "See whether a newer AetherSDR is available, what is in it, and get it"));
+    updateAct->setStatusTip(tr("See whether a newer AetherSDR is available, what is in it, and get it"));
     connect(updateAct, &QAction::triggered, this, [this] { showUpdatesWindow(false); });
 
     fileMenu->addSeparator();
-    auto* quitAct = fileMenu->addAction("&Quit");
+    auto* quitAct = fileMenu->addAction(tr("&Quit"));
     quitAct->setShortcut(QKeySequence::Quit);
     quitAct->setMenuRole(QAction::QuitRole);
     connect(quitAct, &QAction::triggered, this, [this]() {
@@ -350,14 +366,14 @@ void MainWindow::buildMenuBar()
     });
 
     // ── Settings menu ──────────────────────────────────────────────────────
-    auto* settingsMenu = menuBar()->addMenu("&Settings");
+    auto* settingsMenu = menuBar()->addMenu(tr("&Settings"));
     // QMenu shows per-action tooltips only when the menu opts in, and a
     // submenu's menuAction() renders on the PARENT, so opt in here too. Needed
     // for the "Not supported by this radio" reasons on greyed entries (#5546).
     // Entries without an explicit tooltip stay silent, so this costs nothing.
     settingsMenu->setToolTipsVisible(true);
 
-    auto* radioSetup = settingsMenu->addAction("Radio Setup...");
+    auto* radioSetup = settingsMenu->addAction(tr("Radio Setup..."));
     radioSetup->setMenuRole(QAction::PreferencesRole);  // macOS: appears in app menu as Preferences (#883, #1013)
     connect(radioSetup, &QAction::triggered, this, [this] {
         openRadioSetupPage();
@@ -365,7 +381,7 @@ void MainWindow::buildMenuBar()
 
     // Every controller's settings in one submenu, so the Settings menu does
     // not grow by one entry per supported device.
-    auto* controllersMenu = settingsMenu->addMenu("Controllers");
+    auto* controllersMenu = settingsMenu->addMenu(tr("Controllers"));
     controllersMenu->setToolTipsVisible(true);
 
     auto* ctr2Action = controllersMenu->addAction("CTR2...");
@@ -374,7 +390,7 @@ void MainWindow::buildMenuBar()
                               "AetherCTR2 on a CTR2-Max"));
     connect(ctr2Action, &QAction::triggered, this, &MainWindow::showCtr2Window);
 
-    auto* flexControlAction = controllersMenu->addAction("AetherControl...");
+    auto* flexControlAction = controllersMenu->addAction(tr("AetherControl..."));
     m_aetherControlAction = flexControlAction;
     flexControlAction->setVisible(true); // host controller, independent of radio capabilities
     flexControlAction->setMenuRole(QAction::NoRole);
@@ -389,7 +405,7 @@ void MainWindow::buildMenuBar()
     // (RadioSetupDialog.cpp) and the AetherControl "Settings…" button
     // (MainWindow_Controllers.cpp) that offers the same deep-link from
     // inside the controller window.
-    auto* flexControlKnobAction = controllersMenu->addAction("FlexControl Knob && Buttons...");
+    auto* flexControlKnobAction = controllersMenu->addAction(tr("FlexControl Knob && Buttons..."));
     m_flexControlKnobAction = flexControlKnobAction;
     flexControlKnobAction->setVisible(true); // host serial device, never gated (#5778)
     flexControlKnobAction->setMenuRole(QAction::NoRole);
@@ -399,24 +415,24 @@ void MainWindow::buildMenuBar()
     });
 #endif
 
-    auto* networkAction = new QAction("Network Diagnostics...", this);
+    auto* networkAction = new QAction(tr("Network Diagnostics..."), this);
     networkAction->setMenuRole(QAction::NoRole);
     connect(networkAction, &QAction::triggered, this, [this] {
         showNetworkDiagnosticsDialog();
     });
 
-    auto* receiveSyncMenu = settingsMenu->addMenu("Receive Sync");
+    auto* receiveSyncMenu = settingsMenu->addMenu(tr("Receive Sync"));
     auto* receiveSyncEnabledAct =
-        receiveSyncMenu->addAction("Sync Kiwi Audio && Display");
+        receiveSyncMenu->addAction(tr("Sync Kiwi Audio && Display"));
     receiveSyncEnabledAct->setCheckable(true);
     receiveSyncEnabledAct->setChecked(receivePresentationSettings().enabled);
 
     auto* receiveSyncModeGroup = new QActionGroup(receiveSyncMenu);
     receiveSyncModeGroup->setExclusive(true);
-    auto* receiveSyncManualAct = receiveSyncMenu->addAction("Manual Offset");
+    auto* receiveSyncManualAct = receiveSyncMenu->addAction(tr("Manual Offset"));
     receiveSyncManualAct->setCheckable(true);
     receiveSyncModeGroup->addAction(receiveSyncManualAct);
-    auto* receiveSyncAutoAct = receiveSyncMenu->addAction("Auto Assist");
+    auto* receiveSyncAutoAct = receiveSyncMenu->addAction(tr("Auto Assist"));
     receiveSyncAutoAct->setCheckable(true);
     receiveSyncModeGroup->addAction(receiveSyncAutoAct);
     receiveSyncMenu->addSeparator();
@@ -424,25 +440,25 @@ void MainWindow::buildMenuBar()
     auto* receiveSyncOffsetLabel = receiveSyncMenu->addAction(QString());
     receiveSyncOffsetLabel->setEnabled(false);
     auto* receiveSyncOffsetMinus =
-        receiveSyncMenu->addAction("Delay KiwiSDR 50 ms");
+        receiveSyncMenu->addAction(tr("Delay KiwiSDR 50 ms"));
     auto* receiveSyncOffsetPlus =
-        receiveSyncMenu->addAction("Delay Flex 50 ms");
-    auto* receiveSyncOffsetReset = receiveSyncMenu->addAction("Reset Offset");
+        receiveSyncMenu->addAction(tr("Delay Flex 50 ms"));
+    auto* receiveSyncOffsetReset = receiveSyncMenu->addAction(tr("Reset Offset"));
     receiveSyncMenu->addSeparator();
 
-    auto* receiveSyncLatencyMenu = receiveSyncMenu->addMenu("Latency");
+    auto* receiveSyncLatencyMenu = receiveSyncMenu->addMenu(tr("Latency"));
     auto* receiveSyncLatencyGroup = new QActionGroup(receiveSyncLatencyMenu);
     receiveSyncLatencyGroup->setExclusive(true);
     auto* receiveSyncLatencyNormal =
-        receiveSyncLatencyMenu->addAction("Normal (360 ms)");
+        receiveSyncLatencyMenu->addAction(tr("Normal (360 ms)"));
     receiveSyncLatencyNormal->setCheckable(true);
     receiveSyncLatencyGroup->addAction(receiveSyncLatencyNormal);
     auto* receiveSyncLatencyStable =
-        receiveSyncLatencyMenu->addAction("More Stable (520 ms)");
+        receiveSyncLatencyMenu->addAction(tr("More Stable (520 ms)"));
     receiveSyncLatencyStable->setCheckable(true);
     receiveSyncLatencyGroup->addAction(receiveSyncLatencyStable);
     auto* receiveSyncLatencyHigh =
-        receiveSyncLatencyMenu->addAction("High Jitter (1000 ms)");
+        receiveSyncLatencyMenu->addAction(tr("High Jitter (1000 ms)"));
     receiveSyncLatencyHigh->setCheckable(true);
     receiveSyncLatencyGroup->addAction(receiveSyncLatencyHigh);
     receiveSyncMenu->addSeparator();
@@ -464,42 +480,42 @@ void MainWindow::buildMenuBar()
         receiveSyncManualAct->setChecked(settings.mode == ReceiveSyncMode::Manual);
         receiveSyncAutoAct->setChecked(settings.mode == ReceiveSyncMode::AutoAssist);
         receiveSyncOffsetLabel->setText(
-            QStringLiteral("Offset: %1%2 ms")
+            tr("Offset: %1%2 ms")
                 .arg(settings.manualOffsetMs >= 0 ? QStringLiteral("+")
                                                   : QString())
                 .arg(settings.manualOffsetMs));
         receiveSyncLatencyNormal->setChecked(settings.baseLatencyMs == 360);
         receiveSyncLatencyStable->setChecked(settings.baseLatencyMs == 520);
         receiveSyncLatencyHigh->setChecked(settings.baseLatencyMs == 1000);
-        QString status = QStringLiteral("Off");
+        QString status = tr("Off");
         switch (delays.status) {
         case ReceiveSyncStatus::Off:
-            status = QStringLiteral("Off");
+            status = tr("Off");
             break;
         case ReceiveSyncStatus::Manual:
-            status = QStringLiteral("Manual");
+            status = tr("Manual");
             break;
         case ReceiveSyncStatus::Searching:
-            status = QStringLiteral("Searching");
+            status = tr("Searching");
             break;
         case ReceiveSyncStatus::Holding:
-            status = QStringLiteral("Coasting");
+            status = tr("Coasting");
             break;
         case ReceiveSyncStatus::Locked:
-            status = QStringLiteral("Locked");
+            status = tr("Locked");
             break;
         case ReceiveSyncStatus::LowConfidence:
-            status = QStringLiteral("Low confidence");
+            status = tr("Low confidence");
             break;
         }
         QString statusText =
-            QStringLiteral("Status: %1, Flex %2 ms, KiwiSDR %3 ms")
+            tr("Status: %1, Flex %2 ms, KiwiSDR %3 ms")
                 .arg(status)
                 .arg(delays.flexDelayMs)
                 .arg(delays.kiwiDelayMs);
         if (settings.mode == ReceiveSyncMode::AutoAssist
             && settings.autoEstimate.valid) {
-            statusText += QStringLiteral(", est %1%2 ms, conf %3%, drift %4%5 ppm")
+            statusText += tr(", est %1%2 ms, conf %3%, drift %4%5 ppm")
                               .arg(settings.autoEstimate.offsetMs >= 0
                                        ? QStringLiteral("+")
                                        : QString())
@@ -567,23 +583,23 @@ void MainWindow::buildMenuBar()
     connect(mqttAction, &QAction::triggered,
             this, &MainWindow::showMqttSettingsDialog);
 #endif
-    auto* memoryAction = new QAction("Memory...", this);
+    auto* memoryAction = new QAction(tr("Memory..."), this);
     connect(memoryAction, &QAction::triggered, this, [this] {
         showMemoryDialog();
     });
-    auto* netSchedulerAction = new QAction("Net Scheduler...", this);
+    auto* netSchedulerAction = new QAction(tr("Net Scheduler..."), this);
     connect(netSchedulerAction, &QAction::triggered, this, [this] {
         showNetSchedulerDialog();
     });
 #ifdef HAVE_MIDI
-    auto* midiAction = controllersMenu->addAction("MIDI Mapping...");
+    auto* midiAction = controllersMenu->addAction(tr("MIDI Mapping..."));
     connect(midiAction, &QAction::triggered, this, [this] {
         showOrRaiseCanon(m_midiDialog,
                          [this] { return new MidiMappingDialog(m_midiControl, this); });
     });
 #endif
 #ifdef HAVE_HIDAPI
-    auto* rc28Action = controllersMenu->addAction("Icom RC-28 Remote Encoder...");
+    auto* rc28Action = controllersMenu->addAction(tr("Icom RC-28 Remote Encoder..."));
     connect(rc28Action, &QAction::triggered, this, [this] {
         // A canon dialog, so not showOrRaisePersistent(): that applies View →
         // Frameless Window, which a CanonWindow does not follow.
@@ -613,7 +629,7 @@ void MainWindow::buildMenuBar()
         m_rc28MappingDialog->activateWindow();
     });
 #endif
-    auto* ulanziAction = controllersMenu->addAction("Ulanzi Dial Mapping...");
+    auto* ulanziAction = controllersMenu->addAction(tr("Ulanzi Dial Mapping..."));
     connect(ulanziAction, &QAction::triggered, this, [this] {
 #ifdef HAVE_MIDI
         MidiControlManager* midi = m_midiControl;
@@ -633,7 +649,7 @@ void MainWindow::buildMenuBar()
         m_ulanziMapperDialog->activateWindow();
     });
     settingsMenu->addSeparator();
-    auto* usbCablesAction = settingsMenu->addAction("USB Cables...");
+    auto* usbCablesAction = settingsMenu->addAction(tr("USB Cables..."));
     connect(usbCablesAction, &QAction::triggered, this, [this] {
         openRadioSetupPage(QStringLiteral("USB Cables"));
     });
@@ -641,7 +657,7 @@ void MainWindow::buildMenuBar()
 
     m_keyboardShortcutsEnabled = AppSettings::instance()
         .value("KeyboardShortcutsEnabled", "False").toString() == "True";
-    auto* kbAct = settingsMenu->addAction("Keyboard Shortcuts");
+    auto* kbAct = settingsMenu->addAction(tr("Keyboard Shortcuts"));
     kbAct->setCheckable(true);
     kbAct->setChecked(m_keyboardShortcutsEnabled);
     connect(kbAct, &QAction::toggled, this, [this](bool on) {
@@ -654,7 +670,7 @@ void MainWindow::buildMenuBar()
         AppSettings::instance().setValue("KeyboardShortcutsEnabled", on ? "True" : "False");
         AppSettings::instance().save();
     });
-    auto* configShortcutsAct = settingsMenu->addAction("Configure Shortcuts...");
+    auto* configShortcutsAct = settingsMenu->addAction(tr("Configure Shortcuts..."));
     configShortcutsAct->setMenuRole(QAction::NoRole);
     connect(configShortcutsAct, &QAction::triggered, this, [this] {
         ShortcutDialog dlg(&m_shortcutManager, this);
@@ -663,7 +679,7 @@ void MainWindow::buildMenuBar()
     });
     settingsMenu->addSeparator();
 
-    auto* spotsAction = settingsMenu->addAction("SpotHub...");
+    auto* spotsAction = settingsMenu->addAction(tr("SpotHub..."));
     connect(spotsAction, &QAction::triggered, this, [this] {
         const bool wasFresh = showOrRaiseCanon(m_spotHubDialog, [this] {
             return new DxClusterDialog(m_dxCluster, m_rbnClient, m_wsjtxClient,
@@ -837,18 +853,18 @@ void MainWindow::buildMenuBar()
         });
         connect(dlg, &QDialog::finished, this, refreshSpots);  // refresh on close
     });
-    auto* multiFlexAction = settingsMenu->addAction("multiFLEX...");
+    auto* multiFlexAction = settingsMenu->addAction(tr("multiFLEX..."));
     m_multiFlexAction = multiFlexAction;   // hidden by applyCapabilitiesToUi()
                                            // on every non-Flex family
     connect(multiFlexAction, &QAction::triggered,
             this, &MainWindow::showMultiFlexDialog);
     // m_titleBar connect deferred — see after TitleBar creation (~line 2530)
-    m_txBandAction = settingsMenu->addAction("TX Band Settings...");
+    m_txBandAction = settingsMenu->addAction(tr("TX Band Settings..."));
     m_txBandAction->setMenuRole(QAction::NoRole);   // prevent macOS auto-reparenting (#883)
     auto* txBandAct = m_txBandAction;
     connect(txBandAct, &QAction::triggered, this, [this] {
         if (!m_radioModel.isConnected()) {
-            statusBar()->showMessage("Not connected to radio", 3000);
+            statusBar()->showMessage(tr("Not connected to radio"), 3000);
             return;
         }
         showOrRaiseCanon(m_txBandDialog, [this] { return new TxBandDialog(&m_radioModel, this); });
@@ -856,7 +872,7 @@ void MainWindow::buildMenuBar()
 
     // Inhibit during TUNE submenu — user selects which TX outputs to suppress.
     // Uses QWidgetAction with QCheckBox so the menu stays open for multi-select.
-    auto* tuneInhibitMenu = settingsMenu->addMenu("Inhibit during TUNE");
+    auto* tuneInhibitMenu = settingsMenu->addMenu(tr("Inhibit during TUNE"));
     tuneInhibitMenu->setObjectName(QStringLiteral("tuneInhibitMenu"));
     // Kept as a member so applyCapabilitiesToUi can dim it (with TX Band
     // Settings) on backends with no Flex command plane — doctrine (#5263):
@@ -866,7 +882,7 @@ void MainWindow::buildMenuBar()
     auto& settings = AppSettings::instance();
     struct InhibitDef { const char* label; const char* key; };
     static const InhibitDef inhibitDefs[] = {
-        {"None",   "TuneInhibitNone"},
+        {QT_TR_NOOP("None"), "TuneInhibitNone"},
         {"ACC TX", "TuneInhibitAccTx"},
         {"TX1",    "TuneInhibitTx1"},
         {"TX2",    "TuneInhibitTx2"},
@@ -878,7 +894,7 @@ void MainWindow::buildMenuBar()
     QList<QAction*> legacyInhibitActions;
 
     for (const auto& def : inhibitDefs) {
-        auto* cb = new QCheckBox(def.label);
+        auto* cb = new QCheckBox(tr(def.label));
         cb->setObjectName(QLatin1String(def.key));
         cb->setAccessibleName(tr("Inhibit %1 during TUNE").arg(QLatin1String(def.label)));
         AetherSDR::ThemeManager::instance().applyStyleSheet(cb, "QCheckBox { color: {{color.text.primary}}; padding: 4px 12px; }"
@@ -1012,7 +1028,7 @@ void MainWindow::buildMenuBar()
     connect(&m_radioModel, &RadioModel::tuneOutputControlChanged, this,
             syncTuneOutputOwnership);
 
-    auto* settingsBrowserAction = settingsMenu->addAction("Settings Browser...");
+    auto* settingsBrowserAction = settingsMenu->addAction(tr("Settings Browser..."));
     settingsBrowserAction->setMenuRole(QAction::NoRole);  // "Settings" in the
                                                           // title — macOS #883
     connect(settingsBrowserAction, &QAction::triggered, this, [this] {
@@ -1022,7 +1038,7 @@ void MainWindow::buildMenuBar()
     settingsMenu->addSeparator();
 
     // CAT: unified port manager (rigctld / TS-2000 / FlexCAT per port)
-    auto* autoCatAction = settingsMenu->addAction("Autostart CAT with AetherSDR");
+    auto* autoCatAction = settingsMenu->addAction(tr("Autostart CAT with AetherSDR"));
     autoCatAction->setCheckable(true);
     autoCatAction->setChecked(
         AppSettings::instance().value("CatEnabled", "False").toString() == "True");
@@ -1033,7 +1049,7 @@ void MainWindow::buildMenuBar()
         applyCatPortCount();
     });
 
-    auto* autoTciAction = settingsMenu->addAction("Autostart TCI with AetherSDR");
+    auto* autoTciAction = settingsMenu->addAction(tr("Autostart TCI with AetherSDR"));
     autoTciAction->setCheckable(true);
     autoTciAction->setChecked(
         AppSettings::instance().value("AutoStartTCI", "False").toString() == "True");
@@ -1066,7 +1082,7 @@ void MainWindow::buildMenuBar()
         }
     }
 #else
-    auto* autoDaxAction = settingsMenu->addAction("Autostart DAX with AetherSDR");
+    auto* autoDaxAction = settingsMenu->addAction(tr("Autostart DAX with AetherSDR"));
     m_autoDaxAction = autoDaxAction;
     auto* daxAvailability = new ControlAvailabilityRegistry(m_radioModel, this);
     daxAvailability->registerAction(autoDaxAction, tr("DAX audio export is unavailable for this receiver in this build."),
@@ -1103,13 +1119,13 @@ void MainWindow::buildMenuBar()
     // See AudioEngine::setRadeMode().
 
     // ── Profiles menu ──────────────────────────────────────────────────────
-    m_profilesMenu = menuBar()->addMenu("&Profiles");
-    auto* profileMgrAct = m_profilesMenu->addAction("Profile Manager...");
+    m_profilesMenu = menuBar()->addMenu(tr("&Profiles"));
+    auto* profileMgrAct = m_profilesMenu->addAction(tr("Profile Manager..."));
     connect(profileMgrAct, &QAction::triggered, this, [this] {
         showOrRaiseCanon(m_profileManagerDialog,
                          [this] { return new ProfileManagerDialog(&m_radioModel, this); });
     });
-    auto* profileImportExportAct = m_profilesMenu->addAction("Import/Export Profiles...");
+    auto* profileImportExportAct = m_profilesMenu->addAction(tr("Import/Export Profiles..."));
     connect(profileImportExportAct, &QAction::triggered, this, [this] {
         showOrRaiseCanon(m_profileImportExportDialog,
                          [this] { return new ProfileImportExportDialog(&m_radioModel, this); });
@@ -1146,10 +1162,10 @@ void MainWindow::buildMenuBar()
 
     // Tools contains the operator's frequently used actions, so keep it ahead
     // of the less frequently changed display options in View.
-    auto* toolsMenu = menuBar()->addMenu("&Tools");
+    auto* toolsMenu = menuBar()->addMenu(tr("&Tools"));
     toolsMenu->setToolTipsVisible(true);
 
-    auto* viewMenu = menuBar()->addMenu("&View");
+    auto* viewMenu = menuBar()->addMenu(tr("&View"));
     viewMenu->setToolTipsVisible(true);  // see settingsMenu above (#5546)
 
     // Workspace canvas (RFC #4887). The Enabled state persists in the workspace
@@ -1157,25 +1173,25 @@ void MainWindow::buildMenuBar()
     // startup and enabledChanged corrects the action if enabling fails. Edit
     // Layout arms placement and is session-transient; enabled-but-locked is the
     // operating posture.
-    QMenu* wsMenu = viewMenu->addMenu("Workspace &Canvas");
-    m_workspaceCanvasAction = wsMenu->addAction("&Enabled");
+    QMenu* wsMenu = viewMenu->addMenu(tr("Workspace &Canvas"));
+    m_workspaceCanvasAction = wsMenu->addAction(tr("&Enabled"));
     m_workspaceCanvasAction->setCheckable(true);
     connect(m_workspaceCanvasAction, &QAction::toggled, this,
             [this](bool on) { toggleWorkspaceCanvas(on); });
-    m_workspaceEditAction = wsMenu->addAction("Edit &Layout");
+    m_workspaceEditAction = wsMenu->addAction(tr("Edit &Layout"));
     m_workspaceEditAction->setCheckable(true);
     m_workspaceEditAction->setEnabled(false);   // armed by enabledChanged
 
     // The workspace switcher (phase 6): rebuilt on every open so the list,
     // check states and bindings are never stale.
     wsMenu->addSeparator();
-    QMenu* switcher = wsMenu->addMenu("&Workspaces");
+    QMenu* switcher = wsMenu->addMenu(tr("&Workspaces"));
     connect(switcher, &QMenu::aboutToShow, this,
             [this, switcher] { rebuildWorkspaceSwitcherMenu(switcher); });
 
     // Additional canvas windows (phase 7): rebuilt on every open, same
     // staleness rule as the switcher.
-    QMenu* canvasWindows = wsMenu->addMenu("Canvas Wi&ndows");
+    QMenu* canvasWindows = wsMenu->addMenu(tr("Canvas Wi&ndows"));
     connect(canvasWindows, &QMenu::aboutToShow, this,
             [this, canvasWindows] { rebuildCanvasWindowsMenu(canvasWindows); });
 
@@ -1208,7 +1224,7 @@ void MainWindow::buildMenuBar()
     }
 
     // Band Plan submenu — Off / Small / Medium / Large / Huge
-    auto* bandPlanMenu = viewMenu->addMenu("Band Plan");
+    auto* bandPlanMenu = viewMenu->addMenu(tr("Band Plan"));
     // Use contains() to distinguish an explicit "Off" (0) from an absent key.
     // Without it, .toInt() returns 0 for both cases and the legacy migration
     // always promotes a saved "Off" back to Small (6) on next launch. (#3358)
@@ -1221,8 +1237,10 @@ void MainWindow::buildMenuBar()
     }
     auto* bpGroup = new QActionGroup(bandPlanMenu);
     struct BpOption { const char* label; int pt; };
-    for (auto [label, pt] : {BpOption{"Off", 0}, {"Small", 6}, {"Medium", 10}, {"Large", 12}, {"Huge", 16}}) {
-        auto* act = bandPlanMenu->addAction(label);
+    for (auto [label, pt] : {BpOption{QT_TR_NOOP("Off"), 0}, {QT_TR_NOOP("Small"), 6},
+                             {QT_TR_NOOP("Medium"), 10}, {QT_TR_NOOP("Large"), 12},
+                             {QT_TR_NOOP("Huge"), 16}}) {
+        auto* act = bandPlanMenu->addAction(tr(label));
         act->setCheckable(true);
         act->setChecked(pt == savedBpSize);
         bpGroup->addAction(act);
@@ -1238,7 +1256,7 @@ void MainWindow::buildMenuBar()
     bandPlanMenu->addSeparator();
     const bool bpShowSpots =
         AppSettings::instance().value("BandPlanShowSpots", "True").toString() == "True";
-    auto* spotsAct = bandPlanMenu->addAction("Show Spots");
+    auto* spotsAct = bandPlanMenu->addAction(tr("Show Spots"));
     spotsAct->setCheckable(true);
     spotsAct->setChecked(bpShowSpots);
     connect(spotsAct, &QAction::toggled, this, [this](bool on) {
@@ -1267,7 +1285,7 @@ void MainWindow::buildMenuBar()
     // setActiveTheme() handles persistence + emits themeChanged so every
     // widget registered through applyStyleSheet re-themes on the next
     // paint, no app restart required.
-    auto* themeMenu = viewMenu->addMenu("Theme");
+    auto* themeMenu = viewMenu->addMenu(tr("Theme"));
     auto* themeGroup = new QActionGroup(themeMenu);
     auto rebuildThemeMenu = [themeMenu, themeGroup]() {
         themeMenu->clear();
@@ -1297,7 +1315,7 @@ void MainWindow::buildMenuBar()
     // Theme submenu above (which switches between saved themes);
     // the editor is for authoring a new one.  Open-on-demand; only
     // one instance at a time, cleaned up via WA_DeleteOnClose.
-    auto* themeEditorAct = viewMenu->addAction("Theme Editor…");
+    auto* themeEditorAct = viewMenu->addAction(tr("Theme Editor…"));
     connect(themeEditorAct, &QAction::triggered, this, [this] {
         showOrRaiseCanon(m_themeEditorDialog,
                          [this] { return new ThemeEditorDialog(this); });
@@ -1305,7 +1323,7 @@ void MainWindow::buildMenuBar()
 
     // Global defaults for new slices. Existing VFO flag controls remain
     // per-slice overrides; choosing here also applies to every live slice.
-    auto* markerWidthMenu = viewMenu->addMenu("VFO Marker Size");
+    auto* markerWidthMenu = viewMenu->addMenu(tr("VFO Marker Size"));
     auto* markerWidthGroup = new QActionGroup(markerWidthMenu);
     markerWidthGroup->setExclusive(true);
     // Re-read on every open rather than only at build time: Settings ▸ Reset
@@ -1318,10 +1336,10 @@ void MainWindow::buildMenuBar()
             action->setChecked(action->data().toInt() == width);
     });
     for (const auto& option : {
-             std::pair<const char*, int>{"Off", 0},
-             {"1 px", 1},
-             {"3 px", 3}}) {
-        auto* action = markerWidthMenu->addAction(option.first);
+             std::pair<const char*, int>{QT_TR_NOOP("Off"), 0},
+             {QT_TR_NOOP("1 px"), 1},
+             {QT_TR_NOOP("3 px"), 3}}) {
+        auto* action = markerWidthMenu->addAction(tr(option.first));
         action->setCheckable(true);
         action->setData(option.second);
         action->setChecked(option.second == VfoWidget::defaultMarkerWidth());
@@ -1334,7 +1352,7 @@ void MainWindow::buildMenuBar()
         });
     }
 
-    auto* vfoFontMenu = viewMenu->addMenu("VFO Font Size");
+    auto* vfoFontMenu = viewMenu->addMenu(tr("VFO Font Size"));
     auto* vfoFontGroup = new QActionGroup(vfoFontMenu);
     vfoFontGroup->setExclusive(true);
     connect(vfoFontMenu, &QMenu::aboutToShow, this, [vfoFontGroup] {
@@ -1345,10 +1363,10 @@ void MainWindow::buildMenuBar()
     });
     for (const auto& option : {
              std::pair<const char*, VfoDisplayDefaults::FrequencySize>{
-                 "Small", VfoDisplayDefaults::FrequencySize::Small},
-             {"Medium", VfoDisplayDefaults::FrequencySize::Medium},
-             {"Large", VfoDisplayDefaults::FrequencySize::Large}}) {
-        auto* action = vfoFontMenu->addAction(option.first);
+                 QT_TR_NOOP("Small"), VfoDisplayDefaults::FrequencySize::Small},
+             {QT_TR_NOOP("Medium"), VfoDisplayDefaults::FrequencySize::Medium},
+             {QT_TR_NOOP("Large"), VfoDisplayDefaults::FrequencySize::Large}}) {
+        auto* action = vfoFontMenu->addAction(tr(option.first));
         action->setObjectName(QStringLiteral("vfoFontSize") + QLatin1String(option.first));
         action->setCheckable(true);
         action->setData(static_cast<int>(option.second));
@@ -1362,7 +1380,7 @@ void MainWindow::buildMenuBar()
         });
     }
 
-    auto* filterEdgesMenu = viewMenu->addMenu("VFO Filter Edge");
+    auto* filterEdgesMenu = viewMenu->addMenu(tr("VFO Filter Edge"));
     auto* filterEdgesGroup = new QActionGroup(filterEdgesMenu);
     filterEdgesGroup->setExclusive(true);
     const bool filterEdgesHidden = VfoWidget::defaultFilterEdgesHidden();
@@ -1372,9 +1390,9 @@ void MainWindow::buildMenuBar()
             action->setChecked(action->data().toBool() == hidden);
     });
     for (const auto& option : {
-             std::pair<const char*, bool>{"Show", false},
-             {"Hide", true}}) {
-        auto* action = filterEdgesMenu->addAction(option.first);
+             std::pair<const char*, bool>{QT_TR_NOOP("Show"), false},
+             {QT_TR_NOOP("Hide"), true}}) {
+        auto* action = filterEdgesMenu->addAction(tr(option.first));
         action->setCheckable(true);
         action->setData(option.second);
         action->setChecked(option.second == filterEdgesHidden);
@@ -1387,7 +1405,7 @@ void MainWindow::buildMenuBar()
         });
     }
 
-    auto* singleClickTuneAct = viewMenu->addAction("Single-Click to Tune");
+    auto* singleClickTuneAct = viewMenu->addAction(tr("Single-Click to Tune"));
     singleClickTuneAct->setCheckable(true);
     singleClickTuneAct->setChecked(
         AppSettings::instance().value("SingleClickTune", "False").toString() == "True");
@@ -1398,7 +1416,7 @@ void MainWindow::buildMenuBar()
         AppSettings::instance().save();
     });
 
-    auto* panFollowVfoAct = viewMenu->addAction("Pan Follows VFO");
+    auto* panFollowVfoAct = viewMenu->addAction(tr("Pan Follows VFO"));
     panFollowVfoAct->setCheckable(true);
     panFollowVfoAct->setChecked(
         AppSettings::instance().value("PanFollowVfo", "True").toString() == "True");
@@ -1417,7 +1435,7 @@ void MainWindow::buildMenuBar()
         AppSettings::instance().value("SHistoryQrmEnabled", "False").toString() == "True";
 
     // UI Scale submenu — sets QT_SCALE_FACTOR, applies on restart
-    auto* scaleMenu = viewMenu->addMenu("UI Scale");
+    auto* scaleMenu = viewMenu->addMenu(tr("UI Scale"));
     int savedScale = AppSettings::instance().value("UiScalePercent", "100").toInt();
     auto* scaleGroup = new QActionGroup(scaleMenu);
     for (int pct : {75, 85, 100, 110, 125, 150, 175, 200}) {
@@ -1430,30 +1448,50 @@ void MainWindow::buildMenuBar()
         });
     }
     scaleMenu->addSeparator();
-    auto* zoomInAct = scaleMenu->addAction("Zoom In");
+    auto* zoomInAct = scaleMenu->addAction(tr("Zoom In"));
     zoomInAct->setShortcut(QKeySequence("Ctrl+="));
     connect(zoomInAct, &QAction::triggered, this, [this] { stepUiScale(+1); });
-    auto* zoomOutAct = scaleMenu->addAction("Zoom Out");
+    auto* zoomOutAct = scaleMenu->addAction(tr("Zoom Out"));
     zoomOutAct->setShortcut(QKeySequence("Ctrl+-"));
     connect(zoomOutAct, &QAction::triggered, this, [this] { stepUiScale(-1); });
-    auto* zoomResetAct = scaleMenu->addAction("Reset (100%)");
+    auto* zoomResetAct = scaleMenu->addAction(tr("Reset (100%)"));
     zoomResetAct->setShortcut(QKeySequence("Ctrl+0"));
     connect(zoomResetAct, &QAction::triggered, this, [this] { applyUiScale(100); });
 
-    auto* resetOrderAct = viewMenu->addAction("Reset Applet Order");
+    // Interface language. Like UI Scale, it applies on restart: windows take
+    // their texts once, when they are built.
+    const QList<UiLanguage::Option> languages = UiLanguage::available();
+    if (languages.size() > 1) {
+        // Bilingual on purpose, so it can be found from either language.
+        auto* languageMenu = viewMenu->addMenu(QString::fromUtf8("Language / Язык"));
+        languageMenu->setObjectName(QStringLiteral("uiLanguageMenu"));
+        auto* languageGroup = new QActionGroup(languageMenu);
+        const QString currentLanguage = UiLanguage::current();
+        for (const UiLanguage::Option& option : languages) {
+            auto* act = languageMenu->addAction(option.name);
+            act->setObjectName(QStringLiteral("uiLanguage_") + option.code);
+            act->setCheckable(true);
+            act->setChecked(option.code == currentLanguage);
+            languageGroup->addAction(act);
+            connect(act, &QAction::triggered, this,
+                    [this, code = option.code] { applyUiLanguage(code); });
+        }
+    }
+
+    auto* resetOrderAct = viewMenu->addAction(tr("Reset Applet Order"));
     connect(resetOrderAct, &QAction::triggered, this, [this] {
         m_appletPanel->resetOrder();
     });
 
-    auto* pskMapAction = viewMenu->addAction("AetherMap...");
+    auto* pskMapAction = viewMenu->addAction(tr("AetherMap..."));
     pskMapAction->setMenuRole(QAction::NoRole);
     connect(pskMapAction, &QAction::triggered,
             this, &MainWindow::showPskReporterMapDialog);
 
-    auto* callsignLookupAct = viewMenu->addAction("Callsign Lookup...");
+    auto* callsignLookupAct = viewMenu->addAction(tr("Callsign Lookup..."));
     callsignLookupAct->setMenuRole(QAction::NoRole);
     callsignLookupAct->setShortcut(QKeySequence("Ctrl+Shift+L"));
-    callsignLookupAct->setToolTip("Look up a callsign on QRZ.com");
+    callsignLookupAct->setToolTip(tr("Look up a callsign on QRZ.com"));
     connect(callsignLookupAct, &QAction::triggered,
             this, [this] { showCallsignLookupDialog(); });
 
@@ -1463,7 +1501,7 @@ void MainWindow::buildMenuBar()
 #endif
 
     viewMenu->addSeparator();
-    m_minimalModeAction = viewMenu->addAction("Minimal Mode\tCtrl+Shift+M");
+    m_minimalModeAction = viewMenu->addAction(tr("Minimal Mode\tCtrl+Shift+M"));
     m_minimalModeAction->setCheckable(true);
     m_minimalModeAction->setChecked(
         AppSettings::instance().value("MinimalModeEnabled", "False").toString() == "True");
@@ -1471,20 +1509,20 @@ void MainWindow::buildMenuBar()
         toggleMinimalMode(on);
     });
 
-    auto* framelessAct = viewMenu->addAction("Frameless Window");
+    auto* framelessAct = viewMenu->addAction(tr("Frameless Window"));
     framelessAct->setCheckable(true);
     framelessAct->setShortcut(QKeySequence("Ctrl+Shift+F"));
     framelessAct->setToolTip(
-        "Hide the OS title bar.  Drag the AetherSDR title bar to move,\n"
+        tr("Hide the OS title bar.  Drag the AetherSDR title bar to move,\n"
         "double-click to maximize, or use the min/max/close buttons on\n"
-        "the right.  Toggle off if your compositor mishandles it.");
+        "the right.  Toggle off if your compositor mishandles it."));
     framelessAct->setChecked(
         AppSettings::instance().value("FramelessWindow", "True").toString() == "True");
     connect(framelessAct, &QAction::toggled, this, [this](bool on) {
         setFramelessWindow(on);
     });
 
-    auto* propForecastAct = viewMenu->addAction("Propagation Conditions");
+    auto* propForecastAct = viewMenu->addAction(tr("Propagation Conditions"));
     propForecastAct->setCheckable(true);
     propForecastAct->setChecked(
         AppSettings::instance().value("PropForecastEnabled", "False").toString() == "True");
@@ -1505,7 +1543,7 @@ void MainWindow::buildMenuBar()
         }
     });
 
-    auto* packetDecoderAction = viewMenu->addAction("AetherModem...");
+    auto* packetDecoderAction = viewMenu->addAction(tr("AetherModem..."));
     packetDecoderAction->setMenuRole(QAction::NoRole);
     connect(packetDecoderAction, &QAction::triggered,
             this, &MainWindow::showAx25HfPacketDecodeDialog);
@@ -1513,14 +1551,14 @@ void MainWindow::buildMenuBar()
     // Copy Assist's menu entry lives on Tools; the status-bar "ASR" toggle and
     // the keyboard shortcut drive the same showCopyAssist() path.
 
-    auto* smartSpotAct = viewMenu->addAction("Smart Spot Filtering");
+    auto* smartSpotAct = viewMenu->addAction(tr("Smart Spot Filtering"));
     smartSpotAct->setCheckable(true);
     smartSpotAct->setToolTip(
-        "Dim SSB spots that have no detected voice signal within ±1 kHz.\n"
+        tr("Dim SSB spots that have no detected voice signal within ±1 kHz.\n"
         "Spots on active frequencies remain at full brightness;\n"
         "unoccupied spots fade to 20% opacity (default, adjustable in\n"
         "SpotHub → Display → Signal History).  CW and digital spots\n"
-        "are unaffected.  Requires Signal History to be enabled.");
+        "are unaffected.  Requires Signal History to be enabled."));
     m_smartSpotFilterEnabled =
         AppSettings::instance().value("SmartSpotFilterEnabled", "False").toString() == "True";
     smartSpotAct->setChecked(m_smartSpotFilterEnabled);
@@ -1543,7 +1581,7 @@ void MainWindow::buildMenuBar()
     connect(m_liveCwContactsAction, &QAction::toggled,
             this, &MainWindow::setLiveCwContactsVisible);
 
-    auto* fpsMetersAct = viewMenu->addAction("FPS Meters");
+    auto* fpsMetersAct = viewMenu->addAction(tr("FPS Meters"));
     fpsMetersAct->setCheckable(true);
     fpsMetersAct->setShortcut(QKeySequence("Ctrl+F"));
     fpsMetersAct->setChecked(
@@ -1560,7 +1598,7 @@ void MainWindow::buildMenuBar()
     });
 
     viewMenu->addSeparator();
-    auto* heartbeatBlinkAct = viewMenu->addAction("Blink Status Indicator");
+    auto* heartbeatBlinkAct = viewMenu->addAction(tr("Blink Status Indicator"));
     heartbeatBlinkAct->setCheckable(true);
     heartbeatBlinkAct->setChecked(
         AppSettings::instance().value("HeartbeatBlinkEnabled", "True").toString() == "True");
@@ -1576,7 +1614,7 @@ void MainWindow::buildMenuBar()
     // Destructive client-store reset: a Settings action, not a Help one (#5570).
     // NoRole is required — macOS would otherwise read "Settings" as a
     // Preferences action and reparent it into the application menu (#883).
-    auto* resetSettingsAction = settingsMenu->addAction("Reset Settings...", this, [this] {
+    auto* resetSettingsAction = settingsMenu->addAction(tr("Reset Settings..."), this, [this] {
         SupportDialog::resetSettings(this);
     });
     resetSettingsAction->setMenuRole(QAction::NoRole);
@@ -1589,7 +1627,7 @@ void MainWindow::buildMenuBar()
     // and the arrangement is the operator's to pick. Shares one handler with the
     // status-bar +PAN affordance so PanadapterLayout is written and applied on
     // both routes instead of only one.
-    auto* addPanAction = toolsMenu->addAction("Add Panadapter...");
+    auto* addPanAction = toolsMenu->addAction(tr("Add Panadapter..."));
     m_addPanAction = addPanAction;
     addPanAction->setEnabled(false);
     connect(addPanAction, &QAction::triggered,
@@ -1597,7 +1635,7 @@ void MainWindow::buildMenuBar()
 
     // AetherRX and AetherTX sit together (#7384). AetherRX opens a dialog and
     // is not checkable.
-    auto* dspAction = toolsMenu->addAction("AetherRX...");
+    auto* dspAction = toolsMenu->addAction(tr("AetherRX..."));
     dspAction->setMenuRole(QAction::NoRole);        // prevent macOS auto-reparenting (#883)
     connect(dspAction, &QAction::triggered, this, [this] {
         ensureAetherRxDialog();
@@ -1608,7 +1646,7 @@ void MainWindow::buildMenuBar()
     // every one of these handlers can legitimately decline (no active pan, keyer
     // indicator disabled), which would otherwise leave the menu asserting a
     // panel is open when it is not.
-    auto* aetherialAction = toolsMenu->addAction("AetherTX...");
+    auto* aetherialAction = toolsMenu->addAction(tr("AetherTX..."));
     m_aetherialAction = aetherialAction;
     aetherialAction->setCheckable(true);
     connect(aetherialAction, &QAction::triggered, this, [this] {
@@ -1616,7 +1654,7 @@ void MainWindow::buildMenuBar()
         updateToolsMenuState();
     });
 
-    auto* cwKeyerAction = toolsMenu->addAction("CW Keyer");
+    auto* cwKeyerAction = toolsMenu->addAction(tr("CW Keyer"));
     m_cwKeyerAction = cwKeyerAction;
     cwKeyerAction->setCheckable(true);
     cwKeyerAction->setEnabled(false);
@@ -1626,7 +1664,7 @@ void MainWindow::buildMenuBar()
     });
 
 #ifdef AETHER_ASR_ENABLED
-    auto* copyAssistAction = toolsMenu->addAction("Copy Assist");
+    auto* copyAssistAction = toolsMenu->addAction(tr("Copy Assist"));
     m_copyAssistAction = copyAssistAction;
     copyAssistAction->setCheckable(true);
     copyAssistAction->setEnabled(false);
@@ -1637,7 +1675,7 @@ void MainWindow::buildMenuBar()
 #endif
 
     // Outside the ASR guard: without Copy Assist it follows CW Keyer.
-    auto* voiceKeyerAction = toolsMenu->addAction("Digital Voice Keyer");
+    auto* voiceKeyerAction = toolsMenu->addAction(tr("Digital Voice Keyer"));
     m_voiceKeyerAction = voiceKeyerAction;
     voiceKeyerAction->setCheckable(true);
     voiceKeyerAction->setEnabled(false);
@@ -1648,7 +1686,7 @@ void MainWindow::buildMenuBar()
 
     viewMenu->removeAction(packetDecoderAction);
     toolsMenu->addAction(packetDecoderAction);
-    auto* kiwiAction = toolsMenu->addAction("Configure KiwiSDR...");
+    auto* kiwiAction = toolsMenu->addAction(tr("Configure KiwiSDR..."));
     kiwiAction->setMenuRole(QAction::NoRole);
     connect(kiwiAction, &QAction::triggered, this, [this] {
         openRadioSetupPage(QStringLiteral("Antennas"));
@@ -1660,14 +1698,14 @@ void MainWindow::buildMenuBar()
     labAction->setStatusTip(tr("Open the Stick Pro analyzer workspace; RF isolation is required"));
     connect(labAction, &QAction::triggered, this, &MainWindow::showAetherLab);
 
-    auto* swrScanAction = toolsMenu->addAction("Start SWR Scan...");
+    auto* swrScanAction = toolsMenu->addAction(tr("Start SWR Scan..."));
     m_swrScanAction = swrScanAction;
     swrScanAction->setEnabled(false);
     swrScanAction->setProperty(kTxKeyingProperty, true);
     connect(swrScanAction, &QAction::triggered, this, [this] {
         startSwrSweep();
     });
-    auto* preTuneAction = toolsMenu->addAction("Pre-tune ATU Bands...");
+    auto* preTuneAction = toolsMenu->addAction(tr("Pre-tune ATU Bands..."));
     m_preTuneAction = preTuneAction;
     preTuneAction->setEnabled(false);
     preTuneAction->setProperty(kTxKeyingProperty, true);
@@ -1676,7 +1714,7 @@ void MainWindow::buildMenuBar()
             m_appletPanel->txApplet()->openPreTuneDialog();
         }
     });
-    auto* clearAtuAction = toolsMenu->addAction("Clear ATU Memories...");
+    auto* clearAtuAction = toolsMenu->addAction(tr("Clear ATU Memories..."));
     m_clearAtuAction = clearAtuAction;
     clearAtuAction->setEnabled(false);
     connect(clearAtuAction, &QAction::triggered, this, [this] {
@@ -1693,7 +1731,7 @@ void MainWindow::buildMenuBar()
     // No kTxKeyingProperty: calibration listens to the noise floor, it does
     // not key the transmitter like the two sweeps above it.
     auto* agcTCalibrationAction = toolsMenu->addAction(
-        "Calibrate AGC-T...", this, [this] {
+        tr("Calibrate AGC-T..."), this, [this] {
         if (auto* s = activeSlice()) {
             showAgcCalibrationDialog(s->sliceId());
         }
@@ -1720,14 +1758,14 @@ void MainWindow::buildMenuBar()
     // disabled (not hidden, and not permissive while disconnected: no radio, no
     // converter). QAction has no accessibleDescription, so the reason goes in
     // the status tip, cleared again when the entry is live.
-    auto* bandscopeAct = toolsMenu->addAction("Wideband Bandscope...");
+    auto* bandscopeAct = toolsMenu->addAction(tr("Wideband Bandscope..."));
     bandscopeAct->setMenuRole(QAction::NoRole);
     bandscopeAct->setToolTip(
-        "The radio's converter, before tuning and filtering");
+        tr("The radio's converter, before tuning and filtering"));
     bandscopeAct->setEnabled(false);
     bandscopeAct->setStatusTip(
-        "Unavailable: no radio is connected that provides a wideband "
-        "converter view.");
+        tr("Unavailable: no radio is connected that provides a wideband "
+        "converter view."));
     connect(&m_radioModel, &RadioModel::capabilitiesChanged, bandscopeAct,
             [bandscopeAct](bool connected, const RadioCapabilities& caps) {
         const bool on = connected && caps.widebandConverterView.has_value();
@@ -1735,24 +1773,24 @@ void MainWindow::buildMenuBar()
         bandscopeAct->setStatusTip(on
             ? QString()
             : (connected
-                   ? QStringLiteral("Unavailable: this radio does not provide "
+                   ? tr("Unavailable: this radio does not provide "
                                     "a wideband converter view.")
-                   : QStringLiteral("Unavailable: no radio is connected.")));
+                   : tr("Unavailable: no radio is connected.")));
     });
     connect(bandscopeAct, &QAction::triggered, this, [this] {
         showOrRaisePersistent(m_bandscopeDialog, &m_radioModel);
     });
 
     toolsMenu->addSeparator();
-    toolsMenu->addAction("Radio Health...", this, [this] {
+    toolsMenu->addAction(tr("Radio Health..."), this, [this] {
         showOrRaiseCanon(m_radioHealthDialog,
                          [this] { return new RadioHealthDialog(&m_radioModel, this); });
     });
-    auto* gpsDashboardAction = toolsMenu->addAction("AetherGPS...", this, [this] {
+    auto* gpsDashboardAction = toolsMenu->addAction(tr("AetherGPS..."), this, [this] {
         showGpsLocationDialog();
     });
     toolsMenu->addAction(networkAction);
-    toolsMenu->addAction("Runtime Monitor...", this, [this] {
+    toolsMenu->addAction(tr("Runtime Monitor..."), this, [this] {
         showSystemInfoDialog();
     });
 
@@ -1766,7 +1804,7 @@ void MainWindow::buildMenuBar()
             [this] { updateToolsMenuState(); });
     updateToolsMenuState();
 
-    auto* windowMenu = menuBar()->addMenu("&Window");
+    auto* windowMenu = menuBar()->addMenu(tr("&Window"));
     const auto refreshWindowMenu = [this, windowMenu] {
         const auto shortcutText = [this](const QString& id) {
             const ShortcutManager::Action* action = m_shortcutManager.action(id);
@@ -1784,7 +1822,7 @@ void MainWindow::buildMenuBar()
     // dynamic list and displayed bindings refresh on every aboutToShow edge.
     refreshWindowMenu();
 
-    auto* helpMenu = menuBar()->addMenu("&Help");
+    auto* helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->setToolTipsVisible(true);  // a dimmed item states its reason on hover
 
     // ── Documentation ─────────────────────────────────────────────────────
@@ -1795,13 +1833,13 @@ void MainWindow::buildMenuBar()
 
     // ── Learn & news ──────────────────────────────────────────────────────
     // Orientation first: how to get going, the full manual, and what changed.
-    helpMenu->addAction("Getting Started...", this, [this]() {
+    helpMenu->addAction(tr("Getting Started..."), this, [this]() {
         showHelpGuide(QStringLiteral("Getting Started"), QStringLiteral(":/help/getting-started.md"));
     });
-    helpMenu->addAction("AetherSDR Help...", this, [this]() {
+    helpMenu->addAction(tr("AetherSDR Help..."), this, [this]() {
         showHelpGuide(QStringLiteral("AetherSDR Help"), QStringLiteral(":/help/aethersdr-help.md"));
     });
-    helpMenu->addAction("What's New...", this, [this]() {
+    helpMenu->addAction(tr("What's New..."), this, [this]() {
         showOrRaiseCanon(m_whatsNewDialog, [this] {
             return new WhatsNewDialog(QString(), QCoreApplication::applicationVersion(), this,
                                       false, true);
@@ -1811,14 +1849,14 @@ void MainWindow::buildMenuBar()
 
     // ── Feature guides ────────────────────────────────────────────────────
     // Deeper topic walkthroughs for specific parts of the app.
-    helpMenu->addAction("Understanding Noise Cancellation...", this, [this]() {
+    helpMenu->addAction(tr("Understanding Noise Cancellation..."), this, [this]() {
         showHelpGuide(QStringLiteral("Understanding Noise Cancellation"), QStringLiteral(":/help/understanding-noise-cancellation.md"));
     });
-    auto* controlsHelpAction = helpMenu->addAction("Configuring AetherSDR Controls...", this, [this]() {
+    auto* controlsHelpAction = helpMenu->addAction(tr("Configuring AetherSDR Controls..."), this, [this]() {
         showHelpGuide(QStringLiteral("Configuring AetherSDR Controls"), QStringLiteral(":/help/configuring-aethersdr-controls.md"));
     });
     controlsHelpAction->setMenuRole(QAction::NoRole); // prevent macOS auto-reparenting (#883)
-    auto* dataModesAction = helpMenu->addAction("Configuring Data Modes...", this, [this]() {
+    auto* dataModesAction = helpMenu->addAction(tr("Configuring Data Modes..."), this, [this]() {
         showHelpGuide(QStringLiteral("Configuring Data Modes"), QStringLiteral(":/help/understanding-data-modes.md"));
     });
     dataModesAction->setMenuRole(QAction::NoRole); // prevent macOS auto-reparenting (#883)
@@ -1827,22 +1865,22 @@ void MainWindow::buildMenuBar()
     // ── Community & feedback ──────────────────────────────────────────────
     // Outward-facing links: the website, donations, feature ideas, bug
     // reports, and how to contribute back.
-    helpMenu->addAction("AetherSDR Website", this, []() {
+    helpMenu->addAction(tr("AetherSDR Website"), this, []() {
         QDesktopServices::openUrl(QUrl("https://www.aethersdr.com"));
     });
-    helpMenu->addAction("Donate to AetherSDR", this, []() {
+    helpMenu->addAction(tr("Donate to AetherSDR"), this, []() {
         QDesktopServices::openUrl(QUrl("https://www.aethersdr.com/#sponsor"));
     });
-    helpMenu->addAction(QString::fromUtf8("Submit your Idea... \xF0\x9F\x92\xA1"),
+    helpMenu->addAction(tr("Submit your Idea... \xF0\x9F\x92\xA1"),
                         this, [this]() {
         if (m_titleBar) m_titleBar->showFeatureRequestDialog();
     });
     // "File an Issue" was previously buried inside the Support dialog; surface
     // it directly so reporting a bug is one click from the Help menu.
-    helpMenu->addAction("File an Issue...", this, [this]() {
+    helpMenu->addAction(tr("File an Issue..."), this, [this]() {
         SupportDialog::fileIssue(this, &m_radioModel, m_audio);
     });
-    helpMenu->addAction("Contributing to AetherSDR...", this, [this]() {
+    helpMenu->addAction(tr("Contributing to AetherSDR..."), this, [this]() {
         showHelpGuide(QStringLiteral("Contributing to AetherSDR"), QStringLiteral(":/help/contributing-to-aethersdr.md"));
     });
     helpMenu->addSeparator();
@@ -1850,14 +1888,14 @@ void MainWindow::buildMenuBar()
     // ── Diagnostics & maintenance ─────────────────────────────────────────
     // Tools for capturing logs, chasing slice problems, resetting local
     // settings, and staying up to date.
-    helpMenu->addAction("Support && Diagnostics...", this, [this]() {
+    helpMenu->addAction(tr("Support && Diagnostics..."), this, [this]() {
         showOrRaiseCanon(m_supportDialog, [this] {
             auto* dlg = new SupportDialog(this);
             dlg->setRadioModel(&m_radioModel);
             return dlg;
         });
     });
-    helpMenu->addAction("Slice Troubleshooting...", this, [this]() {
+    helpMenu->addAction(tr("Slice Troubleshooting..."), this, [this]() {
         auto* dlg = new SliceTroubleshootingDialog(
             &m_radioModel, m_audio, this,
             [this]() { return buildControlDevicesSnapshot(); },
@@ -1876,10 +1914,10 @@ void MainWindow::buildMenuBar()
         dlg->raise();
         dlg->activateWindow();
     });
-    helpMenu->addAction("Check for Updates...", this, [this]() {
+    helpMenu->addAction(tr("Check for Updates..."), this, [this]() {
         showUpdatesWindow(true);
     });
-    auto* autoUpdateAct = helpMenu->addAction("Check for Updates Automatically");
+    auto* autoUpdateAct = helpMenu->addAction(tr("Check for Updates Automatically"));
     m_autoUpdateAction = autoUpdateAct;
     autoUpdateAct->setCheckable(true);
     if (const QString store = UpdateChecker::storeName(); !store.isEmpty()) {
@@ -1892,13 +1930,12 @@ void MainWindow::buildMenuBar()
         autoUpdateAct->setToolTip(reason);
     } else {
         autoUpdateAct->setChecked(UpdateChecker::checkOnStartup());
-        autoUpdateAct->setStatusTip(QStringLiteral(
-            "Check for a newer release at startup, at most once a day, and show "
+        autoUpdateAct->setStatusTip(tr("Check for a newer release at startup, at most once a day, and show "
             "UPDATE in the title bar when there is one"));
         connect(autoUpdateAct, &QAction::toggled, this, &MainWindow::setAutomaticUpdateCheck);
     }
     helpMenu->addSeparator();
-    helpMenu->addAction("About AetherSDR", this, [this]{
+    helpMenu->addAction(tr("About AetherSDR"), this, [this]{
         // Styled to the AetherSDR style guide: an ambient ground, the gradient
         // wordmark, nested build details, and colour only from color.canon.*
         // and color.brand.* tokens.
@@ -1936,11 +1973,11 @@ void MainWindow::buildMenuBar()
                                        .arg(QCoreApplication::applicationVersion(),
                                             QStringLiteral(AETHER_BUILD_SHA)));
         version->setAlignment(Qt::AlignCenter);
-        version->setToolTip(QStringLiteral("Version and the commit this binary was built from."));
+        version->setToolTip(tr("Version and the commit this binary was built from."));
         tm.applyStyleSheet(version, "QLabel { color: {{color.canon.muted}}; font-size: 13px; background: transparent; }");
         vbox->addWidget(version);
 
-        auto* blurb = new QLabel(QStringLiteral("Cross-platform SmartSDR-compatible client\nfor FlexRadio transceivers."));
+        auto* blurb = new QLabel(tr("Cross-platform SmartSDR-compatible client\nfor FlexRadio transceivers."));
         blurb->setAlignment(Qt::AlignCenter);
         blurb->setWordWrap(true);
         tm.applyStyleSheet(blurb, "QLabel { color: {{color.canon.inkSoft}}; font-size: 13px; padding: 2px 0 4px 0; background: transparent; }");
@@ -2003,17 +2040,17 @@ void MainWindow::buildMenuBar()
         }
         // The renderer line comes from the active pan at dialog-open time,
         // after Qt has picked a real QRhi backend when the GPU path is active.
-        build->setToolTip(QStringLiteral("Build identity and active pan renderer. The SHA is captured "
+        build->setToolTip(tr("Build identity and active pan renderer. The SHA is captured "
                                          "when the binary is built."));
         vbox->addWidget(build);
 
         // Contributors live in the Contributor Logbook (points, weekly
         // awards, bios); the window links there instead of listing names.
-        auto* logbookButton = new QPushButton(QStringLiteral("Contributor Logbook  ↗"));
+        auto* logbookButton = new QPushButton(tr("Contributor Logbook  ↗"));
         logbookButton->setAccessibleName(QStringLiteral("Open the AetherSDR Contributor Logbook"));
         logbookButton->setAccessibleDescription(
             QStringLiteral("Opens the all-time standings at contributors.aethersdr.com in your browser."));
-        logbookButton->setToolTip(QStringLiteral("contributors.aethersdr.com"));
+        logbookButton->setToolTip(tr("contributors.aethersdr.com"));
         logbookButton->setCursor(Qt::PointingHandCursor);
         tm.applyStyleSheet(
             logbookButton,
@@ -2042,8 +2079,7 @@ void MainWindow::buildMenuBar()
         auto* footer = new QLabel(dlg->bodyWidget());
         auto setFooterText = [footer] {
             auto& tm = AetherSDR::ThemeManager::instance();
-            footer->setText(QStringLiteral(
-                "<div style='text-align:center;'>"
+            footer->setText(tr("<div style='text-align:center;'>"
                 "<p style='margin:0 0 6px 0;'>&copy; 2026 AetherSDR Contributors &middot; Licensed under "
                 "<a href='https://www.gnu.org/licenses/gpl-3.0.html' style='color:%1;'>GPLv3</a></p>"
                 "<p style='margin:0 0 8px 0;'><a href='https://github.com/aethersdr/AetherSDR' style='color:%1;'>"

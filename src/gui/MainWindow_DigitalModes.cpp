@@ -1821,7 +1821,7 @@ void MainWindow::showVoiceKeyerSourceMenu(const QPoint& globalPos)
     radioChoice->setEnabled(radioUnavailable.isEmpty());
     addChoice(QStringLiteral("Local — recordings on this computer"), VoiceKeyerSourceSetting::Local);
     menu.addSeparator();
-    QAction* openFolder = menu.addAction(QStringLiteral("Open Local Recordings Folder"));
+    QAction* openFolder = menu.addAction(tr("Open Local Recordings Folder"));
     openFolder->setToolTip(m_voiceKeyer->recordingsDir());
 
     QAction* chosen = menu.exec(globalPos);

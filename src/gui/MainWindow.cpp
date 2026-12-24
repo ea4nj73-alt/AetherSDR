@@ -715,18 +715,18 @@ bool MainWindow::sendWanRadioClientDisconnects(const QString& serial,
                                                const QList<quint32>& handles)
 {
     if (!m_smartLink.isConnected()) {
-        m_connPanel->setStatusText("SmartLink is not connected");
-        statusBar()->showMessage("SmartLink is not connected.", 4000);
+        m_connPanel->setStatusText(tr("SmartLink is not connected"));
+        statusBar()->showMessage(tr("SmartLink is not connected."), 4000);
         return false;
     }
 
     if (serial.trimmed().isEmpty()) {
-        m_connPanel->setStatusText("SmartLink radio serial unavailable");
+        m_connPanel->setStatusText(tr("SmartLink radio serial unavailable"));
         return false;
     }
 
     if (handles.isEmpty()) {
-        m_connPanel->setStatusText("No remote clients to disconnect");
+        m_connPanel->setStatusText(tr("No remote clients to disconnect"));
         return false;
     }
 
@@ -771,8 +771,8 @@ void MainWindow::disconnectWanRadioClients(const WanRadioInfo& info)
 {
     const auto clients = buildDisconnectClients(info);
     if (clients.isEmpty()) {
-        m_connPanel->setStatusText("No remote clients to disconnect");
-        statusBar()->showMessage("No remote clients are currently reported for that radio.", 4000);
+        m_connPanel->setStatusText(tr("No remote clients to disconnect"));
+        statusBar()->showMessage(tr("No remote clients are currently reported for that radio."), 4000);
         return;
     }
 
@@ -788,8 +788,8 @@ void MainWindow::disconnectWanRadioClients(const WanRadioInfo& info)
         return;
 
     if (sendWanRadioClientDisconnects(info.serial, handles)) {
-        m_connPanel->setStatusText("Disconnect request sent");
-        statusBar()->showMessage("Remote client disconnect request sent through SmartLink.", 4000);
+        m_connPanel->setStatusText(tr("Disconnect request sent"));
+        statusBar()->showMessage(tr("Remote client disconnect request sent through SmartLink."), 4000);
     }
 }
 
@@ -829,22 +829,22 @@ void MainWindow::handleMultiFlexClientDisconnect(quint32 handle, const QString& 
             ? m_pendingWanRadio.serial
             : m_radioModel.serial();
         if (sendWanRadioClientDisconnects(serial, {handle})) {
-            m_connPanel->setStatusText("Disconnect request sent");
+            m_connPanel->setStatusText(tr("Disconnect request sent"));
             statusBar()->showMessage(
-                QString("SmartLink disconnect request sent for %1.").arg(name), 4000);
+                tr("SmartLink disconnect request sent for %1.").arg(name), 4000);
         }
         return;
     }
 
     if (m_radioModel.disconnectClient(handle))
-        statusBar()->showMessage(QString("Disconnect request sent for %1.").arg(name), 4000);
+        statusBar()->showMessage(tr("Disconnect request sent for %1.").arg(name), 4000);
 }
 
 void MainWindow::startWanRadioConnect(const WanRadioInfo& info, bool promptForClientSlots)
 {
     QList<quint32> disconnectHandles;
     if (promptForClientSlots && !confirmClientSlotAvailability(info, &disconnectHandles)) {
-        m_connPanel->setStatusText("Connection canceled");
+        m_connPanel->setStatusText(tr("Connection canceled"));
         setPanadapterConnectionAnimation(false);
         return;
     }
@@ -853,8 +853,8 @@ void MainWindow::startWanRadioConnect(const WanRadioInfo& info, bool promptForCl
     m_terminalConnectionError.clear();
     m_pendingWanRadio = info;
     m_pendingWanAccount = m_smartLink.accountId();
-    m_connPanel->setStatusText("Requesting SmartLink connection…");
-    setPanadapterConnectionAnimation(true, "Connecting to remote radio…");
+    m_connPanel->setStatusText(tr("Requesting SmartLink connection…"));
+    setPanadapterConnectionAnimation(true, tr("Connecting to remote radio…"));
     if (!m_radioModel.connectViaSmartLink(info.serial, disconnectHandles)) {
         m_wanReconnectAttemptInProgress = false;
         const QString reason = tr("SmartLink is unavailable or another radio connection is still closing.");
@@ -886,8 +886,8 @@ void MainWindow::requestWanReconnect()
         return;
     }
 
-    m_connPanel->setStatusText("Reconnecting via SmartLink…");
-    setPanadapterConnectionAnimation(true, "Reconnecting to remote radio…");
+    m_connPanel->setStatusText(tr("Reconnecting via SmartLink…"));
+    setPanadapterConnectionAnimation(true, tr("Reconnecting to remote radio…"));
     m_wanReconnectAttemptInProgress = true;
 
     if (!m_smartLink.isConnected()) {
@@ -905,8 +905,8 @@ void MainWindow::endWanReconnect(const QString& reason)
     m_wanReconnectTimer.stop();
     m_wanReconnectAttemptInProgress = false;
     m_pendingWanRadio = {};
-    m_connPanel->setStatusText("SmartLink sign-in required");
-    statusBar()->showMessage("SmartLink reconnect stopped: " + reason, 5000);
+    m_connPanel->setStatusText(tr("SmartLink sign-in required"));
+    statusBar()->showMessage(tr("SmartLink reconnect stopped: ") + reason, 5000);
     setPanadapterConnectionAnimation(false);
     if (m_reconnectDlg) {
         QDialog* reconnectDialog = m_reconnectDlg;
@@ -1060,8 +1060,8 @@ void MainWindow::showForcedDisconnectDialog(bool wasWan,
         dialog->deleteLater();
 
         m_userDisconnected = false;
-        m_connPanel->setStatusText("Reconnecting…");
-        setPanadapterConnectionAnimation(true, "Reconnecting to radio…");
+        m_connPanel->setStatusText(tr("Reconnecting…"));
+        setPanadapterConnectionAnimation(true, tr("Reconnecting to radio…"));
 
         QTimer::singleShot(300, this, [this, wasWan, radioInfo, wanInfo] {
             if (wasWan && !wanInfo.serial.isEmpty()) {
@@ -1071,7 +1071,7 @@ void MainWindow::showForcedDisconnectDialog(bool wasWan,
 
             if (radioInfo.address.isNull()) {
                 setPanadapterConnectionAnimation(false);
-                m_connPanel->setStatusText("Select a radio to reconnect");
+                m_connPanel->setStatusText(tr("Select a radio to reconnect"));
                 showConnectionDialog();
                 return;
             }
@@ -1079,7 +1079,7 @@ void MainWindow::showForcedDisconnectDialog(bool wasWan,
             QList<quint32> disconnectHandles;
             if (!confirmClientSlotAvailability(radioInfo, &disconnectHandles)) {
                 m_userDisconnected = true;
-                m_connPanel->setStatusText("Connection canceled");
+                m_connPanel->setStatusText(tr("Connection canceled"));
                 setPanadapterConnectionAnimation(false);
                 return;
             }
@@ -1124,7 +1124,7 @@ MainWindow::MainWindow(QWidget* parent)
     // call, so this is also the construction point.
     theme::setContainer(statusBar(), QStringLiteral("statusbar"));
 
-    setWindowTitle(QString("AetherSDR v%1").arg(QCoreApplication::applicationVersion()));
+    setWindowTitle(tr("AetherSDR v%1").arg(QCoreApplication::applicationVersion()));
     setWindowIcon(QIcon(":/icon.png"));
     setMinimumSize(1024, 400);
     resize(1400, 800);
@@ -2346,10 +2346,10 @@ MainWindow::MainWindow(QWidget* parent)
         const QString normalized = normalizeOscillatorValue(value);
         if (normalized == "auto") return QStringLiteral("Auto");
         if (normalized == "external")
-            return compact ? QStringLiteral("Ext 10M") : QStringLiteral("External 10 MHz");
+            return compact ? QObject::tr("Ext 10M") : QObject::tr("External 10 MHz");
         if (normalized == "gpsdo") return QStringLiteral("GPSDO");
         if (normalized == "tcxo") return QStringLiteral("TCXO");
-        return value.trimmed().isEmpty() ? QStringLiteral("Unknown") : value.toUpper();
+        return value.trimmed().isEmpty() ? QObject::tr("Unknown") : value.toUpper();
     };
     auto updateFrequencyReferenceLabel = [this, normalizeOscillatorValue, oscillatorName] {
         const RadioCapabilities caps = m_radioModel.backendCapabilities();
@@ -2363,18 +2363,18 @@ MainWindow::MainWindow(QWidget* parent)
             // A position receiver is not a frequency reference. Keep the
             // compact status-bar identity and fix state privacy-safe while
             // the live position details remain available in the GPS dashboard.
-            sourceLabel = QStringLiteral("Int. GPS");
+            sourceLabel = QObject::tr("Int. GPS");
             // A hand-entered position (IC-705 GPS Select = Manual) is usable
             // but it is not a fix; say so rather than printing "Locked".
             const QString positionStatus = m_radioModel.gpsPositionValid()
                 ? (m_radioModel.gpsSource() == QLatin1String("Manual")
-                       ? QStringLiteral("Manual") : QStringLiteral("Locked"))
+                       ? QObject::tr("Manual") : QObject::tr("Locked"))
                 : (m_radioModel.gpsStatus().isEmpty()
-                       ? QStringLiteral("Waiting") : m_radioModel.gpsStatus());
+                       ? QObject::tr("Waiting") : m_radioModel.gpsStatus());
             statusLabel = QStringLiteral("[%1]").arg(positionStatus);
         } else if (state.isEmpty()) {
             sourceLabel = QStringLiteral("Ref: --");
-            statusLabel = QStringLiteral("[Waiting]");
+            statusLabel = QStringLiteral("[%1]").arg(QObject::tr("Waiting"));
         } else if (state == "gpsdo") {
             if (locked && (m_radioModel.gpsTracked() > 0 || m_radioModel.gpsVisible() > 0)) {
                 sourceLabel = QStringLiteral("GPS: %1/%2")
@@ -2385,15 +2385,15 @@ MainWindow::MainWindow(QWidget* parent)
             }
             statusLabel = locked && !m_radioModel.gpsStatus().isEmpty()
                 ? QStringLiteral("[%1]").arg(m_radioModel.gpsStatus())
-                : QStringLiteral("[%1]").arg(locked ? "Locked" : "Unlocked");
+                : QStringLiteral("[%1]").arg(locked ? QObject::tr("Locked") : QObject::tr("Unlocked"));
         } else if (state == "external") {
             sourceLabel = QStringLiteral("Ref: Ext 10M");
             statusLabel = !m_radioModel.extPresent()
                 ? QStringLiteral("[No 10M]")
-                : QStringLiteral("[%1]").arg(locked ? "Locked" : "Unlocked");
+                : QStringLiteral("[%1]").arg(locked ? QObject::tr("Locked") : QObject::tr("Unlocked"));
         } else {
             sourceLabel = QStringLiteral("Ref: %1").arg(oscillatorName(state, true));
-            statusLabel = QStringLiteral("[%1]").arg(locked ? "Locked" : "Unlocked");
+            statusLabel = QStringLiteral("[%1]").arg(locked ? QObject::tr("Locked") : QObject::tr("Unlocked"));
         }
 
         m_gpsLabel->setText(sourceLabel);
@@ -2402,20 +2402,20 @@ MainWindow::MainWindow(QWidget* parent)
         QString tooltip;
         if (caps.hasGpsLocation && !caps.hasGpsFrequencyReference) {
             tooltip = QStringLiteral("GPS position receiver\nSource: %1\nStatus: %2")
-                .arg(m_radioModel.gpsSource().isEmpty() ? QStringLiteral("Unknown")
+                .arg(m_radioModel.gpsSource().isEmpty() ? QObject::tr("Unknown")
                                                         : m_radioModel.gpsSource(),
-                     m_radioModel.gpsStatus().isEmpty() ? QStringLiteral("Waiting")
+                     m_radioModel.gpsStatus().isEmpty() ? QObject::tr("Waiting")
                                                         : m_radioModel.gpsStatus());
         } else {
             tooltip = QStringLiteral("10 MHz reference\nSetting: %1\nActual: %2\nLock: %3")
                 .arg(oscillatorName(setting, false),
                      oscillatorName(state, false),
-                     locked ? QStringLiteral("Locked") : QStringLiteral("Unlocked"));
+                     locked ? QObject::tr("Locked") : QObject::tr("Unlocked"));
         }
         if (state == "external") {
             tooltip += QStringLiteral("\nExternal 10 MHz: %1")
                 .arg(m_radioModel.extPresent() ? QStringLiteral("detected")
-                                                : QStringLiteral("not detected"));
+                                                : QObject::tr("not detected"));
         }
         if (state == "gpsdo") {
             tooltip += QStringLiteral("\nGPS: %1/%2 satellites")
@@ -2519,8 +2519,8 @@ MainWindow::MainWindow(QWidget* parent)
     const QString startupLastSerial =
         AppSettings::instance().value("LastConnectedRadioSerial").toString();
     if (!startupLastSerial.isEmpty() && autoConnectToLastRadio) {
-        m_connPanel->setStatusText("Looking for your radio…");
-        setPanadapterConnectionAnimation(true, "Looking for your radio…");
+        m_connPanel->setStatusText(tr("Looking for your radio…"));
+        setPanadapterConnectionAnimation(true, tr("Looking for your radio…"));
     } else if (!autoConnectToLastRadio) {
         QTimer::singleShot(0, this, &MainWindow::showConnectionDialog);
     } else {
@@ -2541,14 +2541,14 @@ MainWindow::MainWindow(QWidget* parent)
             QList<quint32> disconnectHandles;
             if (!confirmClientSlotAvailability(info, &disconnectHandles)) {
                 m_userDisconnected = true;
-                m_connPanel->setStatusText("Connection canceled");
+                m_connPanel->setStatusText(tr("Connection canceled"));
                 setPanadapterConnectionAnimation(false);
                 return;
             }
             m_radioModel.setPendingClientDisconnects(disconnectHandles);
             qDebug() << "Auto-connecting to routed radio" << info.address.toString();
-            m_connPanel->setStatusText("Auto-connecting…");
-            setPanadapterConnectionAnimation(true, "Connecting to radio…");
+            m_connPanel->setStatusText(tr("Auto-connecting…"));
+            setPanadapterConnectionAnimation(true, tr("Connecting to radio…"));
             m_radioModel.connectToRadio(info);
         }
     });
@@ -2593,8 +2593,8 @@ MainWindow::MainWindow(QWidget* parent)
         auto& s = AppSettings::instance();
         const QString routedIp = s.value("LastRoutedRadioIp").toString();
         if (!routedIp.isEmpty() && !m_userDisconnected && autoConnectToLastRadio) {
-            m_connPanel->setStatusText("Looking for your radio…");
-            setPanadapterConnectionAnimation(true, "Looking for your radio…");
+            m_connPanel->setStatusText(tr("Looking for your radio…"));
+            setPanadapterConnectionAnimation(true, tr("Looking for your radio…"));
             QTimer::singleShot(500, this, [this, routedIp] {
                 if (!m_startupConnectSuperseded && !m_userDisconnected) {
                     m_connPanel->probeRadio(routedIp, /*restoreSavedFamily=*/true);
@@ -2999,7 +2999,7 @@ void MainWindow::applyOperatorTuningStep(int step)
         stepStr = QString("%1 kHz").arg(step / 1000.0, 0, 'f', step % 1000 ? 1 : 0);
     else
         stepStr = QString("%1 Hz").arg(step);
-    statusBar()->showMessage(QString("Step: %1").arg(stepStr), 2000);
+    statusBar()->showMessage(tr("Step: %1").arg(stepStr), 2000);
 }
 
 void MainWindow::preparePanadapterUiForShutdown()
@@ -4806,7 +4806,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
 void MainWindow::cancelTransmitFromIndicator()
 {
     if (!m_radioModel.isConnected()) {
-        statusBar()->showMessage("TX cancel ignored: not connected", 2000);
+        statusBar()->showMessage(tr("TX cancel ignored: not connected"), 2000);
         return;
     }
 
@@ -4814,7 +4814,7 @@ void MainWindow::cancelTransmitFromIndicator()
     const quint32 ours = m_radioModel.ourClientHandle();
     if (owner != 0 && ours != 0 && owner != ours
         && !m_radioModel.transmitModel().isTransmitting()) {
-        statusBar()->showMessage("TX is owned by another station", 2500);
+        statusBar()->showMessage(tr("TX is owned by another station"), 2500);
         return;
     }
 
@@ -4845,7 +4845,7 @@ void MainWindow::cancelTransmitFromIndicator()
     m_pttHoldInput = {};
     m_radioModel.cancelLocalTransmit();
 
-    statusBar()->showMessage("TX cancel requested", 2000);
+    statusBar()->showMessage(tr("TX cancel requested"), 2000);
 }
 
 void MainWindow::setCwStraightKeyState(bool down, const QString& source,
@@ -5353,7 +5353,7 @@ void MainWindow::showQuickAddMemoryDialog(const QString& preferredPanId)
         .arg(slice->filterHigh());
 
     QDialog dialog(this);
-    dialog.setWindowTitle("Save Memory");
+    dialog.setWindowTitle(tr("Save Memory"));
     dialog.setModal(true);
     dialog.setMinimumWidth(360);
 
@@ -5361,14 +5361,14 @@ void MainWindow::showQuickAddMemoryDialog(const QString& preferredPanId)
     root->setContentsMargins(14, 14, 14, 14);
     root->setSpacing(10);
 
-    auto* nameLabel = new QLabel("Name:", &dialog);
+    auto* nameLabel = new QLabel(tr("Name:"), &dialog);
     root->addWidget(nameLabel);
 
     auto* nameEdit = new QLineEdit(&dialog);
-    nameEdit->setPlaceholderText("Enter a memory name");
+    nameEdit->setPlaceholderText(tr("Enter a memory name"));
     root->addWidget(nameEdit);
 
-    auto* freqLabel = new QLabel(QString("Current Frequency: %1 MHz").arg(frequencyText), &dialog);
+    auto* freqLabel = new QLabel(tr("Current Frequency: %1 MHz").arg(frequencyText), &dialog);
     AetherSDR::ThemeManager::instance().applyStyleSheet(freqLabel, "QLabel { color: {{color.text.primary}}; font-size: 12px; }");
     root->addWidget(freqLabel);
 
@@ -5379,11 +5379,11 @@ void MainWindow::showQuickAddMemoryDialog(const QString& preferredPanId)
     auto* buttonRow = new QHBoxLayout;
     buttonRow->addStretch(1);
 
-    auto* cancelButton = new QPushButton("Cancel", &dialog);
+    auto* cancelButton = new QPushButton(tr("Cancel"), &dialog);
     cancelButton->setAutoDefault(false);
     buttonRow->addWidget(cancelButton);
 
-    auto* saveButton = new QPushButton("Save", &dialog);
+    auto* saveButton = new QPushButton(tr("Save"), &dialog);
     saveButton->setDefault(true);
     saveButton->setEnabled(false);
     buttonRow->addWidget(saveButton);
@@ -5420,7 +5420,7 @@ void MainWindow::showQuickAddMemoryDialog(const QString& preferredPanId)
 
             if (code == 0) {
                 statusBar()->showMessage(
-                    QString("Saved \"%1\" to memories.").arg(name),
+                    tr("Saved \"%1\" to memories.").arg(name),
                     3000);
                 dialogGuard->accept();
                 return;
@@ -5458,7 +5458,7 @@ void MainWindow::updatePaTempLabel()
         m_paTempLabel->setText(liveTxCurrent
             ? QString("Id %1 A").arg(meters.paCurrent(), 0, 'f', 1)
             : QStringLiteral("Id —"));
-        m_paTempLabel->setToolTip(QStringLiteral("PA drain current"));
+        m_paTempLabel->setToolTip(tr("PA drain current"));
         return;
     }
     const QString unit = m_paTempUseFahrenheit ? "F" : "C";
@@ -5472,7 +5472,7 @@ void MainWindow::updatePaTempLabel()
     }
 
     m_paTempLabel->setToolTip(
-        QString("PA temperature\nClick to switch to %1")
+        tr("PA temperature\nClick to switch to %1")
             .arg(m_paTempUseFahrenheit ? "Celsius (\u00B0C)" : "Fahrenheit (\u00B0F)"));
 }
 
@@ -6306,7 +6306,7 @@ void MainWindow::buildUI()
             m_bandStackIndicator = new QLabel;
             m_bandStackIndicator->setPixmap(buildBandStackIndicatorPixmap(false));
             m_bandStackIndicator->setCursor(Qt::PointingHandCursor);
-            m_bandStackIndicator->setToolTip("Open band stack panel");
+            m_bandStackIndicator->setToolTip(tr("Open band stack panel"));
             m_bandStackIndicator->setAccessibleName(QStringLiteral("Band stack panel"));
             m_bandStackIndicator->installEventFilter(this);
             keyboardOperable(m_bandStackIndicator, true);
@@ -6320,7 +6320,7 @@ void MainWindow::buildUI()
         addPanBtn->setAccessibleName("Add Panadapter");
         addPanBtn->setPixmap(pm);
         addPanBtn->setCursor(Qt::PointingHandCursor);
-        addPanBtn->setToolTip("Add Panadapter");
+        addPanBtn->setToolTip(tr("Add Panadapter"));
         addPanBtn->installEventFilter(this);
         keyboardOperable(addPanBtn);
         hbox->addWidget(addPanBtn);
@@ -6350,7 +6350,7 @@ void MainWindow::buildUI()
     m_cwxIndicator = new QLabel("CWX");
     m_cwxIndicator->setStyleSheet(greyIndLg);
     m_cwxIndicator->setCursor(Qt::PointingHandCursor);
-    m_cwxIndicator->setToolTip("CW Keyer — click to toggle");
+    m_cwxIndicator->setToolTip(tr("CW Keyer — click to toggle"));
     m_cwxIndicator->setAccessibleName(QStringLiteral("CW keyer"));
     m_cwxIndicator->installEventFilter(this);
     keyboardOperable(m_cwxIndicator, true);
@@ -6360,7 +6360,7 @@ void MainWindow::buildUI()
     m_asrIndicator = new QLabel("ASR");
     m_asrIndicator->setStyleSheet(greyIndLg);
     m_asrIndicator->setCursor(Qt::PointingHandCursor);
-    m_asrIndicator->setToolTip("Speech-to-text (Copy Assist) — click to toggle");
+    m_asrIndicator->setToolTip(tr("Speech-to-text (Copy Assist) — click to toggle"));
     m_asrIndicator->setAccessibleName(QStringLiteral("Speech-to-text (Copy Assist)"));
     m_asrIndicator->installEventFilter(this);
     keyboardOperable(m_asrIndicator, true);
@@ -6381,7 +6381,7 @@ void MainWindow::buildUI()
     m_fdxIndicator = new QLabel("FDX");
     m_fdxIndicator->setStyleSheet(greyIndLg);
     m_fdxIndicator->setCursor(Qt::PointingHandCursor);
-    m_fdxIndicator->setToolTip("Full Duplex — RX stays active during TX (click to toggle)");
+    m_fdxIndicator->setToolTip(tr("Full Duplex — RX stays active during TX (click to toggle)"));
     m_fdxIndicator->setAccessibleName(QStringLiteral("Full duplex"));
     m_fdxIndicator->installEventFilter(this);
     keyboardOperable(m_fdxIndicator, true);
@@ -6436,7 +6436,7 @@ void MainWindow::buildUI()
     m_stationNickLabel->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
     setStatusBarStationText(m_stationNickLabel, m_stationNickLabel->text());
     m_stationNickLabel->setCursor(Qt::PointingHandCursor);
-    m_stationNickLabel->setToolTip("Double-click to connect/disconnect");
+    m_stationNickLabel->setToolTip(tr("Double-click to connect/disconnect"));
     m_stationNickLabel->installEventFilter(this);
     hbox->addWidget(m_stationNickLabel);
     m_stationLabel = m_stationNickLabel;  // alias for existing references
@@ -6459,7 +6459,7 @@ void MainWindow::buildUI()
     gpsStack->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
     gpsStack->setCursor(Qt::PointingHandCursor);
     gpsStack->setFocusPolicy(Qt::TabFocus);
-    gpsStack->setToolTip(QStringLiteral("Open AetherGPS"));
+    gpsStack->setToolTip(tr("Open AetherGPS"));
     gpsStack->setAccessibleName(QStringLiteral("GPS and station location"));
     gpsStack->setAccessibleDescription(
         QStringLiteral("Open the live GPS, map, satellite reception, and time dashboard"));
@@ -6515,16 +6515,16 @@ void MainWindow::buildUI()
         m_cpuLabel = new QLabel("CPU: \u2014");
         applyStatusBarCompactLabelStyle(m_cpuLabel, QStringLiteral("{{color.text.secondary}}"));
         m_cpuLabel->setAlignment(Qt::AlignCenter);
-        m_cpuLabel->setToolTip("AetherSDR process CPU usage");
-        m_memLabel = new QLabel("Mem: \u2014");
+        m_cpuLabel->setToolTip(tr("AetherSDR process CPU usage"));
+        m_memLabel = new QLabel(tr("Mem: \u2014"));
         applyStatusBarCompactLabelStyle(m_memLabel, QStringLiteral("{{color.text.label}}"));
         m_memLabel->setAlignment(Qt::AlignCenter);
 #if defined(Q_OS_WIN)
-        m_memLabel->setToolTip("AetherSDR process working set (matches Task Manager)");
+        m_memLabel->setToolTip(tr("AetherSDR process working set (matches Task Manager)"));
 #elif defined(Q_OS_MACOS)
-        m_memLabel->setToolTip("AetherSDR process physical footprint (matches Activity Monitor)");
+        m_memLabel->setToolTip(tr("AetherSDR process physical footprint (matches Activity Monitor)"));
 #else
-        m_memLabel->setToolTip("AetherSDR process resident set (VmRSS from /proc/self/status)");
+        m_memLabel->setToolTip(tr("AetherSDR process resident set (VmRSS from /proc/self/status)"));
 #endif
         cpuVbox->addWidget(m_cpuLabel);
         cpuVbox->addWidget(m_memLabel);
@@ -6616,7 +6616,7 @@ void MainWindow::buildUI()
 #endif
             if (memBytes > 0) {
                 double mb = memBytes / (1024.0 * 1024.0);
-                m_memLabel->setText(QString("Mem: %1 MB").arg(static_cast<int>(mb)));
+                m_memLabel->setText(tr("Mem: %1 MB").arg(static_cast<int>(mb)));
             }
         });
         m_cpuTimer->start();
@@ -6669,7 +6669,7 @@ void MainWindow::buildUI()
     netVbox->setContentsMargins(0, 0, 0, 0);
     netVbox->setSpacing(0);
     netVbox->setAlignment(Qt::AlignVCenter);
-    auto* netTitle = new QLabel("Network:");
+    auto* netTitle = new QLabel(tr("Network:"));
     applyStatusBarCompactLabelStyle(netTitle, QStringLiteral("{{color.text.secondary}}"));
     netTitle->setAlignment(Qt::AlignCenter);
     // Both rows share the container's hover and double-click hit area.
@@ -6715,7 +6715,7 @@ void MainWindow::buildUI()
     // so the top label never shifts when the bottom label cycles through states.
     m_tgxlContainer = new QWidget;
     m_tgxlContainer->setCursor(Qt::PointingHandCursor);
-    m_tgxlContainer->setToolTip("Tuner Genius XL\nClick to cycle OPERATE / BYPASS / STANDBY");
+    m_tgxlContainer->setToolTip(tr("Tuner Genius XL\nClick to cycle OPERATE / BYPASS / STANDBY"));
     m_tgxlContainer->setAccessibleName("Tuner Genius XL status");
     m_tgxlContainer->setAccessibleDescription("Click to cycle between OPERATE, BYPASS, and STANDBY");
     m_tgxlContainer->setProperty("aetherStateCycle",
@@ -6755,7 +6755,7 @@ void MainWindow::buildUI()
     // AMP container — same pattern; PGXL has no BYPASS so widest state is "STANDBY".
     m_pgxlContainer = new QWidget;
     m_pgxlContainer->setCursor(Qt::PointingHandCursor);
-    m_pgxlContainer->setToolTip("Power Genius XL\nClick to cycle OPERATE / STANDBY");
+    m_pgxlContainer->setToolTip(tr("Power Genius XL\nClick to cycle OPERATE / STANDBY"));
     m_pgxlContainer->setAccessibleName("Power Genius XL status");
     m_pgxlContainer->setAccessibleDescription("Click to cycle between OPERATE and STANDBY");
     m_pgxlContainer->setProperty("aetherStateCycle",
@@ -6795,7 +6795,7 @@ void MainWindow::buildUI()
     m_kpa500Container = new QWidget;
     m_kpa500Container->setObjectName(QStringLiteral("kpa500Indicator"));
     // Cursor and tooltip are set dynamically by updateKpa500Style(). (#7549)
-    m_kpa500Container->setToolTip("Elecraft KPA500");
+    m_kpa500Container->setToolTip(tr("Elecraft KPA500"));
     m_kpa500Container->setAccessibleName("KPA500: Unknown");
     // aetherStateCycle not set: the action wording is per-state (switch to
     // Standby / Operate / clear fault), so updateKpa500Style() sets the
@@ -6830,7 +6830,7 @@ void MainWindow::buildUI()
     m_txIndicator->setFixedSize(36, 36);
     m_txIndicator->setAlignment(Qt::AlignCenter);
     m_txIndicator->setCursor(Qt::PointingHandCursor);
-    m_txIndicator->setToolTip("Click to cancel TX");
+    m_txIndicator->setToolTip(tr("Click to cancel TX"));
     m_txIndicator->setAccessibleName("Cancel transmit");
     m_txIndicator->setAccessibleDescription("Click to send key up, PTT off, Tune off, and MOX off.");
     m_txIndicator->installEventFilter(this);
@@ -7107,8 +7107,8 @@ void MainWindow::onConnectionStateChanged(bool connected)
         refreshRadioIdentityLabels();
         setStatusBarStationText(m_stationLabel, m_radioModel.nickname());
         updateStatusBarMinimumWidth();
-        m_connStatusLabel->setText("Connected");
-        m_connPanel->setStatusText("Connected");
+        m_connStatusLabel->setText(tr("Connected"));
+        m_connPanel->setStatusText(tr("Connected"));
 
         // Slice tab toggle is initialized from infoChanged when radio
         // reports its actual slice capacity (#1278).
@@ -7451,7 +7451,7 @@ void MainWindow::onConnectionStateChanged(bool connected)
         QMetaObject::invokeMethod(m_freedvClient, [this] { m_freedvClient->stopConnection(); });
 #endif
         const bool terminalConnectionFailure = !m_terminalConnectionError.isEmpty();
-        m_connStatusLabel->setText(terminalConnectionFailure ? "Error" : "Disconnected");
+        m_connStatusLabel->setText(terminalConnectionFailure ? tr("Error") : tr("Disconnected"));
         m_radioInfoLabel->setText("");
         m_radioVersionLabel->setText("");
         m_radioManufacturer.clear();
@@ -7533,7 +7533,7 @@ void MainWindow::onConnectionStateChanged(bool connected)
 
         setPanadapterConnectionAnimation(
             !m_userDisconnected && !terminalConnectionFailure && m_pendingRadioTarget.isEmpty(),
-            "Reconnecting to radio…");
+            tr("Reconnecting to radio…"));
 
         if (terminalConnectionFailure) {
             showConnectionDialog();
@@ -7617,8 +7617,8 @@ void MainWindow::onConnectionError(const QString& msg)
     // because this is the only place a connect is known to have ended badly.
     noteAutoConnectFinished(false);
     m_connPanel->setStatusText("Error: " + msg);
-    m_connStatusLabel->setText("Error");
-    statusBar()->showMessage("Connection error: " + msg, 5000);
+    m_connStatusLabel->setText(tr("Error"));
+    statusBar()->showMessage(tr("Connection error: ") + msg, 5000);
     if (!m_reconnectDlg)
         setPanadapterConnectionAnimation(false);
 }
@@ -8013,8 +8013,8 @@ void MainWindow::updateBandStackIndicator()
 
     const bool visible = m_panStack->bandStackPanel()->isVisible();
     m_bandStackIndicator->setPixmap(buildBandStackIndicatorPixmap(visible));
-    m_bandStackIndicator->setToolTip(visible ? "Close band stack panel"
-                                             : "Open band stack panel");
+    m_bandStackIndicator->setToolTip(visible ? tr("Close band stack panel")
+                                             : tr("Open band stack panel"));
     StatusIndicator::setCheckedFor(m_bandStackIndicator, visible);
 }
 
@@ -8031,7 +8031,7 @@ bool MainWindow::activateMemorySpot(int memoryIndex, const QString& preferredPan
     }
     if (slice->isLocked()) {
         slice->notifyTuneBlockedByLock();
-        statusBar()->showMessage("Unlock the target slice before recalling a memory.", 3000);
+        statusBar()->showMessage(tr("Unlock the target slice before recalling a memory."), 3000);
         return false;
     }
 
@@ -10249,7 +10249,7 @@ void MainWindow::updateNr2Availability()
     if (opusActive && m_audio->nr2Enabled()) {
         m_nr2DisabledForCompression = true;
         QMetaObject::invokeMethod(m_audio, [this]() { m_audio->setNr2Enabled(false); });
-        statusBar()->showMessage("NR2 disabled — not available with compressed (SmartLink) audio", 4000);
+        statusBar()->showMessage(tr("NR2 disabled — not available with compressed (SmartLink) audio"), 4000);
     }
 
     // Update the NR2 selector in the AetherDSP applet — the only
@@ -10336,7 +10336,7 @@ void MainWindow::enableNr2WithWisdom()
                     m_rxDialog->syncFromEngine();
                 }
                 persistAetherDspSelection();
-                statusBar()->showMessage("NR2 was not enabled; audio is unchanged", 4000);
+                statusBar()->showMessage(tr("NR2 was not enabled; audio is unchanged"), 4000);
                 QTimer::singleShot(800, this, [dlg, thread]() {
                     dlg->accept();
                     dlg->deleteLater();
@@ -10380,45 +10380,50 @@ void MainWindow::applyUiScale(int pct)
     AppSettings::instance().setValue("UiScalePercent", QString::number(pct));
     AppSettings::instance().save();
 
-    auto answer = FramelessMessageBox::question(this, "UI Scale",
-        QString("UI scale changed to %1%. Restart AetherSDR now to apply?").arg(pct),
+    auto answer = FramelessMessageBox::question(this, tr("UI Scale"),
+        tr("UI scale changed to %1%. Restart AetherSDR now to apply?").arg(pct),
         QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
     if (answer == QMessageBox::Yes) {
-        m_relaunchingApp = true;
-        // A new instance starts from the bundle as this one exits: a swap
-        // readied for this exit would replace it under that instance.
-        if (m_updateController) {
-            m_updateController->dropPendingSwap();
-        }
-#ifdef Q_OS_MACOS
-        // On macOS, relaunch via 'open -n' so the .app bundle is activated through
-        // Launch Services — direct binary exec bypasses the bundle, causing dock
-        // duplication and incorrect activation policy in notarized builds.
-        // Walk up from the binary (Foo.app/Contents/MacOS/Foo) to the bundle root.
-        QDir d = QFileInfo(QCoreApplication::applicationFilePath()).dir(); // .../MacOS
-        d.cdUp();  // .../Contents
-        d.cdUp();  // .../Foo.app  (or plain build dir in dev)
-        if (d.dirName().endsWith(".app")) {
-            QStringList openArgs = {"-n", d.absolutePath()};
-            const QStringList childArgs = QCoreApplication::arguments().mid(1);
-            if (!childArgs.isEmpty())
-                openArgs << "--args" << childArgs;
-            QProcess::startDetached("open", openArgs);
-        } else {
-            QProcess::startDetached(QCoreApplication::applicationFilePath(),
-                                    QCoreApplication::arguments().mid(1));
-        }
-#else
-        // This binary again, so with the C++ runtime AppRun chose for it
-        // (BundledRuntime.h); a plain startDetached would leave it out.
-        QProcess relaunch;
-        relaunch.setProgram(QCoreApplication::applicationFilePath());
-        relaunch.setArguments(QCoreApplication::arguments().mid(1));
-        relaunch.setProcessEnvironment(BundledRuntime::forOwnChild());
-        relaunch.startDetached();
-#endif
-        QCoreApplication::quit();
+        relaunchApplication();
     }
+}
+
+void MainWindow::relaunchApplication()
+{
+    m_relaunchingApp = true;
+    // A new instance starts from the bundle as this one exits: a swap
+    // readied for this exit would replace it under that instance.
+    if (m_updateController) {
+        m_updateController->dropPendingSwap();
+    }
+#ifdef Q_OS_MACOS
+    // On macOS, relaunch via 'open -n' so the .app bundle is activated through
+    // Launch Services — direct binary exec bypasses the bundle, causing dock
+    // duplication and incorrect activation policy in notarized builds.
+    // Walk up from the binary (Foo.app/Contents/MacOS/Foo) to the bundle root.
+    QDir d = QFileInfo(QCoreApplication::applicationFilePath()).dir(); // .../MacOS
+    d.cdUp();  // .../Contents
+    d.cdUp();  // .../Foo.app  (or plain build dir in dev)
+    if (d.dirName().endsWith(".app")) {
+        QStringList openArgs = {"-n", d.absolutePath()};
+        const QStringList childArgs = QCoreApplication::arguments().mid(1);
+        if (!childArgs.isEmpty())
+            openArgs << "--args" << childArgs;
+        QProcess::startDetached("open", openArgs);
+    } else {
+        QProcess::startDetached(QCoreApplication::applicationFilePath(),
+                                QCoreApplication::arguments().mid(1));
+    }
+#else
+    // This binary again, so with the C++ runtime AppRun chose for it
+    // (BundledRuntime.h); a plain startDetached would leave it out.
+    QProcess relaunch;
+    relaunch.setProgram(QCoreApplication::applicationFilePath());
+    relaunch.setArguments(QCoreApplication::arguments().mid(1));
+    relaunch.setProcessEnvironment(BundledRuntime::forOwnChild());
+    relaunch.startDetached();
+#endif
+    QCoreApplication::quit();
 }
 
 void MainWindow::stepUiScale(int direction)
@@ -11565,10 +11570,8 @@ void MainWindow::showNr2ParamPopup(const QPoint& globalPos)
             || config.gainMethod == 2;
         threshold.setEnabled(available);
         threshold.setToolTip(available
-            ? QStringLiteral(
-                "Speech-presence threshold used by this gain method.")
-            : QStringLiteral(
-                "Voice Threshold does not affect the selected gain method."));
+            ? tr("Speech-presence threshold used by this gain method.")
+            : tr("Voice Threshold does not affect the selected gain method."));
     });
 
     popup->finalize(
@@ -11854,7 +11857,7 @@ void MainWindow::showPanadapterSliceCapacityMessage()
         ? QStringLiteral("This radio")
         : m_radioModel.model();
     statusBar()->showMessage(
-        QStringLiteral("Panadapter capacity is full (%1 supports %2 panadapter%3)")
+        tr("Panadapter capacity is full (%1 supports %2 panadapter%3)")
             .arg(model)
             .arg(limit)
             .arg(limit == 1 ? QString() : QStringLiteral("s")),
@@ -11967,7 +11970,7 @@ void MainWindow::floatAppletPanel()
     if (frameless) flags |= Qt::FramelessWindowHint;
 
     m_appletPanelFloatWindow = new QWidget(nullptr, flags);
-    m_appletPanelFloatWindow->setWindowTitle("AetherSDR — Applet Panel");
+    m_appletPanelFloatWindow->setWindowTitle(tr("AetherSDR — Applet Panel"));
     m_appletPanelFloatWindow->setAttribute(Qt::WA_DeleteOnClose, false);
     m_appletPanelFloatWindow->setAttribute(Qt::WA_QuitOnClose, false);
     m_appletPanelFloatWindow->setAttribute(Qt::WA_StyledBackground, true);
